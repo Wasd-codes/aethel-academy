@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Aethel Academy — Personalized Mastery Learning (Grades 9–12, SAT, Medical &amp; MCAT)</title>
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--sub:#f8fafc;--ink:#1a2433;--ink2:#475569;--muted:#64748b;--blue:#1865f2;--blue2:#0f4fc4;--navy:#0a2a66;--bsoft:#eef4ff;--bdr:#e2e8f0;--teal:#0f766e;--tsoft:#ecfdf5;--amb:#b45309;--asoft:#fffbeb;--red:#dc2626;--rsoft:#fef2f2;--ind:#4338ca;--isoft:#eef2ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
+a{color:inherit;text-decoration:none}button,input,select{font:inherit}button{cursor:pointer}
+.serif{font-family:Georgia,Cambria,"Times New Roman",serif}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}.hide{display:none!important}
+.hdr{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--bdr)}
+.htop{display:flex;align-items:center;justify-content:space-between;gap:14px;height:62px}
+.brand{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.bico{width:34px;height:34px;border-radius:8px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px}
+.swrap{position:relative;flex:1;max-width:420px}
+.inp{width:100%;padding:8px 12px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:var(--ink);font-size:13px;outline:none}
+.inp:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(24,101,242,.12)}
+.sdrop{position:absolute;top:calc(100% + 5px);left:0;right:0;background:#fff;border:1px solid var(--bdr);border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,.1);overflow:hidden;z-index:60}
+.sitem{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid #f1f5f9;font-size:12.5px}
+.sitem:hover{background:var(--bsoft)}
+.nav{border-top:1px solid #f1f5f9;overflow-x:auto}.navin{display:flex;gap:4px;white-space:nowrap}
+.nl{padding:9px 13px;font-size:13px;font-weight:600;color:var(--ink2);border-bottom:2px solid transparent}
+.nl:hover{color:var(--navy)}.nl.on{color:var(--blue);border-bottom-color:var(--blue)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600;border:1px solid transparent;transition:.12s}
+.bp{background:var(--blue);color:#fff}.bp:hover{background:var(--blue2)}
+.bn{background:var(--navy);color:#fff}.bt{background:var(--teal);color:#fff}
+.bo{background:#fff;color:var(--ink);border-color:#cbd5e1}.bo:hover{border-color:var(--blue);color:var(--blue)}
+.bs{background:var(--bsoft);color:var(--blue);border-color:#bfdbfe}.sm{padding:5px 10px;font-size:12px}
+.band{background:#fff;border-bottom:1px solid var(--bdr);padding:28px 0}.sec{padding-top:26px}
+.card{background:#fff;border:1px solid var(--bdr);border-radius:12px;padding:18px}
+.csub{background:var(--sub);border:1px solid var(--bdr);border-radius:12px;padding:16px}
+.chov:hover{border-color:#93c5fd;box-shadow:0 1px 4px rgba(15,23,42,.06)}
+.g{display:grid;gap:16px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g12{grid-template-columns:repeat(12,minmax(0,1fr))}
+.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700}
+.tb{background:var(--bsoft);color:var(--blue)}.tt{background:var(--tsoft);color:var(--teal);border:1px solid #99f6e4}
+.ta{background:var(--asoft);color:var(--amb);border:1px solid #fde68a}.ti{background:var(--isoft);color:var(--ind);border:1px solid #c7d2fe}.ts{background:#f1f5f9;color:var(--ink2)}
+.bar{height:7px;background:#e2e8f0;border-radius:99px;overflow:hidden}.bfill{height:100%;background:var(--blue);border-radius:99px}.bfill.t{background:var(--teal)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sp{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.fp{padding:5px 12px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid var(--bdr);background:#fff;color:var(--ink2)}
+.fp.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.fbox{font:600 13px ui-monospace,Menlo,monospace;background:#f8fafc;border:1px solid #dbe4f0;border-left:3px solid var(--blue);padding:11px 13px;border-radius:8px;color:var(--navy);margin-top:10px}
+.cblue{background:var(--bsoft);border:1px solid #bfdbfe;border-radius:8px;padding:11px 13px;font-size:12.5px;color:var(--navy);margin-top:10px}
+.camb{background:var(--asoft);border:1px solid #fde68a;border-radius:10px;padding:12px 14px;font-size:12.5px;color:#78350f}
+.ucard{background:#fff;border:1px solid var(--bdr);border-radius:12px;overflow:hidden;margin-bottom:12px}
+.uhdr{width:100%;text-align:left;background:#fff;border:none;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.uhdr:hover{background:#f8fafc}.ubody{border-top:1px solid #f1f5f9;background:#f8fafc;padding:12px 16px}
+.lrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 13px;background:#fff;border-bottom:1px solid #f1f5f9;font-size:13px}
+.lrow:last-child{border-bottom:none}.lrow:hover{background:#f0f6ff}
+.lshell{display:flex;max-width:1400px;margin:0 auto;min-height:calc(100vh - 104px)}
+.lside{width:270px;flex-shrink:0;background:#fff;border-right:1px solid var(--bdr);padding:14px;position:sticky;top:104px;max-height:calc(100vh - 104px);overflow-y:auto}
+.lmain{flex:1;min-width:0;padding:24px 28px 56px}.linner{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.ltutor{width:350px;flex-shrink:0;background:#fff;border-left:1px solid var(--bdr);padding:14px;position:sticky;top:104px;max-height:calc(100vh - 104px);overflow-y:auto}
+.srail{background:#f8fafc;border-bottom:1px solid var(--bdr);padding:7px 18px;display:flex;gap:6px;overflow-x:auto;white-space:nowrap}
+.vstage{background:var(--navy);color:#fff;padding:20px}.vboard{background:#071d49;border:1px solid rgba(255,255,255,.15);border-radius:9px;padding:15px;margin-top:12px}
+.ctabs{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--bdr)}
+.ctab{background:#fff;border:none;border-right:1px solid var(--bdr);padding:10px;text-align:left;font-size:11.5px}.ctab:last-child{border-right:none}.ctab.on{background:var(--bsoft)}
+.opt{display:flex;align-items:flex-start;gap:9px;padding:11px 13px;border:1px solid var(--bdr);border-radius:8px;background:#fff;font-size:13px;cursor:pointer;margin-bottom:7px}
+.opt.sel{border-color:var(--blue);background:var(--bsoft)}.opt.ok{border-color:var(--teal);background:var(--tsoft)}.opt.bad{border-color:var(--red);background:var(--rsoft)}
+.tmsgs{max-height:340px;min-height:200px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#fff}
+.mb{max-width:90%;padding:9px 12px;border-radius:10px;font-size:12.5px;white-space:pre-line}.mu{align-self:flex-end;background:var(--blue);color:#fff}.ma{align-self:flex-start;background:#f8fafc;border:1px solid var(--bdr)}
+.mback{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100}
+.mbox{background:#fff;border-radius:14px;width:100%;max-width:440px;border:1px solid var(--bdr);overflow:hidden;box-shadow:0 10px 30px rgba(15,23,42,.15)}
+table.dt{width:100%;border-collapse:collapse;font-size:12px}table.dt th,table.dt td{padding:7px 10px;border-bottom:1px solid var(--bdr);text-align:left}table.dt th{background:#f8fafc;color:var(--ink2)}
+.ftr{margin-top:54px;background:var(--navy);color:#cbd5e1;padding:36px 0 24px;font-size:12.5px}
+@media(max-width:980px){.g4,.g3{grid-template-columns:repeat(2,1fr)}.g12>*{grid-column:span 12!important}.lside{display:none}.lshell{flex-direction:column}.ltutor{width:100%;position:static;border-left:none;border-top:1px solid var(--bdr)}}
+@media(max-width:620px){.g2,.g3,.g4,.ctabs{grid-template-columns:1fr}.lmain{padding:16px 12px 44px}}
+</style>
+</head>
+<body>
+<!-- Startup Login / Create Account Screen -->
+<div id="gate" class="hide" style="min-height:100vh;display:flex;flex-direction:column;">
+  <header class="hdr"><div class="wrap htop">
+    <div class="brand"><div class="bico">A</div><div><div style="font-weight:800;font-size:15px;color:var(--navy)">Aethel Academy</div><div style="font-size:11px;color:var(--muted)">HS · SAT · Biomedical · MCAT</div></div></div>
+    <div class="row"><button class="btn bo sm" id="g-top-in">Log In</button><button class="btn bp sm" id="g-top-up">Sign Up</button></div>
+  </div></header>
+  <div class="wrap" style="flex:1;display:flex;align-items:center;padding-top:32px;padding-bottom:44px;">
+    <div class="g g12" style="width:100%;align-items:center;gap:28px;">
+      <div class="s6">
+        <span class="tag tb">Mastery-Based Personalized Learning</span>
+        <h1 class="serif" style="margin-top:12px;font-size:34px;line-height:1.2;color:var(--navy)">From Grade 9 Foundations to Pharmacology &amp; MCAT Mastery.</h1>
+        <p style="margin-top:10px;color:var(--ink2)">Sign in or create your student account to save your courses, mastery progress, flashcards, bookmarks, and SAT/MCAT scores across every device.</p>
+        <div class="g g2" style="margin-top:18px;gap:10px">
+          <div class="card" style="padding:13px"><strong style="color:var(--navy)">56 Structured Courses</strong><div style="font-size:12px;color:var(--ink2);margin-top:3px">Grades 9–12, College STEM, Humanities &amp; CS.</div></div>
+          <div class="card" style="padding:13px"><strong style="color:var(--navy)">SAT &amp; MCAT Simulators</strong><div style="font-size:12px;color:var(--ink2);margin-top:3px">Adaptive Digital SAT &amp; split-pane AAMC passages.</div></div>
+          <div class="card" style="padding:13px"><strong style="color:var(--navy)">Medical &amp; Pharma</strong><div style="font-size:12px;color:var(--ink2);margin-top:3px">Biochemistry, Anatomy, Physiology &amp; PK/PD.</div></div>
+          <div class="card" style="padding:13px"><strong style="color:var(--navy)">Durable Saved Data</strong><div style="font-size:12px;color:var(--ink2);margin-top:3px">Backed by PostgreSQL on Render &amp; SQLite locally.</div></div>
+        </div>
+      </div>
+      <div class="s6"><div class="card" style="max-width:430px;margin:0 auto;padding:0;overflow:hidden" id="gate-box"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Authenticated App Shell -->
+<div id="shell" class="hide">
+  <header class="hdr">
+    <div class="wrap htop">
+      <a href="#home" class="brand"><div class="bico">A</div><div><div style="font-weight:800;font-size:15px;color:var(--navy)">Aethel Academy</div><div style="font-size:11px;color:var(--muted)">HS · SAT · Biomedical · MCAT</div></div></a>
+      <div class="swrap" id="swrap">
+        <input id="gsearch" class="inp" type="search" placeholder="Search 56 courses, Biology, Algebra II, SAT, Pharmacology, MCAT..." autocomplete="off"/>
+        <div id="sdrop" class="sdrop hide"></div>
+      </div>
+      <div class="row">
+        <a href="#my-learning" class="tag ta" id="hstreak">🔥 1d</a>
+        <button class="btn bo sm" id="acct-btn">👤 Account</button>
+      </div>
+    </div>
+    <nav class="nav"><div class="wrap navin" id="pnav">
+      <a href="#home" class="nl" data-r="home">Home</a>
+      <a href="#courses" class="nl" data-r="courses">Courses</a>
+      <a href="#my-learning" class="nl" data-r="my-learning">My Learning</a>
+      <a href="#practice" class="nl" data-r="practice">Practice</a>
+      <a href="#sat" class="nl" data-r="sat">SAT Preparation</a>
+      <a href="#mcat" class="nl" data-r="mcat">MCAT Preparation</a>
+      <a href="#medical-sciences" class="nl" data-r="medical-sciences">Medical Sciences</a>
+      <a href="#ai-tutor" class="nl" data-r="ai-tutor">AI Tutor</a>
+    </div></nav>
+  </header>
+  <main id="app"></main>
+  <footer class="ftr"><div class="wrap sp">
+    <div><strong style="color:#fff">Aethel Academy</strong> · Grades 9–12, Digital SAT, Medical &amp; Pharmaceutical Sciences, MCAT (AAMC Aligned)</div>
+    <div style="font-size:11.5px;color:#94a3b8">Educational use only — medical content is not clinical advice.</div>
+  </div></footer>
+  <div id="modal" class="mback hide"><div class="mbox">
+    <div class="sp" style="padding:14px 18px;border-bottom:1px solid var(--bdr)"><strong style="color:var(--navy)">Account &amp; Preferences</strong><button id="mclose" class="btn bo sm">✕</button></div>
+    <div style="padding:18px" id="mbody"></div>
+  </div></div>
+</div>
+
+<script>
+(()=>{
+"use strict";
+const IS_HTTP=location.protocol==="http:"||location.protocol==="https:";
+const E=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const SL=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"");
+const $=id=>document.getElementById(id);
+
+// --- 1. STORAGE & AUTH (Server API on Render/HTTP + localStorage fallback on file://) ---
+let STATE=null, SAVE_TIMER=null;
+const LOCAL_ACCTS="aethel_local_accts_v3", LOCAL_CUR="aethel_local_cur_v3";
+const blankState=u=>({
+  user:u,
+  enrollments:(u.grade.includes("College")||u.grade.includes("Medical")||u.goal.toLowerCase().includes("mcat"))?["biochemistry","pharmacology","mcat-bbls"]:["biology","algebra-2","sat-math"],
+  lastLesson:{}, lessonStatus:{}, skillMastery:{}, bookmarks:[], examHistory:[], todayMin:0, week:[0,0,0,0,0,0,0], chats:{}
+});
+
+function persist(){
+  if(!STATE)return;
+  updateHdr();
+  if(IS_HTTP){
+    clearTimeout(SAVE_TIMER);
+    SAVE_TIMER=setTimeout(()=>{fetch("/api/state",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({state:STATE})}).catch(()=>{});},180);
+  }else{
+    const a=JSON.parse(localStorage.getItem(LOCAL_ACCTS)||"{}");
+    if(a[STATE.user.email]){a[STATE.user.email].state=STATE;localStorage.setItem(LOCAL_ACCTS,JSON.stringify(a));}
+  }
+}
+
+async function apiPost(url,body){
+  const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const d=await r.json();
+  return {ok:r.ok,data:d};
+}
+
+function bktUpdate(skillId,ok,diff=2){
+  const cur=STATE.skillMastery[skillId]||{p:.35,level:"Attempted",att:0,cor:0,stab:1};
+  const s=diff===3?.14:.1, g=diff===3?.15:.22;
+  let p=ok?((cur.p*(1-s))/(cur.p*(1-s)+(1-cur.p)*g)):((cur.p*s)/(cur.p*s+(1-cur.p)*(1-g)));
+  p=ok?(p+(1-p)*.18):Math.max(.1,p*.92);
+  p=Math.min(.99,Math.max(.05,+p.toFixed(2)));
+  const level=p>=.85?"Mastered":p>=.68?"Proficient":p>=.45?"Familiar":"Attempted";
+  STATE.skillMastery[skillId]={p,level,att:cur.att+1,cor:cur.cor+(ok?1:0),stab:ok?Math.min(90,+(cur.stab*2).toFixed(1)):Math.max(.5,+(cur.stab*.5).toFixed(1))};
+  STATE.todayMin+=2; STATE.week[6]=STATE.todayMin; persist();
+  return STATE.skillMastery[skillId];
+}
+
+// --- 2. ALL 56 STRUCTURED COURSES (Data-Driven Compact Definition) ---
+const CATS=["Mathematics","Science","Humanities","Computer Science","SAT Preparation","Medical & Pharmaceutical Sciences","MCAT Preparation"];
+const GRADES=["Grade 9","Grade 10","Grade 11","Grade 12"];
+const mkCourse=([slug,title,cat,grades,lvl,std,desc,pre,nxt,hrs,units,med])=>({
+  slug,title,cat,grades,lvl,std,desc,pre,nxt,hrs,med:!!med,
+  units:units.map(([ut,ud,ls,sk],i)=>({
+    n:i+1,slug:SL(ut),title:ut,desc:ud,
+    lessons:ls.map((t,j)=>({slug:SL(t),title:t,min:12+(j%3)*4,kind:t.toLowerCase().includes("practice")?"practice":"lesson",skill:sk||`${slug}.${SL(t)}`}))
+  }))
+});
+
+const COURSES=[
+  // Exact Biology Curriculum + all 55 additional courses
+  ["biology","Biology","Science",["Grade 9","Grade 10"],"High School · Grades 9–10","CCSS / NGSS","Life from water chemistry and macromolecules to cell biology, cellular energetics, and genetics.",[],["chemistry","anatomy-and-physiology","biochemistry"],42,[
+    ["Chemistry of Life","Atomic bonding, water polarity, and biological macromolecules.",["Introduction to Biology","Atoms and Molecules","Properties of Water","Biological Macromolecules","Carbohydrates","Lipids","Proteins","Nucleic Acids","Unit Practice"],"bio.water"],
+    ["Cell Biology","Prokaryotic/eukaryotic cells, organelles, membranes, transport, and signaling.",["Prokaryotic and Eukaryotic Cells","Cell Organelles","Cell Membranes","Membrane Transport","Cell Communication","Unit Practice"],"bio.cells"],
+    ["Cellular Energetics","Enzymes, ATP coupling, cellular respiration, photosynthesis, and metabolism.",["Enzymes","Cellular Respiration","ATP","Photosynthesis","Metabolism"],"biochem.mm"],
+    ["Genetics & Gene Expression","DNA replication, transcription, translation, and Mendelian inheritance.",["DNA Replication","Transcription and Translation","Mendelian Genetics"],"bio.cells"]
+  ]],
+  // Math (8)
+  ["pre-algebra","Pre-Algebra","Mathematics",["Grade 9"],"Foundations · Grade 9","CCSS / NGSS","Ratios, percents, exponents, and two-step equations.",[],["algebra-1"],24,[["Ratios & Percents","Proportional reasoning.",["Ratios and Unit Rates","Percent Change","Unit Practice"],"math.alg1"],["Exponents & Equations","Powers and linear equations.",["Properties of Exponents","Two-Step Equations","Unit Practice"],"math.alg1"]]],
+  ["algebra-1","Algebra I","Mathematics",["Grade 9"],"High School · Grade 9","CCSS / NGSS","Linear equations, inequalities, systems, functions, and quadratics.",["pre-algebra"],["geometry","algebra-2","sat-math"],36,[["Linear Equations","Slope-intercept and inequalities.",["Solving Linear Equations","Slope and Rate of Change","Unit Practice"],"math.alg1"],["Systems & Quadratics","Elimination and quadratic roots.",["Systems of Equations","Factoring Quadratics","Unit Practice"],"sat.lin"]]],
+  ["geometry","Geometry","Mathematics",["Grade 9","Grade 10"],"High School · Grades 9–10","CCSS / NGSS","Proofs, triangle congruence, similarity, right-triangle trig, and circles.",["algebra-1"],["algebra-2","trigonometry"],34,[["Congruence & Similarity","Rigid motions and similarity.",["Angles and Parallel Lines","Triangle Congruence","Unit Practice"],"math.alg1"],["Right Triangles & Circles","Trig ratios and circle equations.",["Right Triangle Trigonometry","Circle Theorems","Unit Practice"],"sat.quad"]]],
+  ["algebra-2","Algebra II","Mathematics",["Grade 10","Grade 11"],"High School · Grades 10–11","CCSS / NGSS","Polynomials, exponentials, and logarithms—unlocking SAT, Chemistry pH, Calculus, and PK.",["algebra-1","geometry"],["precalculus","chemistry","sat-math"],38,[["Polynomials & Complex Numbers","Discriminants and zeros.",["Complex Numbers & Discriminants","Polynomial Zeros","Unit Practice"],"sat.quad"],["Exponential & Logarithmic Functions","First-order decay and log laws.",["Exponential Models","Logarithmic Functions","Solving Log Equations","Unit Practice"],"math.log"]]],
+  ["trigonometry","Trigonometry","Mathematics",["Grade 10","Grade 11"],"High School · Grades 10–11","CCSS / NGSS","Radians, unit circle, sinusoids, identities, and triangle laws.",["geometry","algebra-2"],["precalculus","physics"],24,[["Unit Circle & Waves","Radians and graphing.",["Radians and Unit Circle","Sine and Cosine Waves","Unit Practice"],"math.log"],["Identities & Laws","Trig identities and Sines/Cosines.",["Fundamental Identities","Law of Sines and Cosines","Unit Practice"],"math.log"]]],
+  ["precalculus","Precalculus","Mathematics",["Grade 11","Grade 12"],"High School · Grades 11–12","CCSS / NGSS","Advanced functions, vectors, matrices, polar curves, and limits.",["algebra-2","trigonometry"],["calculus","statistics"],36,[["Functions & Conics","Inverses, conics, and polar.",["Function Inverses","Conic Sections","Unit Practice"],"math.log"],["Vectors, Matrices & Limits","Linear algebra and limits.",["Vectors and Matrices","Intro to Limits","Unit Practice"],"math.calc"]]],
+  ["calculus","Calculus","Mathematics",["Grade 11","Grade 12","College / Pre-Med"],"Advanced HS / College","CCSS / NGSS","Limits, derivatives, optimization, integration, and decay ODEs.",["precalculus","algebra-2"],["physics","pharmacokinetics"],48,[["Limits & Derivatives","Instantaneous rate of change.",["Evaluating Limits","Derivative as Rate of Change","Chain Rule & Optimization","Unit Practice"],"math.calc"],["Integration & ODEs","FTC and separable differential equations.",["Fundamental Theorem of Calculus","Separable Differential Equations","Unit Practice"],"math.calc"]]],
+  ["statistics","Statistics","Mathematics",["Grade 11","Grade 12","College / Pre-Med"],"HS / College · Quantitative","CCSS / NGSS","Distributions, probability, Bayes' theorem, confidence intervals, and p-values.",["algebra-2"],["mcat-psbb","pharmacology"],34,[["Data & Probability","Normal models and Bayes.",["Normal Distributions","Conditional Probability & Bayes","Unit Practice"],"math.log"],["Statistical Inference","Experimental design and hypothesis tests.",["Confidence Intervals","Hypothesis Testing & P-Values","Unit Practice"],"math.log"]]],
+  // Remaining Science (4)
+  ["chemistry","Chemistry","Science",["Grade 10","Grade 11"],"High School · Grades 10–11","CCSS / NGSS","Atomic bonding, stoichiometry, equilibrium, and Henderson-Hasselbalch buffers.",["algebra-1"],["general-chemistry","organic-chemistry","biochemistry"],40,[["Bonding & Stoichiometry","Periodic trends, VSEPR, and moles.",["Periodic Trends & Polarity","Stoichiometry & Equilibrium","Unit Practice"],"chem.hh"],["Acids, Bases & Buffers","pH, pKa, titrations, and blood buffering.",["pH & Weak Acids","Buffers and Henderson-Hasselbalch","Unit Practice"],"chem.hh"]]],
+  ["physics","Physics","Science",["Grade 11","Grade 12"],"High School · Grades 11–12","CCSS / NGSS","Mechanics, energy, Poiseuille fluid dynamics, circuits, waves, and optics.",["algebra-2","trigonometry"],["mcat-cpbs","calculus"],44,[["Mechanics & Energy","Kinematics, forces, and momentum.",["Kinematics & Newtons Laws","Work, Energy & Momentum","Unit Practice"],"mcat.cpbs"],["Fluids, Circuits & Optics","Hemodynamics, DC circuits, and lenses.",["Fluid Statics and Poiseuille Flow","DC Circuits & Optics","Unit Practice"],"mcat.cpbs"]]],
+  ["environmental-science","Environmental Science","Science",["Grade 9","Grade 10","Grade 11"],"High School · Grades 9–11","CCSS / NGSS","Ecosystems, biogeochemical cycles, climate forcing, and sustainability.",["biology"],["chemistry"],28,[["Ecosystems & Cycles","Trophic energy and nutrient cycling.",["Energy Flow & Carbon Cycle","Population Dynamics","Unit Practice"],"bio.water"],["Global Systems","Climate, water toxicology, and energy.",["Climate Forcing","Water Quality & Renewables","Unit Practice"],"bio.water"]]],
+  ["anatomy-and-physiology","Anatomy and Physiology","Science",["Grade 11","Grade 12","College / Pre-Med"],"HS / Pre-Med Bridge","Established Consensus","Tissue architecture, action potentials, cardiac hemodynamics, renal, and endocrine systems.",["biology"],["human-anatomy","human-physiology"],40,[["Tissues & Neural Control","Homeostasis, muscles, and neurons.",["Homeostasis & Tissues","Neurons & Action Potentials","Unit Practice"],"bio.cells"],["Organ Systems","Cardiopulmonary, renal, and endocrine.",["Cardiovascular Hemodynamics","Renal & Endocrine Feedback","Unit Practice"],"bio.cells"]],1],
+  // Humanities (9)
+  ["english","English","Humanities",["Grade 9","Grade 10","Grade 11","Grade 12"],"High School · Grades 9–12","CCSS / NGSS","Rhetorical analysis, academic argumentation, and synthesis.",[],["writing","sat-reading-and-writing"],34,[["Rhetoric & Synthesis","Claims, tone, and evidence.",["Analyzing Claims & Tone","Evidence-Based Synthesis","Unit Practice"],"mcat.cars"]]],
+  ["grammar","Grammar","Humanities",["Grade 9","Grade 10"],"High School · Grades 9–10","CCSS / NGSS","Clause boundaries, punctuation, agreement, modifiers, and parallelism.",[],["writing","grammar-and-standard-english-conventions"],20,[["Clauses & Syntax","Boundaries, semicolons, and modifiers.",["Clause Boundaries & Punctuation","Agreement & Modifiers","Unit Practice"],"sat.rw"]]],
+  ["writing","Writing","Humanities",["Grade 9","Grade 10","Grade 11","Grade 12"],"High School · Composition","CCSS / NGSS","Defensible theses, transitions, scientific prose, and editing.",["grammar"],["sat-reading-and-writing","mcat-cars"],24,[["Argument & Prose","Cohesion and evidence integration.",["Crafting Claims & Transitions","Scientific & Expository Prose","Unit Practice"],"mcat.cars"]]],
+  ["literature","Literature","Humanities",["Grade 10","Grade 11","Grade 12"],"High School · Grades 10–12","CCSS / NGSS","Poetry, drama, world fiction, figurative craft, and literary criticism.",["english"],["reading-comprehension"],28,[["Poetry & Fiction","Volta, metaphor, and perspective.",["Poetic Structure & Symbolism","Narrative Point of View","Unit Practice"],"mcat.cars"]]],
+  ["reading-comprehension","Reading Comprehension","Humanities",["Grade 9","Grade 10","Grade 11","Grade 12"],"High School · Reading","CCSS / NGSS","Active passage mapping, textual evidence, and logical inference.",[],["sat-reading-comprehension","mcat-cars"],22,[["Evidence & Inference","Argument mapping and paired texts.",["Mapping Arguments & Evidence","Logical Inferences","Unit Practice"],"mcat.cars"]]],
+  ["world-history","World History","Humanities",["Grade 9","Grade 10"],"High School · Grades 9–10","CCSS / NGSS","Global trade networks, Scientific Revolution, industrialization, and modern history.",[],["us-history","government"],34,[["Global Networks to Modern Era","Primary-source causation.",["Trade Networks & Enlightenment","Industrial & Modern World","Unit Practice"],"mcat.cars"]]],
+  ["us-history","US History","Humanities",["Grade 11"],"High School · Grade 11","CCSS / NGSS","Constitutional origins, Civil War, Reconstruction, New Deal, and Civil Rights.",["world-history"],["government","economics"],34,[["Founding to Modern America","Constitutional and social shifts.",["Constitution & Civil War","New Deal & Civil Rights","Unit Practice"],"mcat.cars"]]],
+  ["government","Government","Humanities",["Grade 12"],"High School · Grade 12","CCSS / NGSS","Federalism, separation of powers, judicial review, civil liberties, and policy.",["us-history"],["economics"],24,[["Constitutional Governance","Branches, courts, and rights.",["Separation of Powers","Civil Liberties & Policy","Unit Practice"],"mcat.cars"]]],
+  ["economics","Economics","Humanities",["Grade 12"],"High School · Grade 12","CCSS / NGSS","Supply/demand, elasticity, market structures, GDP, inflation, and monetary policy.",["algebra-1"],["statistics"],26,[["Micro & Macroeconomics","Markets and fiscal/monetary tools.",["Supply, Demand & Elasticity","GDP, Inflation & Policy","Unit Practice"],"math.alg1"]]],
+  // Computer Science (5)
+  ["programming-fundamentals","Programming Fundamentals","Computer Science",["Grade 9","Grade 10"],"High School · CS Core","CCSS / NGSS","Variables, conditionals, loops, functions, and systematic debugging.",["algebra-1"],["python","computer-science"],26,[["Control Flow & Functions","Modular coding fundamentals.",["Variables, Logic & Loops","Functions & Debugging","Unit Practice"],"math.alg1"]]],
+  ["python","Python","Computer Science",["Grade 9","Grade 10","Grade 11","College / Pre-Med"],"HS / College Coding","CCSS / NGSS","Python lists, dictionaries, OOP, and scientific data analysis.",["programming-fundamentals"],["data-structures","statistics"],32,[["Core & Scientific Python","Collections, classes, and STEM data.",["Lists, Dicts & Comprehensions","OOP & Scientific Data","Unit Practice"],"math.alg1"]]],
+  ["computer-science","Computer Science","Computer Science",["Grade 10","Grade 11","Grade 12"],"High School · AP CS","CCSS / NGSS","Binary encoding, CPU architecture, TCP/IP, cryptography, and Big-O.",["programming-fundamentals"],["data-structures"],34,[["Architecture & Networks","Bits, internet protocols, and complexity.",["Binary & CPU Architecture","Networking, Crypto & Big-O","Unit Practice"],"math.log"]]],
+  ["data-structures","Data Structures","Computer Science",["Grade 11","Grade 12","College / Pre-Med"],"Advanced HS / College","CCSS / NGSS","Linked lists, stacks, queues, hash tables, BSTs, heaps, and graph DAGs.",["python","computer-science"],["computational-thinking"],40,[["Linear, Trees & Graphs","Core data structures and BFS/DFS.",["Arrays, Stacks & Hash Tables","Trees, Heaps & Graphs","Unit Practice"],"math.log"]]],
+  ["computational-thinking","Computational Thinking","Computer Science",["Grade 10","Grade 11","Grade 12"],"High School · Algorithms","CCSS / NGSS","Recursion, divide-and-conquer, greedy optimization, DP, and simulation.",["programming-fundamentals","algebra-2"],["data-structures"],28,[["Algorithms & Simulation","Recursion, DP, and Monte Carlo.",["Recursion & Sorting","Dynamic Programming & Simulation","Unit Practice"],"math.log"]]],
+  // SAT Preparation (7)
+  ["sat-math","SAT Math","SAT Preparation",["SAT Prep","Grade 11","Grade 12"],"Digital SAT · College Board","College Board Aligned","All 4 Digital SAT Math domains for 2-stage adaptive MST.",["algebra-1","geometry"],["algebra-and-advanced-math","problem-solving-and-data-analysis"],32,[["Algebra & Advanced Math","Linear systems, quadratics, and exponentials.",["Linear Equations & Systems","Quadratics & Discriminants","Unit Practice"],"sat.lin"],["Data, Geometry & Trig","Percents, circles, and right triangles.",["Data Analysis & Percents","Circles & Right-Triangle Trig","Unit Practice"],"sat.quad"]]],
+  ["sat-reading-and-writing","SAT Reading and Writing","SAT Preparation",["SAT Prep","Grade 11","Grade 12"],"Digital SAT · College Board","College Board Aligned","Craft & Structure, Evidence, Standard English Conventions, and Transitions.",["english","grammar"],["grammar-and-standard-english-conventions","sat-reading-comprehension"],30,[["Craft, Evidence & Conventions","Single-passage SAT R&W mastery.",["Words in Context & Evidence","Boundaries, Transitions & Synthesis","Unit Practice"],"sat.rw"]]],
+  ["algebra-and-advanced-math","Algebra and Advanced Math (SAT)","SAT Preparation",["SAT Prep","Grade 10","Grade 11"],"Digital SAT · 70% of Math","College Board Aligned","High-yield parameter systems, discriminants, and nonlinear Module 2 drills.",["algebra-1"],["sat-math"],20,[["Linear & Nonlinear Drills","Fast algebraic structure shortcuts.",["Parameter Linear Systems","Quadratic & Exponential Shortcuts","Unit Practice"],"sat.quad"]]],
+  ["problem-solving-and-data-analysis","Problem Solving and Data Analysis (SAT)","SAT Preparation",["SAT Prep","Grade 11"],"Digital SAT · Domain","College Board Aligned","Compound percents, scatterplots, probability tables, and margin of error.",["algebra-1"],["sat-math"],14,[["Data & Probability","Percentages and statistical inference.",["Compound Percents & Scatterplots","Probability & Sampling Bias","Unit Practice"],"sat.lin"]]],
+  ["geometry-and-trigonometry","Geometry and Trigonometry (SAT)","SAT Preparation",["SAT Prep","Grade 10","Grade 11"],"Digital SAT · Domain","College Board Aligned","Similar triangles, scaling laws, circle equations, and radian trig.",["geometry"],["sat-math"],14,[["Geometry & Trig Drills","Circles, arcs, and complementary trig.",["Similar Triangles & Scaling","Circle Equations & Radians","Unit Practice"],"sat.quad"]]],
+  ["grammar-and-standard-english-conventions","Grammar and Standard English Conventions","SAT Preparation",["SAT Prep","Grade 10","Grade 11"],"Digital SAT · 26% of R&W","College Board Aligned","Clause boundaries, semicolons, colons, agreement, and modifier rules.",["grammar"],["sat-reading-and-writing"],14,[["Boundaries & Form","100% accuracy grammar conventions.",["Linking Clauses & Punctuation","Agreement & Modifiers","Unit Practice"],"sat.rw"]]],
+  ["sat-reading-comprehension","Reading Comprehension (SAT)","SAT Preparation",["SAT Prep","Grade 11","Grade 12"],"Digital SAT · Passages","College Board Aligned","Scientific hypotheses, quantitative graphs, and paired cross-text items.",["reading-comprehension"],["sat-reading-and-writing","mcat-cars"],16,[["Evidence & Cross-Text","Short-passage reasoning.",["Supporting Hypotheses","Cross-Text Connections","Unit Practice"],"sat.rw"]]],
+  // Medical & Pharmaceutical Sciences (18)
+  ["general-biology","General Biology","Medical & Pharmaceutical Sciences",["College / Pre-Med"],"College / Pre-Med","Established Consensus","College-level cellular bioenergetics, molecular genetics, and homeostasis.",["biology"],["cell-biology","genetics"],42,[["Molecular & Organismal Bio","Pre-med cellular and genetic core.",["Aqueous Biomolecules & Membranes","Gene Control & Homeostasis","Unit Practice"],"bio.cells"]],1],
+  ["cell-biology","Cell Biology","Medical & Pharmaceutical Sciences",["College / Pre-Med","Medical & Pharmacy"],"Biomedical Science","Established Consensus","Vesicular trafficking, cytoskeleton, GPCR/RTK signaling, and cell-cycle checkpoints.",["general-biology"],["molecular-biology","immunology"],36,[["Trafficking & Signaling","Secretory pathways and checkpoints.",["ER-Golgi Trafficking & Cytoskeleton","GPCR Signaling & Apoptosis","Unit Practice"],"bio.cells"]],1],
+  ["molecular-biology","Molecular Biology","Medical & Pharmaceutical Sciences",["College / Pre-Med","Medical & Pharmacy"],"Biomedical Science","Established Consensus","DNA repair, epigenetics, RNA splicing, PCR, Western blots, and CRISPR.",["cell-biology"],["genetics","biochemistry"],36,[["Genome & Biotech","Repair pathways and molecular assays.",["DNA Repair & Epigenetics","RNA Processing & CRISPR","Unit Practice"],"bio.cells"]],1],
+  ["genetics","Genetics","Medical & Pharmaceutical Sciences",["College / Pre-Med","Medical & Pharmacy"],"College / Pre-Med","Established Consensus","Clinical pedigrees, linkage, Hardy-Weinberg, and CYP450 pharmacogenomics.",["general-biology"],["pharmacology"],32,[["Pedigrees & Pharmacogenomics","Inheritance and drug-metabolizing genes.",["Clinical Pedigrees & Linkage","Hardy-Weinberg & Pharmacogenomics","Unit Practice"],"pharm.pk"]],1],
+  ["general-chemistry","General Chemistry","Medical & Pharmaceutical Sciences",["College / Pre-Med"],"College / Pre-Med","Established Consensus","Gibbs free energy, Nernst electrochemistry, kinetics, and polyprotic buffers.",["chemistry","algebra-2"],["organic-chemistry","biochemistry"],44,[["Thermo, Kinetics & Buffers","Quantitative pre-med chemistry.",["Gibbs Free Energy & Nernst","Rate Laws & Blood Bicarbonate","Unit Practice"],"chem.hh"]],1],
+  ["organic-chemistry","Organic Chemistry","Medical & Pharmaceutical Sciences",["College / Pre-Med","Medical & Pharmacy"],"Medicinal Chemistry","Established Consensus","Chirality, drug enantiomers, SN1/SN2/E1/E2, carbonyls, and IR/NMR.",["general-chemistry"],["biochemistry","drug-mechanisms-of-action"],52,[["Stereochemistry & Mechanisms","Structure-activity organic foundations.",["Chirality & SN1/SN2/E1/E2","Carbonyls & 1H-NMR Spectroscopy","Unit Practice"],"chem.hh"]],1],
+  ["biochemistry","Biochemistry","Medical & Pharmaceutical Sciences",["College / Pre-Med","Medical & Pharmacy"],"Pre-Med / Medical Core","Established Consensus","Amino acids, protein folding, Michaelis-Menten kinetics, and integrated metabolism.",["biology","general-chemistry","organic-chemistry"],["pharmacology","mcat-bbls"],48,[["Proteins & Enzyme Kinetics","pKa/pI and Michaelis-Menten inhibition.",["Amino Acids & Protein Folding","Enzyme Kinetics Michaelis-Menten","Unit Practice"],"biochem.mm"],["Integrated Metabolism","PFK-1, TCA cycle, and oxidative phosphorylation.",["Glycolysis & Gluconeogenesis","TCA Cycle & ETC","Unit Practice"],"biochem.mm"]],1],
+  ["human-anatomy","Human Anatomy","Medical & Pharmaceutical Sciences",["Medical & Pharmacy","College / Pre-Med"],"Pre-Clinical Medical","Established Consensus","Musculoskeletal plexuses, cranial nerves, thoracic heart/lungs, and abdominal viscera.",["anatomy-and-physiology"],["human-physiology","neuroscience"],46,[["Neuro & Visceral Anatomy","Cranial nerves, coronary, and portal vessels.",["Plexuses & Cranial Nerves","Thoracic & Abdominal Viscera","Unit Practice"],"bio.cells"]],1],
+  ["human-physiology","Human Physiology","Medical & Pharmaceutical Sciences",["Medical & Pharmacy","College / Pre-Med"],"Pre-Clinical Medical","Established Consensus","Cardiac PV loops, V/Q gas exchange, nephron countercurrent, and endocrine axes.",["general-biology","general-chemistry"],["pathophysiology","pharmacology"],48,[["Cardiopulmonary & Renal","Quantitative organ-system physiology.",["Cardiac PV Loops & Gas Exchange","Nephron Filtration & Endocrine Axes","Unit Practice"],"mcat.cpbs"]],1],
+  ["microbiology","Microbiology","Medical & Pharmaceutical Sciences",["Medical & Pharmacy","College / Pre-Med"],"Pre-Clinical Medical","Established Consensus","Bacterial cell walls, virulence, viral replication cycles, and antibiotic resistance.",["cell-biology","molecular-biology"],["immunology","pharmacology"],38,[["Bacteriology & Virology","Pathogens and antimicrobial resistance.",["Gram-Pos/Neg & Resistance","Viral Replication & Fungi","Unit Practice"],"bio.cells"]],1],
+  ["immunology","Immunology","Medical & Pharmaceutical Sciences",["Medical & Pharmacy","College / Pre-Med"],"Pre-Clinical Medical","Established Consensus","Innate defenses, complement, MHC I/II, B/T cells, hypersensitivity I–IV, and biologics.",["cell-biology","microbiology"],["pathophysiology"],34,[["Innate & Adaptive Immunity","MHC, antibodies, and hypersensitivity.",["Complement & MHC Presentation","Adaptive Cells & Hypersensitivity","Unit Practice"],"bio.cells"]],1],
+  ["neuroscience","Neuroscience","Medical & Pharmaceutical Sciences",["Medical & Pharmacy","College / Pre-Med"],"Pre-Clinical Medical","Established Consensus","GHK membrane potentials, neurotransmitters, spinal tracts, and basal ganglia.",["human-anatomy","human-physiology"],["pharmacology","mcat-psbb"],36,[["Cellular & Systems Neuro","Ion channels, synapses, and CNS tracts.",["Ion Channels & Neurotransmitters","Spinal Tracts & Limbic System","Unit Practice"],"bio.cells"]],1],
+  ["pathophysiology","Pathophysiology","Medical & Pharmaceutical Sciences",["Medical & Pharmacy"],"Advanced Medical","Established Consensus","Cell injury, inflammation, heart failure, shock, diabetes, and acid-base disorders.",["human-physiology","immunology"],["pharmacology","drug-mechanisms-of-action"],46,[["Injury & Organ Disease","From normal physiology to disease cascades.",["Cell Injury & Inflammation","Heart Failure, Shock & Acid-Base","Unit Practice"],"chem.hh"]],1],
+  ["pharmacology","Pharmacology","Medical & Pharmaceutical Sciences",["Medical & Pharmacy","College / Pre-Med"],"Medical & Pharmacy","Established Consensus","ADME, clearance, Vd, half-life, steady state, receptor PD, and organ drug classes.",["biochemistry","human-physiology","algebra-2"],["pharmacokinetics","pharmacodynamics","drug-mechanisms-of-action"],50,[["PK & PD Foundations","Ion trapping, half-life, and dose-response.",["ADME & Bioavailability","Pharmacokinetics Half-Life","Receptors, Potency & Antagonism","Unit Practice"],"pharm.pk"],["Autonomic & Cardiovascular","GPCR signaling, RAAS inhibitors, and diuretics.",["Autonomic Receptor Signaling","Cardiovascular Drug Classes","Unit Practice"],"pharm.pd"]],1],
+  ["pharmacokinetics","Pharmacokinetics","Medical & Pharmaceutical Sciences",["Medical & Pharmacy"],"Pharmaceutical Sciences","Established Consensus","Compartment models, AUC, hepatic/renal clearance, loading doses, and zero-order kinetics.",["pharmacology","calculus"],["pharmacodynamics"],32,[["Clearance & Dosing Regimens","Quantitative half-life and steady-state curves.",["Bioavailability, Vd & Clearance","Steady State & Nonlinear PK","Unit Practice"],"pharm.pk"]],1],
+  ["pharmacodynamics","Pharmacodynamics","Medical & Pharmaceutical Sciences",["Medical & Pharmacy"],"Pharmaceutical Sciences","Established Consensus","Hill-Langmuir binding, EC50, Emax, competitive/noncompetitive antagonism, and therapeutic index.",["pharmacology","biochemistry"],["drug-mechanisms-of-action"],28,[["Receptors & Safety Windows","Graded and quantal dose-response curves.",["Dose-Response & Antagonism","Therapeutic Index & Tolerance","Unit Practice"],"pharm.pd"]],1],
+  ["medical-terminology","Medical Terminology","Medical & Pharmaceutical Sciences",["Grade 11","Grade 12","College / Pre-Med","Medical & Pharmacy"],"Clinical Language","Established Consensus","Greek/Latin roots, prefixes, directional terms, and INN pharmaceutical stems.",[],["human-anatomy","pharmacology"],18,[["Roots & Drug Stems","Decoding clinical and pharmaceutical language.",["Prefixes, Roots & Suffixes","Clinical Systems & INN Drug Stems","Unit Practice"],"bio.water"]],1],
+  ["drug-mechanisms-of-action","Drug Mechanisms of Action","Medical & Pharmaceutical Sciences",["Medical & Pharmacy"],"Pharmaceutical Sciences","Established Consensus","Molecular targets of statins, NSAIDs, ACEIs, channel blockers, antimicrobials, and biologics.",["pharmacology","organic-chemistry"],["pathophysiology"],36,[["Molecular Drug Targets","Enzymes, ion channels, GPCRs, and biologics.",["Statins, NSAIDs & Channel Blockers","Antimicrobials, Kinases & Biologics","Unit Practice"],"pharm.pd"]],1],
+  // MCAT (4 official AAMC sections)
+  ["mcat-cpbs","Chemical and Physical Foundations of Biological Systems","MCAT Preparation",["MCAT Prep","College / Pre-Med"],"MCAT Section 1 · 59 Qs · 95m","AAMC Aligned","AAMC FC 4 & 5: Poiseuille fluids, electrochemistry, thermodynamics, buffers, and lab separations.",["general-chemistry","organic-chemistry","physics"],["mcat-bbls"],55,[["Physical & Chemical Systems","Hemodynamics, circuits, thermo, and buffers.",["Hemodynamics & Poiseuille Flow","Thermodynamics, Kinetics & Buffers","Unit Practice"],"mcat.cpbs"]],1],
+  ["mcat-bbls","Biological and Biochemical Foundations of Living Systems","MCAT Preparation",["MCAT Prep","College / Pre-Med"],"MCAT Section 3 · 59 Qs · 95m","AAMC Aligned","AAMC FC 1–3: enzyme regulation, metabolic integration, genetics assays, and organ physiology.",["biochemistry","cell-biology","human-physiology"],["mcat-psbb"],60,[["Biomolecules & Organ Systems","Knockout data, PFK-1, immunity, and renal/endocrine.",["Enzyme Regulation & Metabolism","Cell Signaling & Organ Integration","Unit Practice"],"mcat.bbls"]],1],
+  ["mcat-psbb","Psychological, Social, and Biological Foundations of Behavior","MCAT Preparation",["MCAT Prep","College / Pre-Med"],"MCAT Section 4 · 59 Qs · 95m","AAMC Aligned","AAMC FC 6–10: perception, memory, conditioning, attribution bias, and health disparities.",["neuroscience","statistics"],["mcat-cars"],45,[["Behavior & Social Structure","Cognition, attribution, and sociology.",["Perception, Conditioning & Memory","Attribution & Health Disparities","Unit Practice"],"mcat.cars"]],1],
+  ["mcat-cars","Critical Analysis and Reasoning Skills (CARS)","MCAT Preparation",["MCAT Prep","College / Pre-Med"],"MCAT Section 2 · 53 Qs · 90m","AAMC Aligned","AAMC CARS: Comprehension, Reasoning Within Text, and Reasoning Beyond Text.",["reading-comprehension"],["mcat-cpbs","mcat-bbls"],40,[["Critical Passage Reasoning","Stance, tone, assumptions, and new scenarios.",["Mapping Arguments & Tone","Reasoning Beyond the Text","Unit Practice"],"mcat.cars"]],1],
+].map(mkCourse);
+
+const getCourse=s=>COURSES.find(c=>c.slug===s);
+function getLesCtx(cs,ls){
+  const c=getCourse(cs);if(!c)return null;
+  const f=[];c.units.forEach(u=>u.lessons.forEach(l=>f.push({u,l})));
+  const i=Math.max(0,f.findIndex(x=>x.l.slug===ls));
+  return {c,u:f[i].u,l:f[i].l,prev:f[i-1]||null,next:f[i+1]||null};
+}
+function cProg(c){
+  let t=0,d=0;c.units.forEach(u=>u.lessons.forEach(l=>{t++;const s=STATE.lessonStatus[`${c.slug}:${l.slug}`];if(s&&(s.status==="completed"||s.status==="tested_out"))d++;}));
+  return {t,d,pct:t?Math.round(d/t*100):0};
+}
+
+// --- 3. CURATED QUESTION BANK & FLASHCARDS ---
+const QS=[
+  {id:"q-water",c:"biology",sk:"bio.water",sn:"Water & Hydrogen Bonding",tp:"Specific Heat of Water",cat:"Science",ty:"mcq",df:1,
+   pr:"Coastal climates experience smaller day/night temperature swings than inland deserts. Which property of water best explains this?",
+   ch:["Nonpolar covalent O–H bonds","Extensive intermolecular hydrogen bonding creating high specific heat","Low heat of vaporization","Ice being denser than liquid water"],ok:"1",
+   wf:{"0":"O–H bonds are strongly POLAR covalent.","2":"Water has a HIGH heat of vaporization.","3":"Ice is LESS dense than liquid water."},
+   ex:"Hydrogen bonds absorb thermal energy before kinetic energy (temperature) rises, giving water a high specific heat (4.184 J/g·°C).",
+   st:["Connect thermal stability to specific heat capacity.","Link high specific heat to intermolecular hydrogen-bond networks."],pre:{t:"Atoms and Molecules",h:"#lesson/biology/atoms-and-molecules"}},
+  {id:"q-log",c:"algebra-2",sk:"math.log",sn:"Logarithmic Laws",tp:"Solving Log Equations",cat:"Mathematics",ty:"num",df:2,
+   pr:"Solve for x:   log₂(x − 3) + log₂(4) = 5.   Enter the exact number.",ok:"11",acc:["11","11.0"],
+   ex:"Product rule gives log₂(4(x−3)) = 5 → 4(x−3) = 2⁵ = 32 → x−3 = 8 → x = 11.",
+   st:["Combine logs: log₂(4(x−3)) = 5.","Convert exponentially: 4(x−3) = 32.","Divide by 4 and add 3: x = 11."],pre:{t:"Exponential Models",h:"#lesson/algebra-2/exponential-models"}},
+  {id:"q-hh",c:"chemistry",sk:"chem.hh",sn:"Henderson-Hasselbalch",tp:"Buffer pH Calculation",cat:"Science",ty:"mcq",df:2,
+   pr:"An acetate buffer (pKa = 4.76) has [HA] = 0.01 M and [A⁻] = 0.10 M. What is its pH?",
+   ch:["3.76","4.76","5.76","6.76"],ok:"2",wf:{"0":"More base [A⁻] than acid [HA] raises pH above pKa.","1":"pH = pKa only when [A⁻] = [HA].","3":"log₁₀(10) = 1, not 2."},
+   ex:"pH = 4.76 + log₁₀(0.10/0.01) = 4.76 + 1 = 5.76.",st:["Compute [A⁻]/[HA] = 10.","log₁₀(10) = 1 → 4.76 + 1 = 5.76."],pre:{t:"Logarithmic Functions",h:"#lesson/algebra-2/logarithmic-functions"}},
+  {id:"q-sat1",c:"sat-math",sk:"sat.lin",sn:"SAT Linear Systems",tp:"No-Solution Parameter k",cat:"SAT Preparation",exTag:"SAT Math",ty:"num",df:2,
+   pr:"System with constant k:\n  3x − 5y = 14\n  kx − 15y = 20\nIf the system has NO solution, what is k?",ok:"9",acc:["9","9.0"],
+   ex:"Parallel lines require 3/k = −5/−15 = 1/3 → k = 9 (while 14/20 ≠ 1/3).",st:["Set 3/k = −5/−15 = 1/3.","Cross-multiply: k = 9."],pre:{t:"Solving Linear Equations",h:"#lesson/algebra-1/solving-linear-equations"}},
+  {id:"q-sat2",c:"sat-math",sk:"sat.quad",sn:"SAT Quadratics",tp:"Discriminant Condition",cat:"SAT Preparation",exTag:"SAT Math",ty:"mcq",df:3,
+   pr:"The equation 2x² − 12x + c = 0 has exactly one real solution. What is c?",ch:["9","18","36","72"],ok:"1",
+   wf:{"0":"4ac = 8c, so 144 − 8c = 0 gives c = 18.","2":"36 applies only if a = 1.","3":"72 gives a negative discriminant."},
+   ex:"Set discriminant b² − 4ac = 0: 144 − 8c = 0 → c = 18.",st:["Plug a=2, b=−12 into b²−4ac=0.","144 = 8c → c = 18."],pre:{t:"Complex Numbers & Discriminants",h:"#lesson/algebra-2/complex-numbers-discriminants"}},
+  {id:"q-sat3",c:"sat-reading-and-writing",sk:"sat.rw",sn:"SAT Conventions",tp:"Clause Boundaries",cat:"SAT Preparation",exTag:"SAT R&W",ty:"mcq",df:2,
+   pt:"Digital SAT — Standard English Conventions",px:"Paleobotanist Elena Morales analyzed Patagonian pollen cores to reconstruct post-glacial forest ______ the cores revealed beech woodlands returned 1,200 years earlier than predicted.",
+   pr:"Which choice conforms to Standard English conventions?",ch:["recovery, the","recovery; the","recovery the","recovery, and"],ok:"1",
+   wf:{"0":"Comma splice between two independent clauses.","2":"Fused run-on sentence.","3":"Drops 'the' before 'cores'."},
+   ex:"A semicolon cleanly joins two related independent clauses.",st:["Verify both sides are complete clauses.","Use a semicolon (recovery; the)."],pre:{t:"Clause Boundaries",h:"#lesson/grammar/clause-boundaries-punctuation"}},
+  {id:"q-mm",c:"biochemistry",sk:"biochem.mm",sn:"Michaelis-Menten Kinetics",tp:"Enzyme Inhibition",cat:"Medical & Pharmaceutical Sciences",ty:"mcq",df:3,
+   tbl:{cap:"DHFR Kinetics ± Compound X",h:["Condition","Km (µM)","Vmax (µmol/min)"],r:[["Control","4.0","120"],["+ Compound X","16.0","120"]]},
+   pr:"What is the inhibition mechanism of Compound X?",ch:["Pure competitive inhibition","Pure noncompetitive inhibition","Uncompetitive inhibition","Irreversible covalent inactivation"],ok:"0",
+   wf:{"1":"Noncompetitive lowers Vmax, not Km.","2":"Uncompetitive lowers both Km and Vmax.","3":"Irreversible lowers Vmax."},
+   ex:"Apparent Km quadruples while Vmax stays fixed at 120 — classic competitive inhibition.",st:["Unchanged Vmax rules out noncompetitive/uncompetitive.","4× higher Km confirms competitive inhibition."],pre:{t:"Enzymes",h:"#lesson/biology/enzymes"}},
+  {id:"q-pk",c:"pharmacology",sk:"pharm.pk",sn:"Pharmacokinetics Half-Life",tp:"First-Order t½ Calculation",cat:"Medical & Pharmaceutical Sciences",ty:"num",df:3,
+   pr:"A first-order drug has Vd = 40 L and CL = 3.465 L/hr. Using t½ = (0.693 × Vd) / CL, calculate t½ in hours.",ok:"8",acc:["8","8.0","8h"],
+   ex:"t½ = (0.693 × 40) / 3.465 = 27.72 / 3.465 = 8 hours (steady state in 32–40 hr).",st:["Note 3.465 = 5 × 0.693.","40 / 5 = 8 hours."],pre:{t:"Logarithmic Functions",h:"#lesson/algebra-2/logarithmic-functions"}},
+  {id:"q-mc1",c:"mcat-cpbs",sk:"mcat.cpbs",sn:"MCAT CPBS Fluids",tp:"Poiseuille Hemodynamics",cat:"MCAT Preparation",exTag:"MCAT CPBS",ty:"mcq",df:3,
+   pt:"MCAT CPBS Passage — Arteriolar Vasoconstriction",px:"Laminar arteriolar blood flow obeys Poiseuille's law: Q = (π ΔP r⁴) / (8 η L). An α₁-agonist halves lumen radius from 40 µm to 20 µm while ΔP, L, and η remain constant.",
+   tbl:{cap:"Arteriolar Measurements",h:["State","Radius (µm)","ΔP (mmHg)","η (cP)"],r:[["Baseline","40","20","3.5"],["+ α₁-Agonist","20","20","3.5"]]},
+   pr:"By what factor does volumetric blood flow Q change?",ch:["Decreases by 2×","Decreases by 4×","Decreases by 8×","Decreases by 16×"],ok:"3",
+   wf:{"0":"Q scales with r⁴, not r.","1":"Area scales as r², flow scales as r⁴.","2":"2³=8, whereas Poiseuille uses r⁴."},
+   ex:"Halving radius multiplies flow by (1/2)⁴ = 1/16 (16-fold decrease).",st:["Q ∝ r⁴.","(20/40)⁴ = (1/2)⁴ = 1/16."],pre:{t:"Fluid Statics & Poiseuille",h:"#lesson/physics/fluid-statics-and-poiseuille-flow"}},
+  {id:"q-mc2",c:"mcat-bbls",sk:"mcat.bbls",sn:"MCAT BBLS Metabolism",tp:"Hepatic PFK-1 Control",cat:"MCAT Preparation",exTag:"MCAT BBLS",ty:"mcq",df:3,
+   pt:"MCAT BBLS Passage — Hepatic Glycolysis",px:"During fasting, glucagon activates cAMP → PKA, which phosphorylates hepatic PFK-2/FBPase-2 to deplete fructose-2,6-bisphosphate (F2,6BP), the potent allosteric activator of PFK-1.",
+   pr:"A mutant mouse lacks the PKA phosphorylation site on PFK-2/FBPase-2. After an 18-hour fast, its hepatocytes will most likely show:",
+   ch:["Persistently high F2,6BP sustaining hepatic glycolysis during fasting","Accelerated gluconeogenesis and glycolytic shutdown","Loss of cAMP production","Covalent inactivation of hexokinase"],ok:"0",
+   wf:{"1":"That is the normal wild-type fasting response.","2":"cAMP is upstream of PKA.","3":"F2,6BP allosterically controls PFK-1/FBPase-1."},
+   ex:"Blocking PKA phosphorylation leaves F2,6BP elevated, keeping PFK-1 active during fasting.",st:["Normal: Glucagon → PKA → ↓F2,6BP → ↓PFK-1.","Blocked phosphorylation → F2,6BP stays high."],pre:{t:"Glycolysis & Gluconeogenesis",h:"#lesson/biochemistry/glycolysis-gluconeogenesis"}},
+  {id:"q-mc3",c:"mcat-psbb",sk:"mcat.cars",sn:"MCAT PSBB Attribution",tp:"Actor-Observer Bias",cat:"MCAT Preparation",exTag:"MCAT PSBB",ty:"mcq",df:2,
+   pt:"MCAT PSBB Passage — Clinical Attribution",px:"Clinic observers attributed patients' missed visits to 'lack of motivation,' yet blamed traffic delays when staff themselves arrived late.",
+   pr:"Which social-psychological bias explains this asymmetry?",ch:["Actor-observer bias","Self-serving bias","Cognitive dissonance","Social facilitation"],ok:"0",
+   wf:{"1":"Self-serving bias contrasts own successes vs. failures.","2":"Dissonance is internal belief/action conflict.","3":"Facilitation is audience-boosted simple tasks."},
+   ex:"Actor-observer bias attributes others' behavior internally and one's own behavior situationally.",st:["Others = dispositional; self = situational → Actor-observer bias."],pre:{t:"Attribution & Health Disparities",h:"#lesson/mcat-psbb/attribution-health-disparities"}},
+  {id:"q-mc4",c:"mcat-cars",sk:"mcat.cars",sn:"MCAT CARS Reasoning",tp:"Authorial Stance",cat:"MCAT Preparation",exTag:"MCAT CARS",ty:"mcq",df:3,
+   pt:"MCAT CARS Passage — Living Preservation",px:"Critics frame urban preservation as a false binary: freeze historic districts as museums or surrender to demolition. Venice's facades endured because generations adapted interiors to living trades while honoring street proportion.",
+   pr:"Which claim would the author most likely endorse?",
+   ch:["Rules forbidding all interior adaptation undermine long-term preservation.","Developers should face zero guidelines.","Only European cities support adaptive reuse.","Preservation works best when residents are banned."],ok:"0",
+   wf:{"1":"Author rejects unchecked demolition.","2":"Venice is an example, not an exclusive claim.","3":"Opposite of the author's thesis."},
+   ex:"The author argues living interior reuse sustains historic exteriors; banning adaptation contradicts that thesis.",st:["Identify thesis: adaptive reuse sustains living cities.","Eliminate extreme/opposite choices."],pre:{t:"Mapping Arguments & Tone",h:"#lesson/mcat-cars/mapping-arguments-tone"}}
+];
+
+const CARDS=[
+  ["math.log","Math","Why does 0.693 appear in every first-order half-life formula?","Setting C(t½)=½C₀ in C₀·e^(−kt) gives e^(−k·t½)=0.5 → t½ = ln(2)/k ≈ 0.693/k."],
+  ["bio.water","Biology","Why does solid ice float on liquid water?","Each H₂O locks into 4 stable hydrogen bonds in an open hexagonal lattice (0.917 g/mL), less dense than liquid water."],
+  ["chem.hh","Chemistry","When is weak-acid aspirin (pKa 3.5) lipid-permeable?","When pH < pKa (stomach pH 1.5 → neutral HA dominates 100:1). In blood (pH 7.4) it ionizes to charged A⁻."],
+  ["biochem.mm","Biochemistry","How does a competitive inhibitor shift Km and Vmax?","Apparent Km increases while Vmax stays unchanged because saturating [S] outcompetes the inhibitor."],
+  ["pharm.pk","Pharmacology","State the PK half-life formula and steady-state rule.","t½ = (0.693 × Vd) / CL. Reaching ~94–97% steady state takes 4–5 half-lives regardless of dosing rate."]
+];
+
+// --- 4. SOCRATIC AI TUTOR ---
+function tutorReply(msg,mode,ctx){
+  const m=msg.toLowerCase(), t=(ctx||"").toLowerCase();
+  if(/should i take|my dose|prescribe|diagnose my/.test(m)) return "Educational Boundary: I cannot give personal medical advice, diagnoses, or dosing instructions. Please consult a licensed clinician or pharmacist.\n\nI can gladly explain the textbook scientific or pharmacokinetic mechanism instead!";
+  if(mode==="practice"||/practice|quiz me/.test(m)) return `Fresh Active-Recall Problem (${ctx||"Study"}):\n${t.includes("pharm")?"A first-order drug has Vd = 50 L and CL = 6.93 L/hr. Compute t½ and hours to ~94% steady state. Hint: simplify 0.693/6.93 first!":t.includes("alg")||t.includes("log")?"Solve log₃(x+2) + log₃(3) = 4. First step: which log law combines the left side?":`If the governing parameter in ${ctx||"this topic"} doubles while other factors stay fixed, predict the direction of change and justify why.`}`;
+  if(m.includes("water")||t.includes("water")) return mode==="analogy"?"Analogy: Picture dancers lightly holding hands (hydrogen bonds). Incoming heat must break hands apart before dancers can sprint faster (temperature rise).\n\nCheck: Using that model, why does sweating cool skin so effectively?":"Socratic Water Breakdown: Oxygen's electronegativity (3.44 vs H 2.20) + bent 104.5° geometry creates a permanent dipole and hydrogen bonds.\n\nYour Turn: If H₂O were linear (180° like CO₂), what would happen to its polarity?";
+  if(m.includes("log")||t.includes("log")) return "Socratic Logs: Always translate log_b(y)=x ⟺ b^x=y. Remember log(AB)=log A+log B, and NEVER split log(A+B).\n\nYour Turn: Identify the base, exponent, and domain restriction (argument > 0) in your problem.";
+  if(m.includes("half")||m.includes("vd")||m.includes("cl")||t.includes("pharm")) return "Socratic PK: Clearance (CL) and Vd are independent physiological parameters; t½ = 0.693·Vd/CL is derived from them. Steady state always takes 4–5 half-lives.\n\nCheck: If CL drops by 50% (Vd constant), what happens to t½—and should the Loading or Maintenance dose be halved?";
+  if(m.includes("henderson")||m.includes("buffer")||t.includes("buffer")) return "Socratic Buffers: pH = pKa + log₁₀([A⁻]/[HA]). Every 10× ratio shift moves pH by ±1.0.\n\nCheck: For aspirin (pKa 3.5) in the stomach (pH 1.5), is neutral HA or charged A⁻ dominant?";
+  if(m.includes("enzyme")||m.includes("km")||t.includes("enzyme")) return "Socratic Kinetics: Check Vmax first! Unchanged Vmax with ↑Km = Competitive. Lower Vmax with constant Km = Noncompetitive.\n\nCheck: On a Lineweaver-Burk plot (1/v vs 1/[S]), where do competitive lines intersect?";
+  return `${mode==="foundational"?"Let's simplify to first principles":mode==="analogy"?"Let's build a clear mental analogy":mode==="advanced"?"Let's analyze at exam rigor":"Let's reason step by step"} (${ctx||"Aethel"}):\n1. Identify the known variables or passage claims.\n2. Name the governing rule connecting them.\n3. Share your first attempt and I'll diagnose any misconception without spoiling the insight!`;
+}
+
+function mountTutor(el,key,title){
+  if(!STATE.chats[key])STATE.chats[key]=[];
+  let mode="standard";
+  const draw=()=>{
+    const msgs=STATE.chats[key];
+    el.innerHTML=`<div class="card" style="padding:0;overflow:hidden">
+      <div style="background:var(--sub);border-bottom:1px solid var(--bdr);padding:11px 13px">
+        <div class="sp"><div><strong style="color:var(--navy);font-size:13px">✨ Socratic AI Tutor</strong><div style="font-size:11px;color:var(--muted)">${E(title)}</div></div>${msgs.length?`<button class="btn bo sm" data-clr>Clear</button>`:""}</div>
+        <div class="row" style="margin-top:8px">${[["foundational","Simplify"],["standard","Socratic"],["advanced","Deepen"],["analogy","Analogy"],["practice","New Problem"]].map(([id,l])=>`<button class="fp ${mode===id?"on":""}" style="padding:3px 9px;font-size:11px" data-tm="${id}">${l}</button>`).join("")}</div>
+      </div>
+      <div class="tmsgs" data-sc>${msgs.length?msgs.map(m=>`<div class="mb ${m.r==="u"?"mu":"ma"}">${E(m.t)}</div>`).join(""):`<div class="cblue" style="margin:0">I guide your thinking step by step and connect prerequisites rather than blurting answers.</div><div class="row" style="margin-top:6px"><button class="btn bo sm" data-qp="Explain ${E(title)} step by step.">Step-by-step</button><button class="btn bo sm" data-qp="Give an analogy for ${E(title)}." data-qm="analogy">Analogy</button><button class="btn bo sm" data-qp="New practice problem for ${E(title)}." data-qm="practice">New problem</button></div>`}</div>
+      <form data-tf style="display:flex;gap:7px;padding:9px;border-top:1px solid var(--bdr)"><input class="inp" data-ti placeholder="Ask a question or share your attempt..."/><button class="btn bp sm">Ask</button></form>
+    </div>`;
+    el.querySelectorAll("[data-tm]").forEach(b=>b.onclick=()=>{mode=b.dataset.tm;draw();});
+    const clr=el.querySelector("[data-clr]");if(clr)clr.onclick=()=>{STATE.chats[key]=[];persist();draw();};
+    const send=(txt,mo)=>{if(!txt.trim())return;STATE.chats[key].push({r:"u",t:txt.trim()},{r:"a",t:tutorReply(txt.trim(),mo||mode,title)});persist();draw();const sc=el.querySelector("[data-sc]");if(sc)sc.scrollTop=sc.scrollHeight;};
+    el.querySelectorAll("[data-qp]").forEach(b=>b.onclick=()=>send(b.dataset.qp,b.dataset.qm));
+    el.querySelector("[data-tf]").onsubmit=e=>{e.preventDefault();send(el.querySelector("[data-ti]").value);};
+  };
+  draw();
+}
+
+// --- 5. REUSABLE QUESTION CARD & INTERACTIVE VISUAL LABS ---
+function qHtml(q,p){
+  const u=`${p}-${q.id}`, bm=STATE.bookmarks.some(b=>b.id==="q:"+q.id);
+  return `<div class="card" data-qb="${u}">
+    <div class="sp" style="padding-bottom:9px;border-bottom:1px solid #f1f5f9">
+      <div class="row"><span class="tag tb">${E(q.exTag||q.cat)}</span><strong style="font-size:12px;color:var(--ink2)">${E(q.tp)}</strong></div>
+      <button class="btn bo sm" data-bmq="${q.id}">${bm?"★ Saved":"☆ Save"}</button>
+    </div>
+    ${q.px?`<div class="csub" style="margin-top:10px;padding:11px"><div style="font-size:11px;font-weight:800;color:var(--navy)">${E(q.pt||"")}</div><p style="font-size:13px;margin-top:3px">${E(q.px)}</p></div>`:""}
+    ${q.tbl?`<div style="margin-top:10px;border:1px solid var(--bdr);border-radius:8px;overflow:hidden"><div style="background:#f1f5f9;padding:5px 10px;font-size:11.5px;font-weight:700">${E(q.tbl.cap)}</div><table class="dt"><thead><tr>${q.tbl.h.map(x=>`<th>${E(x)}</th>`).join("")}</tr></thead><tbody>${q.tbl.r.map(r=>`<tr>${r.map(c=>`<td>${E(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:""}
+    <p style="margin-top:12px;font-size:14.5px;font-weight:700;white-space:pre-line">${E(q.pr)}</p>
+    <div style="margin-top:12px">${q.ty==="mcq"?q.ch.map((c,i)=>`<label class="opt" data-ow="${u}-${i}"><input type="radio" name="r-${u}" value="${i}" style="margin-top:3px"/><span><strong>${String.fromCharCode(65+i)}.</strong> ${E(c)}</span></label>`).join(""):`<input class="inp mono" style="max-width:300px" data-ni="${u}" placeholder="Enter exact answer..."/>`}</div>
+    <div class="row" style="margin-top:10px"><button class="btn bp sm" data-chk="${u}">Check Answer</button><button class="btn bo sm hide" data-rst="${u}">Try Again</button><span class="tag ts hide" data-mp="${u}"></span></div>
+    <div class="hide" style="margin-top:12px" data-fb="${u}"></div>
+  </div>`;
+}
+
+function bindQs(el,qs,p,onAns){
+  qs.forEach(q=>{
+    const u=`${p}-${q.id}`, chk=el.querySelector(`[data-chk="${u}"]`), rst=el.querySelector(`[data-rst="${u}"]`), fb=el.querySelector(`[data-fb="${u}"]`), mp=el.querySelector(`[data-mp="${u}"]`), bm=el.querySelector(`[data-bmq="${q.id}"]`);
+    if(bm)bm.onclick=()=>{const i=STATE.bookmarks.findIndex(b=>b.id==="q:"+q.id);if(i>=0){STATE.bookmarks.splice(i,1);bm.textContent="☆ Save";}else{STATE.bookmarks.unshift({id:"q:"+q.id,t:q.tp,s:q.sn,h:"#practice"});bm.textContent="★ Saved";}persist();};
+    if(!chk)return;
+    chk.onclick=()=>{
+      const val=q.ty==="mcq"?(el.querySelector(`input[name="r-${u}"]:checked`)?.value||""):(el.querySelector(`[data-ni="${u}"]`)?.value||"").trim();
+      if(!val)return;
+      const ok=q.ty==="mcq"?val===q.ok:(q.acc||[q.ok]).map(a=>a.toLowerCase().replace(/\s+/g,"")).includes(val.toLowerCase().replace(/\s+/g,""));
+      if(q.ty==="mcq")q.ch.forEach((_,i)=>{const w=el.querySelector(`[data-ow="${u}-${i}"]`);if(String(i)===q.ok)w.classList.add("ok");else if(String(i)===val&&!ok)w.classList.add("bad");});
+      const upd=bktUpdate(q.sk,ok,q.df);
+      mp.textContent=`${upd.level} (${Math.round(upd.p*100)}%)`; mp.classList.remove("hide"); chk.classList.add("hide"); rst.classList.remove("hide");
+      const wf=!ok&&q.wf?.[val], ansTxt=q.ty==="mcq"?`${String.fromCharCode(65+ +q.ok)}. ${q.ch[+q.ok]}`:q.ok;
+      fb.classList.remove("hide");
+      fb.innerHTML=`<div style="border-radius:9px;padding:12px;border:1px solid ${ok?"#99f6e4":"#fecaca"};background:${ok?"var(--tsoft)":"var(--rsoft)"};font-size:12.5px">
+        <strong style="color:${ok?"var(--teal)":"var(--red)"}">${ok?"✓ Correct! Mastery updated.":"✕ Review why & strengthen the underlying concept."}</strong>
+        ${wf?`<div style="margin-top:6px;background:#fff;padding:7px 9px;border-radius:6px;color:#991b1b"><strong>Why wrong:</strong> ${E(wf)}</div>`:""}
+        ${!ok?`<div style="margin-top:6px"><strong>Correct Answer:</strong> <span style="color:var(--teal);font-weight:700">${E(ansTxt)}</span></div>`:""}
+        <p style="margin-top:6px">${E(q.ex)}</p>
+        <ol style="margin-top:6px;padding-left:18px">${q.st.map(s=>`<li>${E(s)}</li>`).join("")}</ol>
+        <div class="sp" style="margin-top:8px;padding-top:7px;border-top:1px solid rgba(0,0,0,.07)"><span>Underlying concept: <strong>${E(q.pre.t)}</strong></span><a href="${q.pre.h}" style="color:var(--blue);font-weight:700">Review Lesson →</a></div>
+      </div>`;
+      if(onAns)onAns(ok);
+    };
+    rst.onclick=()=>{fb.classList.add("hide");chk.classList.remove("hide");rst.classList.add("hide");el.querySelectorAll(`[data-ow^="${u}-"]`).forEach(w=>w.classList.remove("ok","bad"));};
+  });
+}
+
+function mountLab(el,type){
+  if(type==="water"){
+    let t=20;const d=()=>{
+      const hb=t<=0?"4.0":t>=100?"0.1":(3.6-t/100*1.4).toFixed(1), den=t<=0?".917":t>=100?".0006":(1-Math.abs(t-4)*.00042).toFixed(3), sp=t<=0?1.08:t>=100?1.25:1;
+      const pts=[[85,55],[160,48],[235,58],[118,120],[202,118]].map(([x,y])=>[160+(x-160)*sp,86+(y-86)*sp]);
+      el.innerHTML=`<div class="g g2" style="align-items:center"><svg viewBox="0 0 320 170" style="width:100%;background:#f8fafc;border:1px solid var(--bdr);border-radius:9px">${t<95?pts.slice(0,4).map((p,i)=>`<line x1="${p[0]}" y1="${p[1]}" x2="${pts[i+1][0]}" y2="${pts[i+1][1]}" stroke="#1865f2" stroke-dasharray="4 4" stroke-width="1.6" opacity=".65"/>`).join(""):""}${pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="12" fill="#dc2626" opacity=".88"/><text x="${x}" y="${y+3}" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">O δ−</text><circle cx="${x-13}" cy="${y+10}" r="6" fill="#1865f2"/><circle cx="${x+13}" cy="${y+10}" r="6" fill="#1865f2"/>`).join("")}</svg>
+      <div><div class="sp" style="font-size:12px;font-weight:700"><span>Temperature</span><span style="color:var(--blue)">${t}°C</span></div><input type="range" min="-15" max="110" value="${t}" id="lw" style="width:100%;accent-color:var(--blue)"/><div class="g g3" style="margin-top:10px;gap:8px;text-align:center"><div class="csub" style="padding:8px"><div style="font-size:10px;color:var(--muted)">State</div><strong>${t<=0?"Ice":t>=100?"Vapor":"Liquid"}</strong></div><div class="csub" style="padding:8px"><div style="font-size:10px;color:var(--muted)">H-Bonds</div><strong style="color:var(--blue)">${hb}</strong></div><div class="csub" style="padding:8px"><div style="font-size:10px;color:var(--muted)">Density</div><strong style="color:var(--teal)">${den}</strong></div></div></div></div>`;
+      el.querySelector("#lw").oninput=e=>{t=+e.target.value;d();};
+    };d();
+  }else if(type==="pk"){
+    let vd=40,cl=3.5;const d=()=>{
+      const th=.693*vd/cl, k=cl/vd, pts=Array.from({length:41},(_,t)=>`${(35+t*6.6).toFixed(1)},${(142-Math.exp(-k*t)*112).toFixed(1)}`).join(" ");
+      el.innerHTML=`<div class="g g2" style="align-items:center"><svg viewBox="0 0 320 170" style="width:100%;background:#f8fafc;border:1px solid var(--bdr);border-radius:9px"><line x1="35" y1="22" x2="35" y2="142" stroke="#94a3b8"/><line x1="35" y1="142" x2="305" y2="142" stroke="#94a3b8"/><line x1="35" y1="86" x2="305" y2="86" stroke="#cbd5e1" stroke-dasharray="4 4"/><polyline fill="none" stroke="#1865f2" stroke-width="2.5" points="${pts}"/><text x="125" y="162" font-size="9" fill="#475569">Time (0–40 hr) · t½ = ${th.toFixed(1)}h</text></svg>
+      <div><div class="sp" style="font-size:12px;font-weight:700"><span>Vd</span><span>${vd} L</span></div><input type="range" min="10" max="120" step="5" value="${vd}" id="lvd" style="width:100%;accent-color:var(--blue)"/><div class="sp" style="font-size:12px;font-weight:700;margin-top:8px"><span>Clearance (CL)</span><span style="color:var(--blue)">${cl.toFixed(1)} L/hr</span></div><input type="range" min="1" max="12" step=".5" value="${cl}" id="lcl" style="width:100%;accent-color:var(--blue)"/><div class="g g2" style="margin-top:10px;gap:8px"><div class="csub" style="padding:9px"><div style="font-size:10.5px;color:var(--muted)">Half-Life</div><strong style="font-size:16px;color:var(--blue)">${th.toFixed(1)}h</strong></div><div class="csub" style="padding:9px"><div style="font-size:10.5px;color:var(--muted)">Steady State</div><strong style="color:var(--teal)">${(th*4).toFixed(0)}–${(th*5).toFixed(0)}h</strong></div></div></div></div>`;
+      el.querySelector("#lvd").oninput=e=>{vd=+e.target.value;d();}; el.querySelector("#lcl").oninput=e=>{cl=+e.target.value;d();};
+    };d();
+  }else if(type==="hh"){
+    let pKa=4.76,pH=4.76;const d=()=>{
+      const r=Math.pow(10,pH-pKa), ion=r/(1+r)*100, neu=100-ion;
+      el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn bo sm" id="h1">Acetate (4.76)</button><button class="btn bo sm" id="h2">Aspirin Stomach (pH 1.5)</button><button class="btn bo sm" id="h3">Aspirin Blood (pH 7.4)</button></div>
+      <div class="g g2"><div><div class="sp" style="font-size:12px;font-weight:700"><span>pKa</span><span>${pKa.toFixed(2)}</span></div><input type="range" min="2" max="10" step=".1" value="${pKa}" id="hpka" style="width:100%;accent-color:var(--blue)"/><div class="sp" style="font-size:12px;font-weight:700;margin-top:8px"><span>pH</span><span style="color:var(--blue)">${pH.toFixed(2)}</span></div><input type="range" min="1" max="12" step=".1" value="${pH}" id="hph" style="width:100%;accent-color:var(--blue)"/><div style="font-size:12px;margin-top:8px">[A⁻]/[HA] = <strong class="mono">${r>=100?r.toFixed(0):r.toFixed(2)}:1</strong></div></div>
+      <div class="csub" style="padding:12px"><div style="font-size:12px;font-weight:700;color:var(--teal)">Neutral [HA]: ${neu.toFixed(1)}%</div><div class="bar" style="margin:5px 0 10px"><div class="bfill t" style="width:${neu}%"></div></div><div style="font-size:12px;font-weight:700;color:var(--blue)">Ionized [A⁻]: ${ion.toFixed(1)}%</div><div class="bar" style="margin-top:5px"><div class="bfill" style="width:${ion}%"></div></div></div></div>`;
+      el.querySelector("#hpka").oninput=e=>{pKa=+e.target.value;d();}; el.querySelector("#hph").oninput=e=>{pH=+e.target.value;d();};
+      el.querySelector("#h1").onclick=()=>{pKa=4.76;pH=4.76;d();}; el.querySelector("#h2").onclick=()=>{pKa=3.5;pH=1.5;d();}; el.querySelector("#h3").onclick=()=>{pKa=3.5;pH=7.4;d();};
+    };d();
+  }else if(type==="enzyme"){
+    let m="competitive";const d=()=>{
+      const aV=(m==="noncompetitive"||m==="uncompetitive")?55:100, aK=m==="competitive"?40:m==="uncompetitive"?8.2:15;
+      const cv=(V,K)=>Array.from({length:51},(_,i)=>{const s=i*2;return `${(35+s*2.65).toFixed(1)},${(142-((V*s)/(K+s))/110*112).toFixed(1)}`;}).join(" ");
+      el.innerHTML=`<div class="row" style="margin-bottom:10px">${["none","competitive","noncompetitive","uncompetitive"].map(x=>`<button class="fp ${m===x?"on":""}" data-em="${x}">${x}</button>`).join("")}</div>
+      <div class="g g2" style="align-items:center"><svg viewBox="0 0 320 170" style="width:100%;background:#f8fafc;border:1px solid var(--bdr);border-radius:9px"><line x1="35" y1="20" x2="35" y2="142" stroke="#94a3b8"/><line x1="35" y1="142" x2="305" y2="142" stroke="#94a3b8"/><polyline fill="none" stroke="#94a3b8" stroke-dasharray="4 3" stroke-width="2" points="${cv(100,15)}"/>${m!=="none"?`<polyline fill="none" stroke="#1865f2" stroke-width="2.5" points="${cv(aV,aK)}"/>`:""}</svg>
+      <div class="g g2" style="gap:8px"><div class="csub" style="padding:10px"><div style="font-size:11px;color:var(--muted)">Apparent Km</div><strong style="font-size:17px">${aK} mM</strong></div><div class="csub" style="padding:10px"><div style="font-size:11px;color:var(--muted)">Apparent Vmax</div><strong style="font-size:17px;color:var(--blue)">${aV}</strong></div></div></div>`;
+      el.querySelectorAll("[data-em]").forEach(b=>b.onclick=()=>{m=b.dataset.em;d();});
+    };d();
+  }else{
+    let b=2;const d=()=>{
+      const ep=[],lp=[];for(let i=-30;i<=30;i++){const x=i/10,ye=Math.pow(b,x);if(ye>=-3&&ye<=6)ep.push(`${(120+x*26).toFixed(1)},${(130-ye*18).toFixed(1)}`);if(x>.08){const yl=Math.log(x)/Math.log(b);if(yl>=-3&&yl<=6)lp.push(`${(120+x*26).toFixed(1)},${(130-yl*18).toFixed(1)}`);}}
+      el.innerHTML=`<div class="g g2" style="align-items:center"><svg viewBox="0 0 300 170" style="width:100%;background:#f8fafc;border:1px solid var(--bdr);border-radius:9px"><line x1="20" y1="130" x2="280" y2="130" stroke="#94a3b8"/><line x1="120" y1="15" x2="120" y2="160" stroke="#94a3b8"/><polyline fill="none" stroke="#0f766e" stroke-width="2" points="${ep.join(" ")}"/><polyline fill="none" stroke="#1865f2" stroke-width="2.5" points="${lp.join(" ")}"/></svg>
+      <div><div class="sp" style="font-size:12px;font-weight:700"><span>Log Base (b)</span><span style="color:var(--blue)">${b.toFixed(1)}</span></div><input type="range" min="1.5" max="10" step=".1" value="${b}" id="lb" style="width:100%;accent-color:var(--blue)"/><div class="csub" style="margin-top:10px;padding:10px;font-size:12px">Crosses <strong>(1, 0)</strong> and <strong>(${b.toFixed(1)}, 1)</strong> · Domain: x &gt; 0.</div></div></div>`;
+      el.querySelector("#lb").oninput=e=>{b=+e.target.value;d();};
+    };d();
+  }
+}
+
+// --- 6. VIEWS ---
+const app=$("app");
+
+function vHome(){
+  const gp=Math.min(100,Math.round(STATE.todayMin/STATE.user.dailyGoalMin*100));
+  const mc=Object.values(STATE.skillMastery).filter(s=>s.level==="Mastered").length;
+  app.innerHTML=`
+  <section class="band"><div class="wrap g g12" style="align-items:center">
+    <div class="s7">
+      <span class="tag tb">Mastery-Based Learning · Grades 9–12, SAT, Medical &amp; MCAT</span>
+      <h1 class="serif" style="margin-top:12px;font-size:32px;line-height:1.2;color:var(--navy)">Welcome back, ${E(STATE.user.name.split(" ")[0])}. What would you like to master today?</h1>
+      <p style="margin-top:8px;color:var(--ink2)">Start at your exact level, test out of what you know, and advance from Grade 9 through Pharmacology and the MCAT.</p>
+      <form id="hsf" style="margin-top:15px;display:flex;gap:8px;max-width:500px"><input id="hsi" class="inp" style="background:#fff" placeholder="Search Biology, Algebra II, SAT, Pharmacology, MCAT..."/><button class="btn bp">Search</button></form>
+      <div class="row" style="margin-top:12px">${GRADES.map(g=>`<a href="#courses?grade=${encodeURIComponent(g)}" class="fp" style="padding:3px 9px">${g}</a>`).join("")}<a href="#sat" class="tag tb">Digital SAT</a><a href="#medical-sciences" class="tag tt">Medical &amp; Pharma</a><a href="#mcat" class="tag ti">MCAT Prep</a></div>
+    </div>
+    <div class="s5"><div class="csub">
+      <div class="sp"><div><div style="font-size:11px;font-weight:800;color:var(--muted)">DAILY GOAL</div><strong style="font-size:17px;color:var(--navy)">${STATE.todayMin} / ${STATE.user.dailyGoalMin} min</strong></div><span class="tag ta">🔥 ${STATE.user.streakDays}d streak</span></div>
+      <div class="bar" style="margin:10px 0 6px"><div class="bfill" style="width:${gp}%"></div></div>
+      <div class="g g3" style="margin-top:12px;gap:8px"><div class="card" style="padding:10px"><div style="font-size:11px;color:var(--muted)">Courses</div><strong style="font-size:19px">${STATE.enrollments.length}</strong></div><div class="card" style="padding:10px"><div style="font-size:11px;color:var(--muted)">Mastered</div><strong style="font-size:19px;color:var(--teal)">${mc}</strong></div><div class="card" style="padding:10px"><div style="font-size:11px;color:var(--muted)">Saved</div><strong style="font-size:19px;color:var(--amb)">${STATE.bookmarks.length}</strong></div></div>
+      <div class="row" style="margin-top:12px"><a href="#my-learning" class="btn bn sm" style="flex:1">My Learning</a><a href="#practice" class="btn bo sm" style="flex:1">Practice Hub</a></div>
+    </div></div>
+  </div></section>
+  <div class="wrap">
+    <section class="sec"><div class="sp" style="margin-bottom:12px"><h2 style="font-size:19px;color:var(--navy)">Continue Learning</h2><a href="#my-learning" style="font-size:12.5px;font-weight:700;color:var(--blue)">All courses →</a></div>
+      <div class="g g4">${STATE.enrollments.slice(0,4).map(s=>{const c=getCourse(s);if(!c)return"";const p=cProg(c),rs=STATE.lastLesson[s]||c.units[0].lessons[0].slug,x=getLesCtx(s,rs);return`<div class="card chov" style="display:flex;flex-direction:column;justify-content:space-between"><div><div class="sp" style="font-size:11.5px"><strong style="color:var(--blue)">${E(c.cat)}</strong><span>${p.pct}%</span></div><a href="#course/${c.slug}" style="display:block;margin-top:5px;font-size:15.5px;font-weight:800;color:var(--navy)">${E(c.title)}</a><div class="bar" style="margin-top:8px;height:5px"><div class="bfill" style="width:${Math.max(8,p.pct)}%"></div></div><div style="margin-top:8px;font-size:12px;color:var(--muted)">Next: <strong>${E(x.l.title)}</strong></div></div><a href="#lesson/${c.slug}/${x.l.slug}" class="btn bs sm" style="margin-top:12px;width:100%">Resume →</a></div>`;}).join("")}</div>
+    </section>
+    <section class="sec"><div class="sp" style="margin-bottom:12px"><h2 style="font-size:19px;color:var(--navy)">Browse Subjects (${COURSES.length} Courses)</h2><a href="#courses" style="font-size:12.5px;font-weight:700;color:var(--blue)">Full Catalog →</a></div>
+      <div class="g g3">${CATS.map(cat=>{const list=COURSES.filter(c=>c.cat===cat),trg=cat==="SAT Preparation"?"#sat":cat==="MCAT Preparation"?"#mcat":cat.startsWith("Medical")?"#medical-sciences":`#courses?cat=${encodeURIComponent(cat)}`;return`<div class="card chov"><div class="sp"><a href="${trg}" style="font-size:15.5px;font-weight:800;color:var(--navy)">${E(cat)}</a><span class="tag ts">${list.length}</span></div><div class="g g2" style="gap:5px 10px;margin-top:10px;padding-top:10px;border-top:1px solid #f1f5f9;font-size:12.5px">${list.slice(0,6).map(c=>`<a href="#course/${c.slug}" style="color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${E(c.title)}</a>`).join("")}</div><div style="margin-top:10px"><a href="${trg}" style="font-size:12px;font-weight:700;color:var(--blue)">Explore all ${list.length} →</a></div></div>`;}).join("")}</div>
+    </section>
+  </div>`;
+  $("hsf").onsubmit=e=>{e.preventDefault();const q=$("hsi").value.trim();location.hash=q?`#courses?q=${encodeURIComponent(q)}`:"#courses";};
+}
+
+function vCourses(qs){
+  let sc=qs.get("cat")||"All", sg=qs.get("grade")||"All Levels", qt=qs.get("q")||"";
+  const draw=()=>{
+    const ql=qt.trim().toLowerCase(), fl=COURSES.filter(c=>(sc==="All"||c.cat===sc)&&(sg==="All Levels"||c.grades.includes(sg))&&(!ql||c.title.toLowerCase().includes(ql)||c.desc.toLowerCase().includes(ql)||c.units.some(u=>u.title.toLowerCase().includes(ql)||u.lessons.some(l=>l.title.toLowerCase().includes(ql)))));
+    const grp=CATS.map(c=>[c,fl.filter(x=>x.cat===c)]).filter(([,l])=>l.length);
+    app.innerHTML=`<section class="band"><div class="wrap">
+      <div class="sp"><h1 class="serif" style="font-size:28px;color:var(--navy)">Course Catalog (${COURSES.length} Courses)</h1><span style="font-size:12px;color:var(--muted)">Showing ${fl.length} of ${COURSES.length}</span></div>
+      <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><input id="cs" class="inp" style="flex:1;min-width:220px" value="${E(qt)}" placeholder="Filter courses, units, or lessons..."/><select id="cg" class="inp" style="width:auto">${["All Levels",...GRADES,"SAT Prep","College / Pre-Med","Medical & Pharmacy","MCAT Prep"].map(g=>`<option ${sg===g?"selected":""}>${g}</option>`).join("")}</select></div>
+      <div class="row" style="margin-top:10px">${["All",...CATS].map(c=>`<button class="fp ${sc===c?"on":""}" data-c="${E(c)}">${E(c)}</button>`).join("")}</div>
+    </div></section>
+    <div class="wrap sec">${grp.length?grp.map(([cat,list])=>`<div style="margin-bottom:28px"><h2 style="font-size:17px;color:var(--navy);border-bottom:1px solid var(--bdr);padding-bottom:6px;margin-bottom:12px">${E(cat)} (${list.length})</h2><div class="g g3">${list.map(c=>{const en=STATE.enrollments.includes(c.slug),p=cProg(c);return`<div class="card chov" style="display:flex;flex-direction:column;justify-content:space-between"><div><div class="sp" style="font-size:11px"><span class="tag ts">${E(c.lvl)}</span><span style="color:var(--teal);font-weight:700">${E(c.std)}</span></div><a href="#course/${c.slug}" style="display:block;margin-top:7px;font-size:16px;font-weight:800;color:var(--navy)">${E(c.title)}</a><p style="margin-top:5px;font-size:12.5px;color:var(--ink2)">${E(c.desc)}</p></div><div class="sp" style="margin-top:12px;padding-top:10px;border-top:1px solid #f1f5f9"><button class="btn ${en?"bs":"bo"} sm" data-en="${c.slug}">${en?`✓ Enrolled (${p.pct}%)`:"+ Add Course"}</button><a href="#course/${c.slug}" style="font-size:12px;font-weight:700;color:var(--blue)">Open →</a></div></div>`;}).join("")}</div></div>`).join(""):`<div class="card">No matches.</div>`}</div>`;
+    $("cs").oninput=e=>{qt=e.target.value;draw();}; $("cg").onchange=e=>{sg=e.target.value;draw();};
+    app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{sc=b.dataset.c;draw();});
+    app.querySelectorAll("[data-en]").forEach(b=>b.onclick=()=>{const s=b.dataset.en,i=STATE.enrollments.indexOf(s);if(i>=0)STATE.enrollments.splice(i,1);else STATE.enrollments.unshift(s);persist();draw();});
+  };draw();
+}
+
+function vCourse(slug){
+  const c=getCourse(slug); if(!c){app.innerHTML=`<div class="wrap sec"><div class="card">Course not found.</div></div>`;return;}
+  const exp={}; c.units.forEach((u,i)=>exp[u.slug]=i<2);
+  let note="";
+  const draw=()=>{
+    const p=cProg(c), en=STATE.enrollments.includes(c.slug);
+    app.innerHTML=`<section class="band"><div class="wrap">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px"><a href="#courses">Courses</a> › ${E(c.cat)} › <strong>${E(c.title)}</strong></div>
+      <div class="g g12"><div class="s8">
+        <div class="row"><span class="tag tb">${E(c.lvl)}</span><span class="tag tt">${E(c.std)}</span><span style="font-size:12px;color:var(--muted)">${c.units.length} units · ${p.t} lessons · ~${c.hrs}h</span></div>
+        <h1 class="serif" style="margin-top:8px;font-size:32px;color:var(--navy)">${E(c.title)}</h1>
+        <p style="margin-top:6px;color:var(--ink2)">${E(c.desc)}</p>
+        <div class="row" style="margin-top:15px"><a href="#lesson/${c.slug}/${c.units[0].lessons[0].slug}" class="btn bp">▶ ${p.d?"Continue":"Start"} Course</a><button id="cen" class="btn ${en?"bs":"bo"}">${en?"✓ Enrolled":"+ Enroll"}</button></div>
+      </div><div class="s4"><div class="csub"><div class="sp"><span style="font-size:11px;font-weight:800;color:var(--muted)">MASTERY</span><strong style="font-size:18px;color:var(--navy)">${p.pct}%</strong></div><div class="bar" style="margin:8px 0"><div class="bfill" style="width:${p.pct}%"></div></div><div style="font-size:12px;color:var(--muted)">${p.d} / ${p.t} lessons completed</div></div></div></div>
+    </div></section>
+    <div class="wrap sec">
+      ${note?`<div class="cblue" style="margin-bottom:14px">⚡ ${E(note)}</div>`:""}
+      ${c.med?`<div class="camb" style="margin-bottom:14px"><strong>Academic Medical Content:</strong> Strictly educational; not a substitute for clinical training or medical advice.</div>`:""}
+      <div class="g g12"><div class="s8">
+        ${c.units.map(u=>{const open=!!exp[u.slug], ud=u.lessons.filter(l=>STATE.lessonStatus[`${c.slug}:${l.slug}`]?.status==="completed"||STATE.lessonStatus[`${c.slug}:${l.slug}`]?.status==="tested_out").length, up=Math.round(ud/u.lessons.length*100);
+          return `<div class="ucard"><button class="uhdr" data-ut="${u.slug}"><div><div style="font-size:11px;font-weight:800;color:var(--blue)">UNIT ${u.n} · ${ud}/${u.lessons.length} COMPLETE</div><strong style="font-size:17px;color:var(--navy)">${E(u.title)}</strong><div style="font-size:12px;color:var(--ink2)">${E(u.desc)}</div></div><span style="font-weight:700;color:var(--muted)">${up}% ${open?"▾":"▸"}</span></button>
+          ${open?`<div class="ubody"><div style="border:1px solid var(--bdr);border-radius:9px;overflow:hidden">${u.lessons.map(l=>{const st=STATE.lessonStatus[`${c.slug}:${l.slug}`], dn=st&&(st.status==="completed"||st.status==="tested_out");return`<a href="#lesson/${c.slug}/${l.slug}" class="lrow"><span><strong style="color:${dn?"var(--teal)":"var(--blue)"};margin-right:6px">${dn?"✓":l.kind==="practice"?"✎":"○"}</strong>${E(l.title)}</span><span style="font-size:12px;color:var(--muted)">${l.min}m →</span></a>`;}).join("")}</div><div class="sp" style="margin-top:10px"><a href="#practice" class="btn bs sm">Unit ${u.n} Quiz</a>${up<100?`<button class="btn bo sm" data-to="${u.slug}">⚡ Test out of Unit</button>`:""}</div></div>`:""}</div>`;}).join("")}
+      </div><aside class="s4" style="display:flex;flex-direction:column;gap:14px">
+        <div class="card"><strong style="font-size:13.5px;color:var(--navy)">Recommended Next</strong><div style="margin-top:8px">${c.nxt.map(n=>{const nc=getCourse(n);return nc?`<a href="#course/${nc.slug}" class="lrow" style="border:1px solid var(--bdr);border-radius:7px;margin-bottom:6px;padding:8px 10px"><span>${E(nc.title)}</span><span>→</span></a>`:"";}).join("")}</div></div>
+        <div id="ctut"></div>
+      </aside></div>
+    </div>`;
+    $("cen").onclick=()=>{const i=STATE.enrollments.indexOf(c.slug);if(i>=0)STATE.enrollments.splice(i,1);else STATE.enrollments.unshift(c.slug);persist();draw();};
+    app.querySelectorAll("[data-ut]").forEach(b=>b.onclick=()=>{exp[b.dataset.ut]=!exp[b.dataset.ut];draw();});
+    app.querySelectorAll("[data-to]").forEach(b=>b.onclick=()=>{const u=c.units.find(x=>x.slug===b.dataset.to);u.lessons.forEach(l=>{STATE.lessonStatus[`${c.slug}:${l.slug}`]={status:"tested_out",score:95};bktUpdate(l.skill,true,3);});if(!STATE.enrollments.includes(c.slug))STATE.enrollments.unshift(c.slug);note=`Tested out of "${u.title}"!`;persist();draw();});
+    mountTutor($("ctut"),`c:${c.slug}`,c.title);
+  };draw();
+}
+
+function vLesson(cs,ls){
+  const x=getLesCtx(cs,ls);if(!x){app.innerHTML=`<div class="wrap sec"><div class="card">Lesson not found.</div></div>`;return;}
+  const {c,u,l,prev,next}=x, key=`${c.slug}:${l.slug}`;
+  if(!STATE.enrollments.includes(c.slug))STATE.enrollments.unshift(c.slug);
+  STATE.lastLesson[c.slug]=l.slug; persist();
+  let tOpen=false, ch=0;
+  const lt=l.slug.includes("water")?"water":(l.slug.includes("half")||c.slug==="pharmacology"||c.slug==="pharmacokinetics")?"pk":(l.slug.includes("buffer")||l.slug.includes("henderson")||c.slug==="chemistry")?"hh":(l.slug.includes("enzyme")||c.slug==="biochemistry")?"enzyme":"log";
+  const chaps=[
+    ["0:00",`1. First Principles: ${l.title}`,`Understand why ${l.title} behaves the way it does inside ${u.title} instead of rote memorization.`],
+    ["4:15","2. Visual & Quantitative Model","Manipulate governing parameters interactively and trace cause-and-effect relationships."],
+    ["8:30","3. Worked Strategy & Exam Traps","Apply the concept cleanly to active practice, Digital SAT, and MCAT-style reasoning."]
+  ];
+  const mq=QS.find(q=>q.c===c.slug)||QS[0];
+
+  const draw=()=>{
+    const st=STATE.lessonStatus[key], dn=st&&(st.status==="completed"||st.status==="tested_out"), bm=STATE.bookmarks.some(b=>b.id==="l:"+key);
+    app.innerHTML=`<div style="background:#fff;border-bottom:1px solid var(--bdr);position:sticky;top:62px;z-index:30">
+      <div class="sp" style="max-width:1400px;margin:0 auto;padding:8px 18px;font-size:12.5px">
+        <div><a href="#course/${c.slug}" style="font-weight:700;color:var(--blue)">${E(c.title)}</a> › Unit ${u.n} › <strong style="color:var(--navy)">${E(l.title)}</strong></div>
+        <div class="row">${dn?`<span class="tag tt">✓ Mastered</span>`:`<button class="btn bo sm" id="lto">⚡ Test Out</button>`}<button class="btn bo sm" id="lbm">${bm?"★ Saved":"☆ Save"}</button><button class="btn ${tOpen?"bn":"bs"} sm" id="ltb">✨ AI Tutor</button></div>
+      </div>
+      <div class="srail">${["1. Objectives","2. Prerequisites","3. Video & Intro","4. Explanations","5. Visual Lab","6. Worked Example","7–8. Practice & Check","9. Summary","10. Mastery"].map((s,i)=>`<a href="javascript:void(0)" class="nl" style="padding:3px 9px;font-size:11.5px" data-sc="st${i+1}">${s}</a>`).join("")}</div>
+    </div>
+    <div class="lshell">
+      <aside class="lside"><a href="#course/${c.slug}" style="display:block;padding:9px;background:var(--sub);border-radius:8px;margin-bottom:12px"><div style="font-size:10px;font-weight:800;color:var(--blue)">${E(c.cat)}</div><strong style="font-size:13.5px;color:var(--navy)">${E(c.title)}</strong></a>
+        ${c.units.map(un=>`<div style="margin-bottom:12px"><div style="font-size:10.5px;font-weight:800;color:var(--muted);margin-bottom:4px">UNIT ${un.n}: ${E(un.title)}</div>${un.lessons.map(le=>{const on=le.slug===l.slug,d2=STATE.lessonStatus[`${c.slug}:${le.slug}`]?.status==="completed"||STATE.lessonStatus[`${c.slug}:${le.slug}`]?.status==="tested_out";return`<a href="#lesson/${c.slug}/${le.slug}" style="display:block;padding:6px 8px;border-radius:6px;font-size:12px;background:${on?"var(--bsoft)":"none"};color:${on?"var(--blue)":"var(--ink)"};font-weight:${on?700:500}">${d2?"✓ ":"○ "}${E(le.title)}</a>`;}).join("")}</div>`).join("")}
+      </aside>
+      <div class="lmain"><div class="linner">
+        <header><div class="row"><span class="tag tb">Unit ${u.n}: ${E(u.title)}</span><span class="tag tt">${E(c.std)}</span></div><h1 class="serif" style="margin-top:8px;font-size:30px;color:var(--navy)">${E(l.title)}</h1></header>
+        <section id="st1" class="card"><div style="font-size:11px;font-weight:800;color:var(--blue)">STEP 1 · LEARNING OBJECTIVES</div><ul style="margin-top:8px;padding-left:18px"><li>Derive the governing mechanism of <strong>${E(l.title)}</strong> from first principles.</li><li>Use interactive models to predict parameter behavior and solve mastery checks.</li></ul></section>
+        <section id="st2" class="card"><div style="font-size:11px;font-weight:800;color:var(--blue)">STEP 2 · PREREQUISITES</div><div class="row" style="margin-top:8px">${prev?`<a href="#lesson/${c.slug}/${prev.l.slug}" class="btn bo sm">📘 ${E(prev.l.title)} →</a>`:`<span style="color:var(--muted);font-size:12.5px">Entry-level foundational lesson.</span>`}</div></section>
+        <section id="st3" class="card" style="padding:0;overflow:hidden"><div class="vstage"><div class="sp" style="font-size:11px;color:#bfdbfe"><strong>STEP 3 · VIDEO INSTRUCTION</strong><span>${l.min}:00</span></div><div class="vboard"><div style="font-size:11.5px;font-weight:800;color:#93c5fd">${chaps[ch][0]} — ${E(chaps[ch][1])}</div><p style="margin-top:6px;color:#f1f5f9">${E(chaps[ch][2])}</p></div></div><div class="ctabs">${chaps.map((x,i)=>`<button class="ctab ${ch===i?"on":""}" data-ch="${i}"><div style="color:var(--blue);font-weight:800">${x[0]}</div><strong style="color:var(--navy)">${E(x[1])}</strong></button>`).join("")}</div></section>
+        <section id="st4" class="card"><div style="font-size:11px;font-weight:800;color:var(--blue)">STEP 4 · DETAILED EXPLANATION</div><div class="fbox">${lt==="water"?"ΔEN(O−H)=1.24 (Polar) | q = m·c·ΔT (c = 4.184 J/g·°C)":lt==="pk"?"t½ = (0.693 × Vd) / CL  |  Steady State ≈ 4–5 × t½":lt==="hh"?"pH = pKa + log₁₀([A⁻]/[HA])  |  Buffer Zone: pKa ± 1":lt==="enzyme"?"v₀ = (Vmax·[S]) / (Km + [S])":"log_b(y) = x ⟺ b^x = y  |  log(AB) = log A + log B"}</div></section>
+        <section id="st5" class="card"><div style="font-size:11px;font-weight:800;color:var(--blue);margin-bottom:10px">STEP 5 · INTERACTIVE VISUAL LAB</div><div id="llab"></div></section>
+        <section id="st6" class="card"><div style="font-size:11px;font-weight:800;color:var(--blue)">STEP 6 · WORKED EXAMPLE</div><div class="csub" style="margin-top:8px;padding:11px;font-weight:600">${E(mq.pr)}</div><ol style="margin-top:10px;padding-left:20px">${mq.st.map(s=>`<li>${E(s)}</li>`).join("")}</ol></section>
+        <section id="st7">${qHtml(mq,"les")}</section>
+        <section id="st8" class="card"><div style="font-size:11px;font-weight:800;color:var(--blue)">STEP 9 · LESSON SUMMARY</div><p style="margin-top:6px;color:var(--ink2)">Anchor <strong>${E(l.title)}</strong> on core mechanisms and boundary checks. Spaced repetition will resurface this concept automatically.</p></section>
+        <section id="st9" class="card sp" style="border-color:#93c5fd"><div><div style="font-size:11px;font-weight:800;color:var(--blue)">STEP 10 · MASTERY COMPLETION</div><strong style="font-size:17px;color:var(--navy)">${dn?"Lesson Completed ✓":"Record Lesson Mastery"}</strong></div><button id="lcomp" class="btn bp">${dn?"✓ Completed":"Mark Lesson Complete"}</button></section>
+        <div class="sp" style="padding-top:12px;border-top:1px solid var(--bdr)">${prev?`<a href="#lesson/${c.slug}/${prev.l.slug}" class="btn bo">← ${E(prev.l.title)}</a>`:`<a href="#course/${c.slug}" class="btn bo">← Course</a>`}${next?`<a href="#lesson/${c.slug}/${next.l.slug}" class="btn bn">${E(next.l.title)} →</a>`:`<a href="#course/${c.slug}" class="btn bt">Finish Course →</a>`}</div>
+      </div></div>
+      ${tOpen?`<aside class="ltutor"><div id="ltut"></div></aside>`:""}
+    </div>`;
+    mountLab($("llab"),lt); bindQs(app,[mq],"les");
+    app.querySelectorAll("[data-sc]").forEach(a=>a.onclick=()=>$(a.dataset.sc)?.scrollIntoView({behavior:"smooth"}));
+    app.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{ch=+b.dataset.ch;draw();});
+    $("ltb").onclick=()=>{tOpen=!tOpen;draw();};
+    if(tOpen)mountTutor($("ltut"),`l:${key}`,l.title);
+    $("lbm").onclick=()=>{const i=STATE.bookmarks.findIndex(b=>b.id==="l:"+key);if(i>=0)STATE.bookmarks.splice(i,1);else STATE.bookmarks.unshift({id:"l:"+key,t:l.title,s:`${c.title} · Unit ${u.n}`,h:`#lesson/${c.slug}/${l.slug}`});persist();draw();};
+    const doneFn=to=>{STATE.lessonStatus[key]={status:to?"tested_out":"completed",score:to?95:100};STATE.todayMin+=5;STATE.week[6]=STATE.todayMin;bktUpdate(l.skill,true,2);persist();draw();};
+    $("lcomp").onclick=()=>doneFn(false); const to=$("lto"); if(to)to.onclick=()=>doneFn(true);
+  };draw();
+}
+
+function vPractice(){
+  let tab="topic", sc="All", fi=0, ff=false;
+  const draw=()=>{
+    const list=QS.filter(q=>sc==="All"||q.cat===sc), fc=CARDS[fi%CARDS.length];
+    app.innerHTML=`<section class="band"><div class="wrap"><h1 class="serif" style="font-size:28px;color:var(--navy)">Practice &amp; Adaptive Mastery</h1><div class="row" style="margin-top:12px"><button class="btn ${tab==="topic"?"bp":"bo"} sm" data-pt="topic">Topic Practice</button><button class="btn ${tab==="fc"?"bp":"bo"} sm" data-pt="fc">FSRS Flashcards (${CARDS.length})</button></div></div></section>
+    <div class="wrap sec g g12"><div class="s8">
+      ${tab==="topic"?`<div class="card row" style="margin-bottom:14px;padding:12px">${["All",...CATS].map(c=>`<button class="fp ${sc===c?"on":""}" data-pc="${E(c)}">${E(c)}</button>`).join("")}</div><div style="display:flex;flex-direction:column;gap:14px">${list.map(q=>qHtml(q,"pr")).join("")}</div>`:
+      `<div class="card"><div class="sp" style="font-size:12px"><strong style="color:var(--blue)">${fc[1]}</strong><span>${(fi%CARDS.length)+1}/${CARDS.length}</span></div><div class="csub" style="margin:12px 0;min-height:150px;display:flex;align-items:center"><strong style="font-size:15.5px;color:var(--navy)">${E(ff?fc[3]:fc[2])}</strong></div>${!ff?`<button class="btn bp" id="fcf">Reveal Answer</button>`:`<div class="row"><button class="btn bo sm" data-fr="0">Again (1d)</button><button class="btn bs sm" data-fr="1">Good (7d)</button><button class="btn bt sm" data-fr="2">Easy (14d)</button></div>`}</div>`}
+    </div><aside class="s4"><div id="ptut"></div></aside></div>`;
+    app.querySelectorAll("[data-pt]").forEach(b=>b.onclick=()=>{tab=b.dataset.pt;draw();});
+    app.querySelectorAll("[data-pc]").forEach(b=>b.onclick=()=>{sc=b.dataset.pc;draw();});
+    if(tab==="topic")bindQs(app,list,"pr");
+    const f=$("fcf");if(f)f.onclick=()=>{ff=true;draw();};
+    app.querySelectorAll("[data-fr]").forEach(b=>b.onclick=()=>{bktUpdate(fc[0],b.dataset.fr!=="0",2);ff=false;fi++;draw();});
+    mountTutor($("ptut"),"prac","Practice & Problem Solving");
+  };draw();
+}
+
+function vMyLearning(){
+  const sks=Object.entries(STATE.skillMastery), avg=sks.length?Math.round(sks.reduce((a,[,s])=>a+s.p,0)/sks.length*100):0;
+  app.innerHTML=`<section class="band"><div class="wrap"><div class="sp"><div><h1 class="serif" style="font-size:30px;color:var(--navy)">${E(STATE.user.name)}'s Learning Dashboard</h1><div style="color:var(--ink2)">${E(STATE.user.grade)} · ${E(STATE.user.goal)}</div></div><button class="btn bo sm" id="mled">Edit Profile &amp; Sign Out</button></div>
+    <div class="g g4" style="margin-top:16px">
+      <div class="csub"><div style="font-size:11px;color:var(--muted)">Daily Goal</div><strong style="font-size:20px">${STATE.todayMin}/${STATE.user.dailyGoalMin}m</strong></div>
+      <div class="csub"><div style="font-size:11px;color:var(--muted)">Courses</div><strong style="font-size:20px">${STATE.enrollments.length}</strong></div>
+      <div class="csub"><div style="font-size:11px;color:var(--muted)">Avg Mastery</div><strong style="font-size:20px;color:var(--teal)">${avg}%</strong></div>
+      <div class="csub"><div style="font-size:11px;color:var(--muted)">Streak</div><strong style="font-size:20px;color:var(--amb)">🔥 ${STATE.user.streakDays}d</strong></div>
+    </div></div></section>
+  <div class="wrap sec g g2">
+    <div class="card"><h2 style="font-size:17px;color:var(--navy);margin-bottom:10px">Skill Mastery</h2>${sks.length?sks.map(([id,s])=>`<div style="margin-bottom:10px"><div class="sp" style="font-size:12px"><span class="mono">${E(id)}</span><strong>${s.level} (${Math.round(s.p*100)}%)</strong></div><div class="bar" style="height:5px;margin-top:3px"><div class="bfill ${s.level==="Mastered"?"t":""}" style="width:${Math.round(s.p*100)}%"></div></div></div>`).join(""):`<p style="color:var(--muted)">Complete lessons or practice questions to track mastery.</p>`}</div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card"><h2 style="font-size:17px;color:var(--navy);margin-bottom:8px">Saved Bookmarks</h2>${STATE.bookmarks.length?STATE.bookmarks.map((b,i)=>`<div class="sp" style="padding:7px 0;border-bottom:1px solid #f1f5f9"><a href="${b.h}"><strong>${E(b.t)}</strong><div style="font-size:11.5px;color:var(--muted)">${E(b.s)}</div></a><button class="btn bo sm" data-db="${i}">✕</button></div>`).join(""):`<p style="color:var(--muted)">No saved items yet.</p>`}</div>
+      <div class="card"><h2 style="font-size:17px;color:var(--navy);margin-bottom:8px">Exam History</h2>${STATE.examHistory.length?STATE.examHistory.map(e=>`<div class="sp" style="padding:7px 0;border-bottom:1px solid #f1f5f9;font-size:13px"><strong>${E(e.title)}</strong><span class="tag tb">${e.score}/${e.max}</span></div>`).join(""):`<p style="color:var(--muted)">Take a Digital SAT or MCAT practice exam to log scores.</p>`}</div>
+    </div>
+  </div>`;
+  $("mled").onclick=openAcct;
+  app.querySelectorAll("[data-db]").forEach(b=>b.onclick=()=>{STATE.bookmarks.splice(+b.dataset.db,1);persist();vMyLearning();});
+}
+
+function vSat(){
+  const sc=COURSES.filter(c=>c.cat==="SAT Preparation"), sq=QS.filter(q=>(q.exTag||"").startsWith("SAT"));
+  let on=false,i=0,ref=false,calc=false,ans={},done=false;
+  const draw=()=>{
+    app.innerHTML=`<section class="band"><div class="wrap"><span class="tag tb">College Board Digital SAT Aligned</span><h1 class="serif" style="margin-top:8px;font-size:32px;color:var(--navy)">Digital SAT Preparation</h1><div class="row" style="margin-top:14px"><button class="btn bp" id="satgo">⏱ Launch Digital SAT Simulator</button><a href="#course/sat-math" class="btn bo">SAT Math Course</a></div></div></section>
+    <div class="wrap sec">
+      ${on?`<div class="card" style="padding:0;overflow:hidden;border:2px solid var(--blue);margin-bottom:22px"><div class="sp" style="background:var(--navy);color:#fff;padding:11px 16px"><strong>Digital SAT Simulator · Q${i+1}/${sq.length}</strong><div class="row"><button class="btn sm" style="background:rgba(255,255,255,.15);color:#fff" id="sref">Reference</button><button class="btn sm" style="background:rgba(255,255,255,.15);color:#fff" id="scalc">Calculator</button><button class="btn sm" style="background:rgba(255,255,255,.15);color:#fff" id="scls">✕</button></div></div>
+      ${ref?`<div class="cblue" style="margin:0;border-radius:0">Circle A=πr² · Triangle A=½bh · 30-60-90 (x,x√3,2x) · 45-45-90 (x,x,x√2) · Cylinder V=πr²h · Sphere V=4/3πr³</div>`:""}
+      ${calc?`<div class="row" style="padding:9px 16px;background:var(--sub);border-bottom:1px solid var(--bdr)"><input id="cin" class="inp mono" style="max-width:200px" placeholder="144 / 8"/><button id="ceq" class="btn bp sm">=</button><strong id="cout" class="mono"></strong></div>`:""}
+      <div style="padding:18px">${done?`<span class="tag tt">✓ Scored &amp; Saved</span><h2 style="margin-top:8px">Score: ${STATE.examHistory[0].score} / 1600</h2>`:`${qHtml(sq[i],"sat")}<div class="sp" style="margin-top:12px"><button class="btn bo sm" id="spv" ${i===0?"disabled":""}>← Prev</button><button class="btn bn sm" id="snx">${i+1<sq.length?"Next →":"Finish SAT"}</button></div>`}</div></div>`:""}
+      <div class="g g3">${sc.map(c=>`<a href="#course/${c.slug}" class="card chov"><span class="tag tb">${E(c.lvl)}</span><div style="margin-top:7px;font-weight:800;color:var(--navy)">${E(c.title)}</div><p style="font-size:12px;color:var(--ink2);margin-top:4px">${E(c.desc)}</p></a>`).join("")}</div>
+    </div>`;
+    $("satgo").onclick=()=>{on=true;done=false;i=0;ans={};draw();};
+    if(on){
+      $("scls").onclick=()=>{on=false;draw();}; $("sref").onclick=()=>{ref=!ref;draw();}; $("scalc").onclick=()=>{calc=!calc;draw();};
+      if(calc)$("ceq").onclick=()=>{const v=$("cin").value;if(/^[0-9+\-*/().\s]+$/.test(v))try{$("cout").textContent=String(+Function('"use strict";return('+v+')')().toFixed(4));}catch{$("cout").textContent="Err";}};
+      if(!done){bindQs(app,[sq[i]],"sat",ok=>ans[sq[i].id]=ok);$("spv").onclick=()=>{if(i>0){i--;draw();}};$("snx").onclick=()=>{if(i+1<sq.length){i++;draw();}else{const cnt=Object.values(ans).filter(Boolean).length;STATE.examHistory.unshift({title:"Digital SAT Simulator",score:Math.min(1600,960+Math.round(cnt/sq.length*620/10)*10),max:1600});persist();done=true;draw();}};}
+    }
+  };draw();
+}
+
+function vMcat(){
+  const mc=COURSES.filter(c=>c.cat==="MCAT Preparation"), mq=QS.filter(q=>(q.exTag||"").startsWith("MCAT"));
+  let on=false,i=0,pt=false,st={},sel={},done=false;
+  const draw=()=>{
+    const q=mq[i];
+    app.innerHTML=`<section class="band"><div class="wrap"><span class="tag ti">Official AAMC MCAT Outline Aligned</span><h1 class="serif" style="margin-top:8px;font-size:32px;color:var(--navy)">MCAT Preparation</h1><div class="row" style="margin-top:14px"><button class="btn bp" id="mcgo">⏱ Launch Split-Pane Passage Simulator</button><a href="#medical-sciences" class="btn bo">Medical &amp; Biochemistry</a></div></div></section>
+    <div class="wrap sec">
+      ${on?`<div class="card" style="padding:0;overflow:hidden;border:2px solid var(--navy);margin-bottom:22px"><div class="sp" style="background:var(--navy);color:#fff;padding:11px 16px"><strong>MCAT Passage ${i+1}/${mq.length} (${E(q.exTag)})</strong><div class="row"><button class="btn sm" style="background:rgba(255,255,255,.15);color:#fff" id="mpt">Periodic Table</button><button class="btn sm" style="background:rgba(255,255,255,.15);color:#fff" id="mcls">✕</button></div></div>
+      ${pt?`<div style="padding:9px 16px;background:var(--sub);border-bottom:1px solid var(--bdr);font-size:12px">H(1.01) · C(12.01) · N(14.01) · O(16.00) · Na(22.99) · P(30.97) · S(32.06) · Cl(35.45) · K(39.10) · Ca(40.08)</div>`:""}
+      ${done?`<div style="padding:18px"><span class="tag tt">✓ MCAT Forensics Saved</span><h2 style="margin-top:8px">Score: ${STATE.examHistory[0].score} / 528</h2>${mq.map((x,k)=>`<div style="margin-top:8px;padding:10px;border-radius:8px;background:${sel[x.id]===x.ok?"var(--tsoft)":"var(--rsoft)"};font-size:12.5px"><strong>Q${k+1} (${x.exTag})</strong>: ${E(x.ex)}</div>`).join("")}</div>`:
+      `<div class="g g2" style="gap:0"><div style="padding:18px;border-right:1px solid var(--bdr);background:#fcfdff"><div style="font-size:11px;font-weight:800;color:var(--blue)">${E(q.pt)}</div><p style="margin-top:8px;font-size:13.5px;line-height:1.65">${E(q.px)}</p>${q.tbl?`<table class="dt" style="margin-top:12px;border:1px solid var(--bdr)"><thead><tr>${q.tbl.h.map(x=>`<th>${E(x)}</th>`).join("")}</tr></thead><tbody>${q.tbl.r.map(r=>`<tr>${r.map(c=>`<td>${E(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`:""}</div>
+      <div style="padding:18px"><p style="font-weight:700;margin-bottom:12px">${E(q.pr)}</p>${q.ch.map((ch,ci)=>{const sk=`${q.id}:${ci}`;return`<div class="opt ${sel[q.id]===String(ci)?"sel":""}" style="justify-content:space-between"><label style="display:flex;gap:8px;flex:1;cursor:pointer"><input type="radio" name="m-${q.id}" ${sel[q.id]===String(ci)?"checked":""} data-ms="${ci}"/><span style="${st[sk]?"text-decoration:line-through;color:#94a3b8":""}"><strong>${String.fromCharCode(65+ci)}.</strong> ${E(ch)}</span></label><button class="btn bo sm" style="padding:2px 6px;font-size:10px" data-st="${sk}">${st[sk]?"Undo":"Strike"}</button></div>`;}).join("")}<div class="sp" style="margin-top:14px"><button class="btn bo sm" id="mpv" ${i===0?"disabled":""}>← Prev</button><button class="btn bn sm" id="mnx">${i+1<mq.length?"Next →":"Submit &amp; Score"}</button></div></div></div>`}</div>`:""}
+      <div class="g g2">${mc.map((c,k)=>`<a href="#course/${c.slug}" class="card chov"><span class="tag ti">Section ${k+1} · ${E(c.lvl)}</span><div style="margin-top:8px;font-size:17px;font-weight:800;color:var(--navy)">${E(c.title)}</div><p style="font-size:12.5px;color:var(--ink2);margin-top:5px">${E(c.desc)}</p></a>`).join("")}</div>
+    </div>`;
+    $("mcgo").onclick=()=>{on=true;done=false;i=0;sel={};st={};draw();};
+    if(on){
+      $("mcls").onclick=()=>{on=false;draw();}; $("mpt").onclick=()=>{pt=!pt;draw();};
+      if(!done){app.querySelectorAll("[data-ms]").forEach(r=>r.onchange=()=>{sel[q.id]=r.dataset.ms;draw();});app.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{st[b.dataset.st]=!st[b.dataset.st];draw();});$("mpv").onclick=()=>{if(i>0){i--;draw();}};$("mnx").onclick=()=>{if(i+1<mq.length){i++;draw();}else{let ok=0;mq.forEach(x=>{const g=sel[x.id]===x.ok;if(g)ok++;bktUpdate(x.sk,g,3);});STATE.examHistory.unshift({title:"MCAT 4-Section Simulator",score:472+Math.round(ok/mq.length*56),max:528});persist();done=true;draw();}};}
+    }
+  };draw();
+}
+
+function vMedical(){
+  const tiers=[["Tier 1 · Pre-Med Foundations",["general-biology","general-chemistry","medical-terminology"]],["Tier 2 · Molecular & Biochemical Core",["cell-biology","molecular-biology","genetics","organic-chemistry","biochemistry"]],["Tier 3 · Pre-Clinical Organ Systems",["human-anatomy","human-physiology","microbiology","immunology","neuroscience","pathophysiology"]],["Tier 4 · Pharmacology & Pharmaceutical Sciences",["pharmacology","pharmacokinetics","pharmacodynamics","drug-mechanisms-of-action"]]];
+  app.innerHTML=`<section class="band"><div class="wrap"><span class="tag tt">18 Structured Biomedical &amp; Pharmaceutical Courses</span><h1 class="serif" style="margin-top:8px;font-size:32px;color:var(--navy)">Medical &amp; Pharmaceutical Sciences</h1><div class="camb" style="margin-top:12px"><strong>Non-Clinical Academic Scope:</strong> Educational reference only — not clinical diagnosis or prescribing advice.</div><div class="row" style="margin-top:14px"><a href="#lesson/pharmacology/pharmacokinetics-half-life" class="btn bp sm">PK Half-Life Lab →</a><a href="#lesson/biochemistry/enzyme-kinetics-michaelis-menten" class="btn bo sm">Michaelis-Menten Lab →</a></div></div></section>
+  <div class="wrap">${tiers.map(([t,sl])=>`<section class="sec"><h2 style="font-size:18px;color:var(--navy);border-bottom:1px solid var(--bdr);padding-bottom:6px;margin-bottom:12px">${t}</h2><div class="g g3">${sl.map(s=>{const c=getCourse(s);return c?`<a href="#course/${c.slug}" class="card chov"><span class="tag tt">${E(c.std)}</span><div style="margin-top:7px;font-weight:800;color:var(--navy)">${E(c.title)}</div><p style="font-size:12px;color:var(--ink2);margin-top:4px">${E(c.desc)}</p></a>`:"";}).join("")}</div></section>`).join("")}</div>`;
+}
+
+function vTutor(){
+  let cs="pharmacology";
+  const draw=()=>{
+    const c=getCourse(cs);
+    app.innerHTML=`<section class="band"><div class="wrap"><span class="tag tb">Socratic AI Tutor</span><h1 class="serif" style="margin-top:6px;font-size:30px;color:var(--navy)">Personal AI Tutor</h1></div></section>
+    <div class="wrap sec g g12"><aside class="s4 card"><label style="font-size:11px;font-weight:800;color:var(--muted)">COURSE CONTEXT</label><select id="tcs" class="inp" style="margin-top:6px">${COURSES.map(x=>`<option value="${x.slug}" ${x.slug===cs?"selected":""}>${E(x.title)}</option>`).join("")}</select>${c?`<p style="font-size:12.5px;color:var(--ink2);margin-top:10px">${E(c.desc)}</p><a href="#course/${c.slug}" style="display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:var(--blue)">Open Course →</a>`:""}</aside><div class="s8" id="ftut"></div></div>`;
+    $("tcs").onchange=e=>{cs=e.target.value;draw();};
+    mountTutor($("ftut"),`page:${cs}`,c?c.title:"General");
+  };draw();
+}
+
+// --- 7. STARTUP AUTH GATE, ACCOUNT MODAL, SEARCH & ROUTER ---
+function updateHdr(){
+  if(!STATE)return;
+  $("hstreak").textContent=`🔥 ${STATE.user.streakDays}d`;
+  $("acct-btn").textContent=`👤 ${STATE.user.name.split(" ")[0]}`;
+}
+
+function showGate(initMode="login"){
+  let mode=initMode, err="";
+  $("gate").classList.remove("hide"); $("shell").classList.add("hide");
+  const draw=()=>{
+    $("gate-box").innerHTML=`
+      <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--bdr);background:var(--sub)">
+        <button id="gt1" style="padding:12px;border:none;font-weight:700;background:${mode==="login"?"#fff":"transparent"};color:${mode==="login"?"var(--blue)":"var(--muted)"};border-bottom:2px solid ${mode==="login"?"var(--blue)":"transparent"}">Log In</button>
+        <button id="gt2" style="padding:12px;border:none;font-weight:700;background:${mode==="signup"?"#fff":"transparent"};color:${mode==="signup"?"var(--blue)":"var(--muted)"};border-bottom:2px solid ${mode==="signup"?"var(--blue)":"transparent"}">Create Account</button>
+      </div>
+      <form id="gf" style="padding:22px;display:flex;flex-direction:column;gap:12px">
+        <h2 style="font-size:18px;color:var(--navy)">${mode==="login"?"Sign in to your account":"Create your student account"}</h2>
+        ${err?`<div style="background:var(--rsoft);border:1px solid #fecaca;color:var(--red);padding:8px 11px;border-radius:8px;font-size:12px;font-weight:600">${E(err)}</div>`:""}
+        ${mode==="signup"?`<div><label style="font-size:12px;font-weight:700">Full Name</label><input id="gn" class="inp" style="margin-top:3px" required placeholder="Jordan Rivera"/></div>`:""}
+        <div><label style="font-size:12px;font-weight:700">Email</label><input id="ge" type="email" class="inp" style="margin-top:3px" required placeholder="you@example.com"/></div>
+        <div><label style="font-size:12px;font-weight:700">Password ${mode==="signup"?"(6+ chars)":""}</label><input id="gp" type="password" class="inp" style="margin-top:3px" required minlength="${mode==="signup"?6:1}" placeholder="••••••••"/></div>
+        ${mode==="signup"?`<div class="g g2" style="gap:8px"><div><label style="font-size:12px;font-weight:700">Level</label><select id="gg" class="inp" style="margin-top:3px"><option>Grade 9</option><option selected>Grade 10</option><option>Grade 11</option><option>Grade 12</option><option>College / Pre-Med</option><option>Medical &amp; Pharmacy</option></select></div><div><label style="font-size:12px;font-weight:700">Daily Goal (m)</label><input id="gd" type="number" min="10" max="180" value="30" class="inp" style="margin-top:3px"/></div></div><div><label style="font-size:12px;font-weight:700">Study Goal</label><input id="go" class="inp" style="margin-top:3px" value="Accelerated STEM & SAT"/></div>`:""}
+        <button class="btn bp" style="width:100%;padding:10px">${mode==="login"?"Log In":"Create Account & Start"}</button>
+      </form>`;
+    $("gt1").onclick=$("g-top-in").onclick=()=>{mode="login";err="";draw();};
+    $("gt2").onclick=$("g-top-up").onclick=()=>{mode="signup";err="";draw();};
+    $("gf").onsubmit=async e=>{
+      e.preventDefault();
+      const email=$("ge").value.trim().toLowerCase(), password=$("gp").value;
+      if(IS_HTTP){
+        if(mode==="login"){
+          const r=await apiPost("/api/login",{email,password});
+          if(!r.ok){err=r.data.error||"Login failed.";draw();return;}
+          STATE=r.data.state;
+        }else{
+          const st=blankState({name:$("gn").value.trim(),email,grade:$("gg").value,goal:$("go").value.trim()||"Accelerated Learning",dailyGoalMin:+$("gd").value||30,streakDays:1});
+          const r=await apiPost("/api/signup",{email,password,state:st});
+          if(!r.ok){err=r.data.error||"Sign up failed.";draw();return;}
+          STATE=r.data.state;
+        }
+      }else{
+        const accts=JSON.parse(localStorage.getItem(LOCAL_ACCTS)||"{}");
+        if(mode==="login"){
+          if(!accts[email]||accts[email].pw!==btoa(password)){err="Invalid email or password.";draw();return;}
+          STATE=accts[email].state;
+        }else{
+          if(accts[email]){err="Account already exists. Log in instead.";draw();return;}
+          STATE=blankState({name:$("gn").value.trim(),email,grade:$("gg").value,goal:$("go").value.trim()||"Accelerated Learning",dailyGoalMin:+$("gd").value||30,streakDays:1});
+          accts[email]={pw:btoa(password),state:STATE};
+          localStorage.setItem(LOCAL_ACCTS,JSON.stringify(accts));
+        }
+        localStorage.setItem(LOCAL_CUR,email);
+      }
+      $("gate").classList.add("hide"); $("shell").classList.remove("hide"); updateHdr(); route();
+    };
+  };draw();
+}
+
+function openAcct(){
+  $("modal").classList.remove("hide");
+  $("mbody").innerHTML=`<form id="af" style="display:flex;flex-direction:column;gap:11px">
+    <div class="csub" style="padding:11px"><strong>${E(STATE.user.name)}</strong><div style="font-size:12px;color:var(--muted)">${E(STATE.user.email)}</div></div>
+    <div><label style="font-size:12px;font-weight:700">Level</label><select id="ag" class="inp" style="margin-top:3px">${["Grade 9","Grade 10","Grade 11","Grade 12","College / Pre-Med","Medical & Pharmacy"].map(g=>`<option ${STATE.user.grade===g?"selected":""}>${g}</option>`).join("")}</select></div>
+    <div><label style="font-size:12px;font-weight:700">Study Goal</label><input id="ao" class="inp" style="margin-top:3px" value="${E(STATE.user.goal)}"/></div>
+    <div><label style="font-size:12px;font-weight:700">Daily Goal: <strong id="av">${STATE.user.dailyGoalMin}m</strong></label><input id="ad" type="range" min="10" max="180" step="5" value="${STATE.user.dailyGoalMin}" style="width:100%;accent-color:var(--blue)"/></div>
+    <div class="sp" style="margin-top:4px"><button type="button" id="alo" class="btn bo sm" style="color:var(--red);border-color:#fecaca;background:var(--rsoft)">Sign Out</button><button class="btn bp sm">Save</button></div>
+  </form>`;
+  $("ad").oninput=e=>$("av").textContent=e.target.value+"m";
+  $("af").onsubmit=e=>{e.preventDefault();STATE.user.grade=$("ag").value;STATE.user.goal=$("ao").value.trim();STATE.user.dailyGoalMin=+$("ad").value;persist();$("modal").classList.add("hide");route();};
+  $("alo").onclick=async()=>{
+    if(IS_HTTP)await fetch("/api/logout",{method:"POST"}).catch(()=>{});
+    else localStorage.removeItem(LOCAL_CUR);
+    STATE=null; $("modal").classList.add("hide"); showGate("login");
+  };
+}
+
+$("acct-btn").onclick=openAcct; $("mclose").onclick=()=>$("modal").classList.add("hide");
+$("modal").onclick=e=>{if(e.target===$("modal"))$("modal").classList.add("hide");};
+
+$("gsearch").oninput=()=>{
+  const q=$("gsearch").value.trim().toLowerCase(), sd=$("sdrop");
+  if(!q){sd.classList.add("hide");return;}
+  const hits=[];
+  for(const c of COURSES){
+    if(c.title.toLowerCase().includes(q))hits.push([c.title,c.cat,`#course/${c.slug}`,"Course"]);
+    for(const u of c.units)for(const l of u.lessons)if(l.title.toLowerCase().includes(q))hits.push([l.title,c.title,`#lesson/${c.slug}/${l.slug}`,"Lesson"]);
+    if(hits.length>=7)break;
+  }
+  sd.classList.remove("hide");
+  sd.innerHTML=hits.length?hits.slice(0,7).map(([t,s,h,k])=>`<a href="${h}" class="sitem"><div><strong>${E(t)}</strong><div style="font-size:11px;color:var(--muted)">${E(s)}</div></div><span class="tag ts">${k}</span></a>`).join(""):`<div class="sitem">No matches</div>`;
+};
+$("gsearch").onkeydown=e=>{if(e.key==="Enter"&&$("gsearch").value.trim()){$("sdrop").classList.add("hide");location.hash=`#courses?q=${encodeURIComponent($("gsearch").value.trim())}`;}};
+document.onclick=e=>{if(!$("swrap").contains(e.target))$("sdrop").classList.add("hide");};
+
+function route(){
+  if(!STATE){showGate("login");return;}
+  $("gate").classList.add("hide"); $("shell").classList.remove("hide"); $("sdrop").classList.add("hide");
+  const [p,q]=(location.hash||"#home").slice(1).split("?"), pts=p.split("/").filter(Boolean), base=pts[0]||"home", qs=new URLSearchParams(q||"");
+  document.querySelectorAll("#pnav .nl").forEach(a=>a.classList.toggle("on",a.dataset.r===base||(a.dataset.r==="courses"&&(base==="course"||base==="lesson"))));
+  scrollTo(0,0);
+  if(base==="courses")vCourses(qs);
+  else if(base==="course"&&pts[1])vCourse(pts[1]);
+  else if(base==="lesson"&&pts[1]&&pts[2])vLesson(pts[1],pts[2]);
+  else if(base==="my-learning")vMyLearning();
+  else if(base==="practice")vPractice();
+  else if(base==="sat")vSat();
+  else if(base==="mcat")vMcat();
+  else if(base==="medical-sciences")vMedical();
+  else if(base==="ai-tutor")vTutor();
+  else vHome();
+}
+
+window.onhashchange=route;
+(async function boot(){
+  if(IS_HTTP){
+    try{const r=await fetch("/api/state",{cache:"no-store"}),d=await r.json();if(d.authenticated&&d.state)STATE=d.state;}catch{}
+  }else{
+    const em=localStorage.getItem(LOCAL_CUR), accts=JSON.parse(localStorage.getItem(LOCAL_ACCTS)||"{}");
+    if(em&&accts[em])STATE=accts[em].state;
+  }
+  if(STATE){updateHdr();route();}else showGate("login");
+})();
+})();
+</script>
+</body>
+</html>

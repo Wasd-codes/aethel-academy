@@ -1,0 +1,145 @@
+"use strict";
+const http = require("node:http");
+const fs = require("node:fs");
+const path = require("node:path");
+const crypto = require("node:crypto");
+const zlib = require("node:zlib");
+const { Pool } = require("pg");
+
+const PORT = Number(process.env.PORT || 3000);
+const COOKIE = "aethel_sid";
+const INDEX_HTML = fs.readFileSync(path.join(__dirname, "index.html"));
+const INDEX_GZ = zlib.gzipSync(INDEX_HTML);
+
+const hashPw = (pw, salt = crypto.randomBytes(16).toString("hex")) =>
+  `${salt}:${crypto.scryptSync(pw, salt, 64).toString("hex")}`;
+const checkPw = (pw, stored) => {
+  const [salt, hex] = String(stored || "").split(":");
+  if (!salt || !hex) return false;
+  return crypto.timingSafeEqual(Buffer.from(hex, "hex"), crypto.scryptSync(pw, salt, 64));
+};
+
+// Unified PostgreSQL (Render DATABASE_URL) + built-in SQLite (local/disk) store
+async function initDb() {
+  const ddl = [
+    `CREATE TABLE IF NOT EXISTS users (email TEXT PRIMARY KEY, password_hash TEXT NOT NULL, state_json TEXT NOT NULL, updated_at TEXT NOT NULL)`,
+    `CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, email TEXT NOT NULL REFERENCES users(email) ON DELETE CASCADE, expires_at TEXT NOT NULL)`,
+  ];
+  const url = (process.env.DATABASE_URL || "").trim();
+  if (url) {
+    const ssl = !url.includes("localhost") && !url.includes("127.0.0.1") ? { rejectUnauthorized: false } : false;
+    const pool = new Pool({ connectionString: url, ssl });
+    for (const q of ddl) await pool.query(q);
+    const pgSql = (s) => { let i = 0; return s.replace(/\?/g, () => `$${++i}`); };
+    return {
+      driver: "postgres",
+      get: async (s, p = []) => (await pool.query(pgSql(s), p)).rows[0],
+      run: async (s, p = []) => { await pool.query(pgSql(s), p); },
+    };
+  }
+  const { DatabaseSync } = require("node:sqlite");
+  const dir = process.env.DATA_DIR || path.join(__dirname, "data");
+  fs.mkdirSync(dir, { recursive: true });
+  const sq = new DatabaseSync(path.join(dir, "aethel.db"));
+  sq.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
+  for (const q of ddl) sq.exec(q);
+  return {
+    driver: "sqlite",
+    get: async (s, p = []) => sq.prepare(s).get(...p),
+    run: async (s, p = []) => { sq.prepare(s).run(...p); },
+  };
+}
+
+const parseCookies = (hdr = "") =>
+  Object.fromEntries(hdr.split(";").map((c) => c.trim().split("=")).filter(([k]) => k).map(([k, ...v]) => [k, decodeURIComponent(v.join("="))]));
+
+const cookieHeader = (val, maxAge) =>
+  `${COOKIE}=${encodeURIComponent(val)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAge}${process.env.RENDER === "true" ? "; Secure" : ""}`;
+
+const readJson = (req) =>
+  new Promise((resolve, reject) => {
+    let body = "";
+    req.on("data", (c) => { body += c; if (body.length > 2_000_000) reject(new Error("Too large")); });
+    req.on("end", () => { try { resolve(body ? JSON.parse(body) : {}); } catch { resolve({}); } });
+  });
+
+const sendJson = (res, code, data, extraHeaders = {}) => {
+  res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...extraHeaders });
+  res.end(JSON.stringify(data));
+};
+
+initDb().then((db) => {
+  const getAuthedEmail = async (req) => {
+    const sid = parseCookies(req.headers.cookie)[COOKIE];
+    if (!sid) return null;
+    const row = await db.get("SELECT email FROM sessions WHERE token = ? AND expires_at > ?", [sid, new Date().toISOString()]);
+    return row ? row.email : null;
+  };
+
+  http.createServer(async (req, res) => {
+    const urlPath = (req.url || "/").split("?")[0];
+    try {
+      if (req.method === "GET" && urlPath === "/api/health") {
+        return sendJson(res, 200, { ok: true, storage: db.driver });
+      }
+      if (req.method === "POST" && urlPath === "/api/signup") {
+        const { email, password, state } = await readJson(req);
+        const norm = String(email || "").trim().toLowerCase();
+        if (!norm || !password || String(password).length < 6 || !state) {
+          return sendJson(res, 400, { error: "Valid email and password (6+ chars) required." });
+        }
+        if (await db.get("SELECT email FROM users WHERE email = ?", [norm])) {
+          return sendJson(res, 409, { error: "An account with that email already exists. Please log in." });
+        }
+        const now = new Date().toISOString();
+        await db.run("INSERT INTO users (email, password_hash, state_json, updated_at) VALUES (?, ?, ?, ?)", [norm, hashPw(String(password)), JSON.stringify(state), now]);
+        const sid = crypto.randomBytes(32).toString("hex");
+        const exp = new Date(Date.now() + 30 * 86400_000).toISOString();
+        await db.run("INSERT INTO sessions (token, email, expires_at) VALUES (?, ?, ?)", [sid, norm, exp]);
+        return sendJson(res, 200, { ok: true, state }, { "Set-Cookie": cookieHeader(sid, 30 * 86400) });
+      }
+      if (req.method === "POST" && urlPath === "/api/login") {
+        const { email, password } = await readJson(req);
+        const norm = String(email || "").trim().toLowerCase();
+        const user = await db.get("SELECT email, password_hash, state_json FROM users WHERE email = ?", [norm]);
+        if (!user || !checkPw(String(password || ""), user.password_hash)) {
+          return sendJson(res, 401, { error: "Invalid email or password." });
+        }
+        const sid = crypto.randomBytes(32).toString("hex");
+        const exp = new Date(Date.now() + 30 * 86400_000).toISOString();
+        await db.run("INSERT INTO sessions (token, email, expires_at) VALUES (?, ?, ?)", [sid, norm, exp]);
+        return sendJson(res, 200, { ok: true, state: JSON.parse(user.state_json) }, { "Set-Cookie": cookieHeader(sid, 30 * 86400) });
+      }
+      if (req.method === "POST" && urlPath === "/api/logout") {
+        const sid = parseCookies(req.headers.cookie)[COOKIE];
+        if (sid) await db.run("DELETE FROM sessions WHERE token = ?", [sid]);
+        return sendJson(res, 200, { ok: true }, { "Set-Cookie": cookieHeader("", 0) });
+      }
+      if (req.method === "GET" && urlPath === "/api/state") {
+        const email = await getAuthedEmail(req);
+        if (!email) return sendJson(res, 200, { authenticated: false, state: null });
+        const row = await db.get("SELECT state_json FROM users WHERE email = ?", [email]);
+        return sendJson(res, 200, { authenticated: !!row, state: row ? JSON.parse(row.state_json) : null });
+      }
+      if (req.method === "PUT" && urlPath === "/api/state") {
+        const email = await getAuthedEmail(req);
+        if (!email) return sendJson(res, 401, { error: "Authentication required." });
+        const { state } = await readJson(req);
+        if (!state) return sendJson(res, 400, { error: "Missing state." });
+        await db.run("UPDATE users SET state_json = ?, updated_at = ? WHERE email = ?", [JSON.stringify(state), new Date().toISOString(), email]);
+        return sendJson(res, 200, { ok: true });
+      }
+      // Serve gzipped single-file SPA for all app routes
+      const gz = (req.headers["accept-encoding"] || "").includes("gzip");
+      res.writeHead(200, {
+        "Content-Type": "text/html; charset=utf-8",
+        ...(gz ? { "Content-Encoding": "gzip" } : {}),
+      });
+      res.end(gz ? INDEX_GZ : INDEX_HTML);
+    } catch (err) {
+      sendJson(res, 500, { error: "Server error" });
+    }
+  }).listen(PORT, "0.0.0.0", () => {
+    console.log(`Aethel Academy listening on http://0.0.0.0:${PORT} (${db.driver})`);
+  });
+});
