@@ -192,7 +192,6 @@ table.dt{width:100%;border-collapse:collapse;font-size:13px}table.dt th,table.dt
       <a href="#sat" class="nl" data-r="sat">SAT</a>
       <a href="#mcat" class="nl" data-r="mcat">MCAT</a>
       <a href="#medical-sciences" class="nl" data-r="medical-sciences">Medical Sciences</a>
-      <a href="#ai-tutor" class="nl" data-r="ai-tutor">AI Tutor</a>
     </div></nav>
   </header>
   <main id="app"></main>
@@ -1254,7 +1253,6 @@ function vCourse(slug){
             <a href="#lesson/${c.slug}/${c.units[0].lessons[0].slug}" class="btn bp">${p.d?"Continue Learning":"Start Course"}</a>
             <button id="cen" class="btn ${en?"bs":"bo"}">${en?"✓ Enrolled":"+ Enroll"}</button>
             <button id="cgb" class="btn ${showGuide?"bs":"bo"}">${showGuide?"Hide Guide":"📖 How to Solve"}</button>
-            <button id="ctb" class="btn bo">✦ Ask Coach</button>
             <div class="row" style="gap:4px;margin-left:4px">${["Standard","Honors","AP"].map(t=>`<button class="fp ${tier===t?"on":""}" style="padding:5px 10px;font-size:12px" data-ctier="${t}">${t}</button>`).join("")}</div>
           </div>
         </div>
@@ -1279,7 +1277,6 @@ function vCourse(slug){
     </div>`;
     $("cen").onclick=()=>{const i=STATE.enrollments.indexOf(c.slug);if(i>=0)STATE.enrollments.splice(i,1);else STATE.enrollments.unshift(c.slug);persist();draw();};
     $("cgb").onclick=()=>{showGuide=!showGuide;haptic("light");draw();};
-    $("ctb").onclick=()=>{openCoach(`c:${c.slug}`,`${c.title}${tier!=="Standard"?" "+tier:""}`,tier!=="Standard"?"advanced":"standard",c);};
     app.querySelectorAll("[data-ctier]").forEach(b=>b.onclick=()=>{if(!STATE.user.classTiers)STATE.user.classTiers={};STATE.user.classTiers[c.slug]=b.dataset.ctier;persist();toast(`${c.title} set to ${b.dataset.ctier} ✓`);draw();});
     app.querySelectorAll("[data-ut]").forEach(b=>b.onclick=()=>{exp[b.dataset.ut]=!exp[b.dataset.ut];draw();});
     app.querySelectorAll("[data-to]").forEach(b=>b.onclick=()=>{const u=c.units.find(x=>x.slug===b.dataset.to);u.lessons.forEach(l=>{STATE.lessonStatus[`${c.slug}:${l.slug}`]={status:"tested_out",score:95};bktUpdate(l.skill,true,3);});if(!STATE.enrollments.includes(c.slug))STATE.enrollments.unshift(c.slug);note=`Tested out of "${u.title}" — mastery recorded.`;persist();draw();});
@@ -1315,7 +1312,7 @@ function vLesson(cs,ls){
         <div>
           <div class="sp" style="margin-bottom:12px">
             <div class="meta"><a href="#course/${c.slug}" style="color:var(--blue);font-weight:600">${E(c.title)}</a>${tierBadge(c.slug)} / Unit ${u.n}</div>
-            <div class="row">${dn?`<span class="tag tt">✓ Completed</span>`:`<button class="btn bo sm" id="lto">Test Out</button>`}<button class="btn bo sm" id="lbm">${bm?"★ Saved":"☆ Save"}</button><button class="btn bs sm" id="ltb">✦ Coach</button></div>
+            <div class="row">${dn?`<span class="tag tt">✓ Completed</span>`:`<button class="btn bo sm" id="lto">Test Out</button>`}<button class="btn bo sm" id="lbm">${bm?"★ Saved":"☆ Save"}</button></div>
           </div>
           <h1 class="serif" style="font-size:32px;color:var(--navy)">${E(l.title)}</h1>
           <p class="meta" style="margin-top:6px">Learning objectives: master the core reasoning of ${E(l.title)}${isHon?` at ${tier} depth`:""} and pass the mastery check.</p>
@@ -1381,7 +1378,6 @@ function vLesson(cs,ls){
     };
     const lnb=$("ln-box");
     if(lnb)lnb.oninput=()=>{if(!STATE.notes)STATE.notes={};STATE.notes[key]=lnb.value;persist();if($("ln-stat"))$("ln-stat").textContent="Saved ✓";};
-    $("ltb").onclick=()=>{openCoach(`l:${key}`,`${l.title} (${c.title}${isHon?" "+tier:""})`,isHon?"advanced":"standard",c);};
     $("lbm").onclick=()=>{const i=STATE.bookmarks.findIndex(b=>b.id==="l:"+key);if(i>=0){STATE.bookmarks.splice(i,1);toast("Removed from saved");}else{STATE.bookmarks.unshift({id:"l:"+key,t:l.title,s:`${c.title} · Unit ${u.n}`,h:`#lesson/${c.slug}/${l.slug}`});toast("Lesson saved ✓");}persist();draw();};
     const doneFn=to=>{STATE.lessonStatus[key]={status:to?"tested_out":"completed",score:to?95:100};STATE.todayMin+=5;bktUpdate(l.skill,true,2);haptic("success");persist();toast(to?"Unit/Lesson tested out ✓":"Lesson completed ✓");draw();};
     $("lcomp").onclick=()=>doneFn(false); const to=$("lto"); if(to)to.onclick=()=>doneFn(true);
@@ -2044,20 +2040,6 @@ function vMedical(){
   <div class="wrap">${tiers.map(([t,sl])=>`<section class="sec"><h2 style="font-size:18px;color:var(--navy);margin-bottom:14px">${t}</h2><div class="g g3">${sl.map(s=>{const c=getCourse(s);return c?`<a href="#course/${c.slug}" class="card chov"><div style="font-size:16px;font-weight:700;color:var(--navy)">${E(c.title)}</div><p style="font-size:13.5px;color:var(--ink2);margin-top:6px">${E(c.desc)}</p></a>`:"";}).join("")}</div></section>`).join("")}</div>`;
 }
 
-function vTutor(){
-  let cs="pharmacology";
-  const draw=()=>{
-    const c=getCourse(cs);
-    app.innerHTML=`<section class="band"><div class="wrap"><h1 class="serif" style="font-size:30px;color:var(--navy)">AI Tutor</h1><p class="meta" style="margin-top:4px;font-size:14.5px">Socratic step-by-step guidance tailored to any course.</p></div></section>
-    <div class="wrap sec" style="max-width:780px;margin:0 auto">
-      <div style="margin-bottom:16px"><label class="meta" style="font-weight:700">Course context</label><select id="tcs" class="inp" style="margin-top:6px;background:#fff">${COURSES.map(x=>`<option value="${x.slug}" ${x.slug===cs?"selected":""}>${E(x.title)}</option>`).join("")}</select></div>
-      <div id="ftut"></div>
-    </div>`;
-    $("tcs").onchange=e=>{cs=e.target.value;draw();};
-    mountTutor($("ftut"),`page:${cs}`,c?c.title:"General");
-  };draw();
-}
-
 // --- AUTH GATE, ACCOUNT MODAL, SEARCH & ROUTER ---
 function updateHdr(){
   if(!STATE)return;
@@ -2246,10 +2228,6 @@ function renderCoachDock(){
   $("coach-x").onclick=()=>{COACH_OPEN=false;renderCoachDock();};
   mountTutor($("coach-slot"),COACH_CTX.key,COACH_CTX.title,COACH_CTX.mode);
 }
-function openCoach(key,title,mode,course){
-  if(key)COACH_CTX={key,title,mode:mode||"standard",course:course||null};
-  COACH_OPEN=true; haptic("light"); renderCoachDock();
-}
 function toggleCoach(){
   if(COACH_OPEN){COACH_OPEN=false;renderCoachDock();return;}
   const pts=(location.hash||"#home").slice(1).split("?")[0].split("/").filter(Boolean);
@@ -2345,7 +2323,7 @@ function route(){
   else if(base==="sat")vSat();
   else if(base==="mcat")vMcat();
   else if(base==="medical-sciences")vMedical();
-  else if(base==="ai-tutor")vTutor();
+  else if(base==="ai-tutor"){vHome();if(!COACH_OPEN)toggleCoach();}
   else vHome();
 }
 
