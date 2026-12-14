@@ -2,7 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Aethel"/>
+<meta name="theme-color" content="#0a2a66"/>
+<link rel="manifest" href="/manifest.json"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
 <title>Aethel Academy — Personalized Mastery Learning</title>
 <style>
 :root{
@@ -111,7 +117,23 @@ a{color:inherit;text-decoration:none}button,input,select{font:inherit}button{cur
 table.dt{width:100%;border-collapse:collapse;font-size:13px}table.dt th,table.dt td{padding:9px 12px;border-bottom:1px solid var(--bdr);text-align:left}table.dt th{background:#f8fafc;color:var(--ink2)}
 .ftr{margin-top:72px;border-top:1px solid var(--bdr);background:#fff;color:var(--muted);padding:28px 0;font-size:12.5px}
 @media(max-width:960px){.g4,.g3{grid-template-columns:repeat(2,1fr)}.g12>*{grid-column:span 12!important}.lside{display:none}.lshell{flex-direction:column}.ltutor{width:100%;position:static;border-left:none;border-top:1px solid var(--bdr)}}
-@media(max-width:620px){.g2,.g3,.g4,.ctabs{grid-template-columns:1fr}.lmain{padding:22px 16px 52px}.band{padding:30px 0}}
+.ios-bar{display:none}
+.netbar{position:fixed;top:0;left:0;right:0;z-index:130;background:var(--amb);color:#fff;text-align:center;font-size:12.5px;font-weight:700;padding:6px 12px;padding-top:calc(6px + env(safe-area-inset-top))}
+@media(max-width:680px){
+  .g2,.g3,.g4,.ctabs{grid-template-columns:1fr}
+  .lmain{padding:22px 16px 88px}.band{padding:28px 0}
+  body{padding-bottom:calc(68px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+  .hdr{padding-top:env(safe-area-inset-top)}
+  .inp,select,textarea{font-size:16px}
+  .swrap{display:none}
+  .ftr{margin-bottom:60px}
+  .ios-bar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;left:0;right:0;z-index:80;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--bdr);padding:6px 4px calc(8px + env(safe-area-inset-bottom))}
+  body.dark .ios-bar{background:rgba(19,27,43,.92)}
+  .ios-tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:600;color:var(--muted);padding:3px 0}
+  .ios-tab .ic{font-size:17px;line-height:1.1}
+  .ios-tab.on{color:var(--blue)}
+  .toast{bottom:calc(78px + env(safe-area-inset-bottom));right:14px}
+}
 </style>
 </head>
 <body>
@@ -160,11 +182,19 @@ table.dt{width:100%;border-collapse:collapse;font-size:13px}table.dt th,table.dt
     <span><strong style="color:var(--navy)">Aethel Academy</strong> · Mastery-based learning from Grade 9 to MCAT</span>
     <span>Educational use only — medical material is not clinical advice.</span>
   </div></footer>
+  <nav class="ios-bar" id="ios-bar" aria-label="Mobile navigation">
+    <a href="#home" class="ios-tab" data-r="home"><span class="ic">⌂</span><span>Home</span></a>
+    <a href="#courses" class="ios-tab" data-r="courses"><span class="ic">▤</span><span>Courses</span></a>
+    <a href="#practice" class="ios-tab" data-r="practice"><span class="ic">⚡</span><span>Practice</span></a>
+    <a href="#sat" class="ios-tab" data-r="sat"><span class="ic">◎</span><span>SAT</span></a>
+    <a href="#ai-tutor" class="ios-tab" data-r="ai-tutor"><span class="ic">✦</span><span>Tutor</span></a>
+  </nav>
   <div id="modal" class="mback hide"><div class="mbox">
     <div class="sp" style="padding:16px 20px;border-bottom:1px solid var(--bdr)"><strong style="color:var(--navy)">Account &amp; Study Goal</strong><button id="mclose" class="btn bo sm">✕</button></div>
     <div style="padding:20px" id="mbody"></div>
   </div></div>
 </div>
+<div id="netbar" class="netbar hide">Offline — changes will sync automatically when reconnected</div>
 <div id="toast" class="toast"></div>
 
 <script>
@@ -186,7 +216,8 @@ const getTier=slug=>(STATE?.user?.classTiers?.[slug])||"";
 const tierBadge=slug=>{const t=getTier(slug);return(t==="Honors"||t==="AP")?` <span class="tag tt" style="font-size:10.5px;padding:2px 7px;vertical-align:middle">${t}</span>`:"";};
 const NINTH_HONORS_PRESET={grade:"Grade 9",classes:["world-history-2","english","biology","algebra-2"],tiers:{"world-history-2":"Honors","english":"Honors","biology":"Honors","algebra-2":"Standard"}};
 
-let TOAST_TMR=null;
+let TOAST_TMR=null, DIRTY_SYNC=false;
+const haptic=kind=>{try{window.webkit?.messageHandlers?.haptic?.postMessage(kind||"light");}catch{}};
 function toast(msg){
   const t=$("toast");if(!t)return;
   t.textContent=msg; t.classList.add("show");
@@ -346,7 +377,11 @@ function persist(){
   updateHdr();
   if(IS_HTTP){
     clearTimeout(SAVE_TIMER);
-    SAVE_TIMER=setTimeout(()=>{fetch("/api/state",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({state:STATE})}).catch(()=>{});},180);
+    SAVE_TIMER=setTimeout(()=>{
+      fetch("/api/state",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({state:STATE})})
+        .then(r=>{if(r.ok)DIRTY_SYNC=false;else DIRTY_SYNC=true;})
+        .catch(()=>{DIRTY_SYNC=true;});
+    },180);
   }else{
     const a=JSON.parse(localStorage.getItem(LOCAL_ACCTS)||"{}");
     if(a[STATE.user.email]){a[STATE.user.email].state=STATE;localStorage.setItem(LOCAL_ACCTS,JSON.stringify(a));}
@@ -666,6 +701,7 @@ function bindQs(el,qs,p,onAns){
       const val=q.ty==="mcq"?(el.querySelector(`input[name="r-${u}"]:checked`)?.value||""):(el.querySelector(`[data-ni="${u}"]`)?.value||"").trim();
       if(!val)return;
       const ok=q.ty==="mcq"?val===q.ok:(q.acc||[q.ok]).map(a=>a.toLowerCase().replace(/\s+/g,"")).includes(val.toLowerCase().replace(/\s+/g,""));
+      haptic(ok?"success":"error");
       if(q.ty==="mcq")q.ch.forEach((_,i)=>{const w=el.querySelector(`[data-ow="${u}-${i}"]`);if(String(i)===q.ok)w.classList.add("ok");else if(String(i)===val&&!ok)w.classList.add("bad");});
       const upd=bktUpdate(q.sk,ok,q.df);
       mp.textContent=`${upd.level} (${Math.round(upd.p*100)}%)`; mp.classList.remove("hide"); chk.classList.add("hide"); rst.classList.remove("hide");
@@ -745,6 +781,7 @@ function vHome(){
         <div class="sp meta" style="margin-bottom:5px"><span>Daily goal: <strong style="color:var(--ink)">${STATE.todayMin} / ${STATE.user.dailyGoalMin} min</strong></span><span>${gp}%</span></div>
         <div class="bar"><div class="bfill" style="width:${gp}%"></div></div>
       </div>
+      ${(()=>{const f=myClasses[0],fc=getCourse(f),rs=fc&&(STATE.lastLesson[f]||fc.units[0].lessons[0].slug);return fc?`<a href="#lesson/${fc.slug}/${rs}" class="btn bp sm">▶ Resume</a>`:"";})()}
       <a href="#practice" class="btn bo sm">Practice</a>
       <button id="home-edit-cls" class="btn bo sm">Edit My Classes</button>
     </div>
@@ -977,7 +1014,7 @@ function vLesson(cs,ls){
     $("ltb").onclick=()=>{tOpen=!tOpen;draw();};
     if(tOpen)mountTutor($("ltut"),`l:${key}`,`${l.title} (${c.title}${isHon?" "+tier:""})`,isHon?"advanced":"standard");
     $("lbm").onclick=()=>{const i=STATE.bookmarks.findIndex(b=>b.id==="l:"+key);if(i>=0){STATE.bookmarks.splice(i,1);toast("Removed from saved");}else{STATE.bookmarks.unshift({id:"l:"+key,t:l.title,s:`${c.title} · Unit ${u.n}`,h:`#lesson/${c.slug}/${l.slug}`});toast("Lesson saved ✓");}persist();draw();};
-    const doneFn=to=>{STATE.lessonStatus[key]={status:to?"tested_out":"completed",score:to?95:100};STATE.todayMin+=5;bktUpdate(l.skill,true,2);persist();toast(to?"Unit/Lesson tested out ✓":"Lesson completed ✓");draw();};
+    const doneFn=to=>{STATE.lessonStatus[key]={status:to?"tested_out":"completed",score:to?95:100};STATE.todayMin+=5;bktUpdate(l.skill,true,2);haptic("success");persist();toast(to?"Unit/Lesson tested out ✓":"Lesson completed ✓");draw();};
     $("lcomp").onclick=()=>doneFn(false); const to=$("lto"); if(to)to.onclick=()=>doneFn(true);
   };draw();
 }
@@ -1565,7 +1602,13 @@ function openAcct(){
         ${tierRowsHtml(curPicked,curTiers,"mtier")}
       </div>
       <div><label class="meta" style="font-weight:700;color:var(--ink)">Daily Goal: <strong id="av">${STATE.user.dailyGoalMin} min</strong></label><input id="ad" type="range" min="10" max="180" step="5" value="${STATE.user.dailyGoalMin}" style="width:100%;margin-top:6px;accent-color:var(--blue)"/></div>
-      <div class="sp" style="padding-top:10px;border-top:1px solid var(--bdr)"><button type="button" id="alo" class="btn bo sm" style="color:var(--red);border-color:#fecaca">Sign Out</button><button class="btn bp sm">Save</button></div>
+      <div class="sp" style="padding-top:10px;border-top:1px solid var(--bdr)">
+        <div class="row" style="gap:6px">
+          <button type="button" id="alo" class="btn bo sm" style="color:var(--red);border-color:#fecaca">Sign Out</button>
+          ${IS_HTTP?`<a href="/api/export" class="btn bo sm" download>Export JSON</a>`:""}
+        </div>
+        <button class="btn bp sm">Save</button>
+      </div>
     </form>`;
     $("ag").onchange=e=>{curGrade=e.target.value;};
     $("a-preset9").onclick=()=>{curGrade=NINTH_HONORS_PRESET.grade;curPicked.clear();NINTH_HONORS_PRESET.classes.forEach(s=>curPicked.add(s));Object.assign(curTiers,NINTH_HONORS_PRESET.tiers);drawModal();};
@@ -1604,8 +1647,14 @@ document.addEventListener("keydown",e=>{
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){
     e.preventDefault();
     const gs=$("gsearch");if(gs){gs.focus();gs.select();}
+  }else if(e.key==="Escape"){
+    $("modal").classList.add("hide");
+    $("sdrop").classList.add("hide");
   }
 });
+window.addEventListener("offline",()=>$("netbar").classList.remove("hide"));
+window.addEventListener("online",()=>{$("netbar").classList.add("hide");if(DIRTY_SYNC&&STATE){persist();toast("Back online — progress synced ✓");}});
+if("serviceWorker" in navigator && IS_HTTP){navigator.serviceWorker.register("/sw.js").catch(()=>{});}
 
 $("gsearch").oninput=()=>{
   const q=$("gsearch").value.trim().toLowerCase(), sd=$("sdrop");
@@ -1626,7 +1675,8 @@ function route(){
   if(!STATE){showGate("login");return;}
   $("gate").classList.add("hide"); $("shell").classList.remove("hide"); $("sdrop").classList.add("hide");
   const [p,q]=(location.hash||"#home").slice(1).split("?"), pts=p.split("/").filter(Boolean), base=pts[0]||"home", qs=new URLSearchParams(q||"");
-  document.querySelectorAll("#pnav .nl").forEach(a=>a.classList.toggle("on",a.dataset.r===base||(a.dataset.r==="courses"&&(base==="course"||base==="lesson"))));
+  document.querySelectorAll("#pnav .nl, #ios-bar .ios-tab").forEach(a=>a.classList.toggle("on",a.dataset.r===base||(a.dataset.r==="courses"&&(base==="course"||base==="lesson"))));
+  haptic("light");
   scrollTo(0,0);
   if(base==="courses")vCourses(qs);
   else if(base==="course"&&pts[1])vCourse(pts[1]);

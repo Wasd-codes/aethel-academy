@@ -11,6 +11,18 @@ const COOKIE = "aethel_sid";
 const INDEX_HTML = fs.readFileSync(path.join(__dirname, "index.html"));
 const INDEX_GZ = zlib.gzipSync(INDEX_HTML);
 
+const STATIC = {
+  "/manifest.json": ["application/manifest+json; charset=utf-8", "public, max-age=3600", fs.readFileSync(path.join(__dirname, "public/manifest.json"))],
+  "/sw.js": ["application/javascript; charset=utf-8", "no-cache", fs.readFileSync(path.join(__dirname, "public/sw.js"))],
+  "/apple-touch-icon.png": ["image/png", "public, max-age=86400", fs.readFileSync(path.join(__dirname, "public/apple-touch-icon.png"))],
+  "/icon-512.png": ["image/png", "public, max-age=86400", fs.readFileSync(path.join(__dirname, "public/icon-512.png"))],
+};
+
+const SEC_HDRS = {
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+};
+
 const hashPw = (pw, salt = crypto.randomBytes(16).toString("hex")) =>
   `${salt}:${crypto.scryptSync(pw, salt, 64).toString("hex")}`;
 const checkPw = (pw, stored) => {
@@ -44,6 +56,7 @@ async function initDb() {
       driver: "postgres",
       get: async (s, p = []) => (await pool.query(pgSql(s), p)).rows[0],
       run: async (s, p = []) => { await pool.query(pgSql(s), p); },
+      close: () => pool.end(),
     };
   }
   const { DatabaseSync } = require("node:sqlite");
@@ -56,6 +69,7 @@ async function initDb() {
     driver: "sqlite",
     get: async (s, p = []) => sq.prepare(s).get(...p),
     run: async (s, p = []) => { sq.prepare(s).run(...p); },
+    close: () => sq.close(),
   };
 }
 
@@ -73,11 +87,17 @@ const readJson = (req) =>
   });
 
 const sendJson = (res, code, data, extraHeaders = {}) => {
-  res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...extraHeaders });
+  res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...SEC_HDRS, ...extraHeaders });
   res.end(JSON.stringify(data));
 };
 
 initDb().then((db) => {
+  // Periodic expired-session cleanup (Render Postgres hygiene)
+  const pruneSessions = () => db.run("DELETE FROM sessions WHERE expires_at <= ?", [new Date().toISOString()]).catch(() => {});
+  pruneSessions();
+  const pruneTimer = setInterval(pruneSessions, 6 * 3600_000);
+  pruneTimer.unref();
+
   const getAuthedEmail = async (req) => {
     const sid = parseCookies(req.headers.cookie)[COOKIE];
     if (!sid) return null;
@@ -91,11 +111,16 @@ initDb().then((db) => {
     return { body: { ok: true, state }, headers: { "Set-Cookie": cookieHeader(sid, 30 * 86400) } };
   };
 
-  http.createServer(async (req, res) => {
+  const server = http.createServer(async (req, res) => {
     const urlPath = (req.url || "/").split("?")[0];
     try {
+      if (req.method === "GET" && STATIC[urlPath]) {
+        const [ct, cc, buf] = STATIC[urlPath];
+        res.writeHead(200, { "Content-Type": ct, "Cache-Control": cc, ...SEC_HDRS });
+        return res.end(buf);
+      }
       if (req.method === "GET" && urlPath === "/api/health") {
-        return sendJson(res, 200, { ok: true, storage: db.driver });
+        return sendJson(res, 200, { ok: true, storage: db.driver, uptimeSec: Math.round(process.uptime()) });
       }
       if (req.method === "POST" && urlPath === "/api/signup") {
         const { email, password, state } = await readJson(req);
@@ -139,17 +164,45 @@ initDb().then((db) => {
         await db.run("UPDATE users SET state_json = ?, updated_at = ? WHERE email = ?", [JSON.stringify(state), new Date().toISOString(), email]);
         return sendJson(res, 200, { ok: true });
       }
+      if (req.method === "GET" && urlPath === "/api/export") {
+        const email = await getAuthedEmail(req);
+        if (!email) return sendJson(res, 401, { error: "Authentication required." });
+        const row = await db.get("SELECT state_json, updated_at FROM users WHERE email = ?", [email]);
+        if (!row) return sendJson(res, 404, { error: "Account not found." });
+        res.writeHead(200, {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Disposition": `attachment; filename="aethel-backup-${new Date().toISOString().slice(0, 10)}.json"`,
+          "Cache-Control": "no-store",
+          ...SEC_HDRS,
+        });
+        return res.end(JSON.stringify({ exportedAt: new Date().toISOString(), updatedAt: row.updated_at, state: JSON.parse(row.state_json) }, null, 2));
+      }
       // Serve gzipped single-file SPA for all app routes
       const gz = (req.headers["accept-encoding"] || "").includes("gzip");
       res.writeHead(200, {
         "Content-Type": "text/html; charset=utf-8",
+        "Vary": "Accept-Encoding",
+        ...SEC_HDRS,
         ...(gz ? { "Content-Encoding": "gzip" } : {}),
       });
       res.end(gz ? INDEX_GZ : INDEX_HTML);
     } catch {
       sendJson(res, 500, { error: "Server error" });
     }
-  }).listen(PORT, "0.0.0.0", () => {
+  });
+
+  server.listen(PORT, "0.0.0.0", () => {
     console.log(`Aethel Academy listening on http://0.0.0.0:${PORT} (${db.driver})`);
   });
+
+  // Graceful shutdown for zero-downtime Render deploys
+  const shutdown = () => {
+    clearInterval(pruneTimer);
+    server.close(async () => {
+      try { await db.close(); } catch {}
+      process.exit(0);
+    });
+  };
+  process.on("SIGTERM", shutdown);
+  process.on("SIGINT", shutdown);
 });
