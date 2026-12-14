@@ -701,6 +701,71 @@ function mountTutor(el,key,title,initMode){
   draw();
 }
 
+// --- UNIVERSAL "IF YOU DON'T KNOW THIS YET" GUIDES FOR ALL CLASSES ---
+const SKILL_GUIDES={
+  "hist.wh2":{t:"WH2 Causation & Sourcing",c:"Don't memorize isolated dates — trace Context → Cause → Turning Point → Consequence. For primary sources, ask who wrote it, why, and what earlier condition triggered it.",r:"C.E.C. Method: Pre-existing condition → Key event/idea → Long-term political or economic shift"},
+  "eng.hon":{t:"English 9 Rhetorical & Literary Analysis",c:"Look past plot summary: ask WHY the author chose a specific word, contrast ('While critics contend...'), or piece of data, and how it shapes the reader's view.",r:"Author's Choice (concession, diction, imagery) → Effect on Audience → Central Claim / Theme"},
+  "bio.water":{t:"Water Polarity & Thermal Properties",c:"Oxygen pulls electrons harder than hydrogen (polar covalent bond), creating partial charges that form intermolecular hydrogen bonds — requiring lots of heat to break.",r:"Polarity → Hydrogen Bonds → High specific heat (4.184 J/g·°C), cohesion, & floating ice"},
+  "bio.cells":{t:"Cell Membranes, Osmosis & Genetics",c:"Water always diffuses toward HIGHER solute concentration (lower water potential). In hypertonic solutions, cells lose water and shrink; in hypotonic solutions, they swell.",r:"Water follows higher solute · DNA → (Transcription) → mRNA → (Translation) → Protein"},
+  "math.alg1":{t:"Linear Equations & Inequalities",c:"Undo operations in reverse order (add/subtract first, then multiply/divide) to isolate the variable. Flip the inequality sign whenever you multiply or divide by a negative.",r:"y = mx + b  (m = slope = Δy/Δx, b = y-intercept)"},
+  "math.log":{t:"Logarithms & Exponential Laws",c:"A logarithm simply asks: 'What exponent turns the base b into y?' Combine separate logs with the same base before rewriting in exponential form.",r:"log_b(y) = x ⟺ b^x = y  |  log(A) + log(B) = log(AB)  |  Check argument > 0"},
+  "math.calc":{t:"Derivatives & Rates of Change",c:"The derivative f'(x) gives the exact slope (instantaneous rate of change) at any x. Bring each exponent down in front and subtract 1 from the exponent.",r:"Power Rule: d/dx (a·xⁿ) = a·n·x^(n−1)  |  Constant term derivative = 0"},
+  "chem.hh":{t:"Acids, Bases & Buffer pH",c:"A buffer resists pH swings using a weak acid [HA] and its conjugate base [A⁻]. When [A⁻] = [HA], pH = pKa; every 10× ratio shift moves pH by ±1.0.",r:"pH = pKa + log₁₀([A⁻]/[HA])  |  More base → pH > pKa; More acid → pH < pKa"},
+  "sat.lin":{t:"SAT Linear Systems & Data",c:"For 'no solution' linear systems, lines are parallel: x and y coefficients share the exact same scale factor, while the constants do not. For consecutive percents, multiply factors.",r:"No solution: a₁/a₂ = b₁/b₂ ≠ c₁/c₂  |  +20% then −20% → 1.20 × 0.80 = 0.96"},
+  "sat.quad":{t:"SAT Quadratics, Circles & Trig",c:"Use the discriminant b²−4ac to count real solutions (0 = one solution). For circles, complete the square by adding (b/2)² to both sides. In right triangles, sin(A) = cos(90°−A).",r:"b² − 4ac = 0 (1 real root)  |  (x−h)² + (y−k)² = r²  |  sin(A) = cos(B)"},
+  "sat.rw":{t:"SAT Reading & Writing Rules",c:"For punctuation, test if both sides are complete sentences (never join two full sentences with just a comma — use a semicolon or period). For transitions, label the link: Cause, Contrast, or Addition.",r:"Full Clause ; Full Clause  |  Contrast: However/Although  |  Cause→Effect: Consequently"},
+  "biochem.mm":{t:"Michaelis-Menten Enzyme Kinetics",c:"Check Vmax first! Competitive inhibitors can be outcompeted at high [S] (Vmax unchanged, apparent Km ↑). Noncompetitive inhibitors reduce active enzyme (Vmax ↓, Km unchanged).",r:"Competitive: ↑Km, same Vmax  |  Noncompetitive: same Km, ↓Vmax  |  Uncompetitive: ↓Km, ↓Vmax"},
+  "pharm.pk":{t:"Pharmacokinetics Half-Life (t½)",c:"Clearance (CL) and Volume of Distribution (Vd) are independent body parameters; half-life is derived from them. Steady state always takes 4–5 half-lives.",r:"t½ = (0.693 × Vd) / CL  |  Steady State ≈ 4–5 × t½"},
+  "pharm.pd":{t:"Pharmacodynamics & Receptors",c:"Potency is measured by EC50 (lower EC50 = more potent). Efficacy is Emax (maximum ceiling effect). Competitive antagonists shift curves right (↑EC50, same Emax).",r:"Lower EC50 = Higher Potency  |  Higher Emax = Higher Efficacy"},
+  "mcat.cpbs":{t:"MCAT Physics & Chemistry Scaling",c:"When a question asks 'by what factor does X change?', ignore constants and plug the ratio directly into the exponent (e.g., halving radius in r⁴ gives (1/2)⁴ = 1/16).",r:"Poiseuille Flow: Q ∝ r⁴  |  Write ratio factor only, skip full arithmetic"},
+  "mcat.bbls":{t:"MCAT Bio/Biochem Pathway Tracing",c:"Draw a 1-line arrow chain from the passage (Hormone → Enzyme → Metabolite → Outcome), then cross out the mutated step to see what builds up or drops.",r:"Wild-type chain → Block mutated step → Predict upstream buildup & downstream loss"},
+  "mcat.cars":{t:"Passage Reasoning & Bias Spotting",c:"Identify the author's main thesis in 1 sentence before reading answer choices. Eliminate extreme choices ('always', 'never', 'only') and match the exact claim supported by the text.",r:"1. Find thesis & tone  2. Eliminate extremes  3. Match textual evidence"}
+};
+
+const COURSE_GUIDES=[
+  {id:"wh2",cat:"Humanities",match:s=>s.includes("history")||s==="government"||s==="economics",title:"World History II (WH2) & Social Studies",
+   intro:"Never tackled a DBQ, primary source, or causation question before? Follow this 3-step method on every history problem:",
+   steps:["Step 1 — Anchor the Era: Place the event (1500s Renaissance/Reformation, 1700s Enlightenment/Revolutions, 1800s Industrial/Imperialism, 1900s World Wars/Cold War).","Step 2 — Trace Cause → Effect: Ask what pre-existing problem sparked it (taxes, printing press, industrialization) and what changed afterward.","Step 3 — Source Check (HAPP): Check the author's Historical context, Audience, Purpose, and Point of view before choosing an answer."],
+   formula:"Pre-Existing Condition  →  Turning Point / Primary Source  →  Long-Term Global Shift"},
+  {id:"eng",cat:"Humanities",match:s=>["english","writing","grammar","literature","reading-comprehension"].includes(s),title:"English 9 Honors, Grammar & Reading",
+   intro:"Stuck on a rhetorical analysis, grammar rule, or essay paragraph? Use this quick playbook:",
+   steps:["Step 1 — Clause Test (Grammar): Read left and right of the blank. Two complete sentences CANNOT be joined by a comma alone — use a semicolon (;), period (.), or comma + FANBOYS.","Step 2 — Spot the Pivot Word: Words like 'Although', 'While', 'However', and 'Consequently' tell you whether the author is contrasting or showing cause-and-effect.","Step 3 — Honors Thesis Formula: Start with a concession ('Although [counterview]...'), state your claim, and end with 'because [specific line of reasoning]'."],
+   formula:"Thesis = Although [Counterargument], [Defensible Claim] because [Reasoning]"},
+  {id:"bio",cat:"Science",match:s=>s.includes("bio")||s.includes("anatomy")||s.includes("physio")||s.includes("genetics")||s.includes("micro")||s.includes("immuno")||s.includes("neuro")||s.includes("patho")||s.includes("env"),title:"Biology (Bio Honors) & Biomedical Sciences",
+   intro:"New to a biology or anatomy concept? Almost every question boils down to structure, gradients, and controlled experiments:",
+   steps:["Step 1 — Structure Drives Function: Look at polarity (H₂O H-bonds), membrane permeability, or active-site shape to predict behavior.","Step 2 — Follow the Gradient: Water moves by osmosis toward HIGHER solute concentration; ions diffuse from high to low concentration.","Step 3 — Experimental Design: Identify the Independent Variable (what's changed), Dependent Variable (what's measured), and Control group."],
+   formula:"Structure → Function  |  Osmosis: Water → Higher Solute  |  DNA → RNA → Protein"},
+  {id:"math",cat:"Mathematics",match:s=>["pre-algebra","algebra-1","geometry","algebra-2","trigonometry","precalculus","calculus","statistics"].includes(s),title:"Algebra 1, Geometry, Algebra 2, Precalc & Calculus",
+   intro:"Don't recognize the equation yet? Translate it into a form you already know:",
+   steps:["Step 1 — Identify the Equation Family: Linear (y=mx+b), Quadratic (ax²+bx+c=0), Exponential/Log (b^x=y ⟺ log_b(y)=x), or Rate of Change (derivative f'(x)).","Step 2 — Apply the Core Rule: For logs, combine with log(A)+log(B)=log(AB) then rewrite exponentially. For quadratics, check discriminant b²−4ac. For calculus, apply Power/Chain rule.","Step 3 — Sanity Check: Plug your answer back into the original equation and check domain restrictions (no log of ≤ 0, no dividing by 0)."],
+   formula:"log_b(y)=x ⟺ b^x=y  |  Δ = b²−4ac  |  d/dx(axⁿ) = a·n·x^(n−1)"},
+  {id:"chem",cat:"Science",match:s=>s.includes("chem"),title:"Chemistry, General Chem & Organic Chem",
+   intro:"Unsure how to start a chemistry or buffer calculation? Track units and log ratios:",
+   steps:["Step 1 — Unit Roadmap: Convert given quantities to moles first (mass ÷ molar mass), use balanced equation mole ratios, then convert to target units.","Step 2 — Acid/Base & Buffers: Compare pH to pKa. If pH < pKa, the protonated acid [HA] dominates; if pH > pKa, the deprotonated base [A⁻] dominates.","Step 3 — 10× Shortcut: Every 10-fold change in [A⁻]/[HA] shifts pH by exactly ±1.0 unit."],
+   formula:"pH = pKa + log₁₀([A⁻]/[HA])  |  Grams → Moles → Mole Ratio → Target"},
+  {id:"phys",cat:"Science",match:s=>s==="physics",title:"Physics & Quantitative Reasoning",
+   intro:"Don't know which physics formula to pick? List knowns and watch how variables scale:",
+   steps:["Step 1 — List Knowns & Unknown: Write every given number with units (m, s, N, Pa, Ω) before choosing a formula.","Step 2 — Proportionality Shortcut: For 'what happens if radius halves?' questions, drop constants and raise the ratio to its power (e.g., Q ∝ r⁴ → (1/2)⁴ = 1/16).","Step 3 — Check Direction & Units: Verify signs (opposing forces subtract) and make sure final units match what's asked."],
+   formula:"F = ma  |  E_i = E_f  |  V = IR  |  Poiseuille: Q ∝ r⁴"},
+  {id:"cs",cat:"Computer Science",match:s=>["programming-fundamentals","python","computer-science","data-structures","computational-thinking"].includes(s),title:"Computer Science & Python",
+   intro:"New to a coding or algorithm problem? Trace the code by hand on a tiny example:",
+   steps:["Step 1 — Write a 3-Row Trace Table: Track variable values line-by-line on a small input (like a 3-item list).","Step 2 — Check Edge Cases: Test empty input, single element, and loop boundary (< vs <=).","Step 3 — Pick the Right Data Structure: Need O(1) lookup? Use a hash map/dict. Need LIFO? Stack. Need FIFO/BFS? Queue."],
+   formula:"Input → Trace State Row-by-Row → Check Edge Cases → Verify Complexity (Big-O)"},
+  {id:"sat",cat:"SAT Preparation",match:s=>s.startsWith("sat-")||s.includes("advanced-math")||s.includes("data-analysis")||s.includes("geometry-and-trigonometry")||s.includes("standard-english"),title:"Digital SAT Math & Reading/Writing",
+   intro:"Haven't practiced Digital SAT shortcuts yet? Use these high-yield rules:",
+   steps:["Step 1 — SAT Math Shortcuts: No-solution systems have matching slope ratios (a₁/a₂ = b₁/b₂ ≠ c₁/c₂). One-solution quadratics have b²−4ac = 0. Use the built-in Graphing Calculator to verify roots visually!","Step 2 — SAT R&W Conventions: Never connect two full sentences with a comma. Check subject-verb agreement by crossing out prepositional phrases.","Step 3 — SAT Evidence & Transitions: Read the exact goal ('emphasize...', 'support...') and pick the choice that matches BOTH halves of the claim."],
+   formula:"Math: b²−4ac=0 · a₁/a₂=b₁/b₂≠c₁/c₂  |  R&W: Clause ; Clause · Match exact goal"},
+  {id:"pharm",cat:"Medical & Pharmaceutical Sciences",match:s=>s.includes("pharm")||s.includes("drug")||s.includes("medical-term"),title:"Pharmacology, PK/PD & Medical Sciences",
+   intro:"New to pharmacokinetics or drug mechanisms? Separate body parameters from dosing math:",
+   steps:["Step 1 — Half-Life (t½): Remember CL (clearance) and Vd (volume of distribution) are independent; t½ = (0.693 × Vd) / CL is calculated from them.","Step 2 — Steady State Rule: Any constant-rate drug reaches ~94–97% steady state in 4–5 half-lives — regardless of dose size.","Step 3 — Receptor & Ion Trapping: Weak acids (like aspirin) are neutral/absorbable when pH < pKa. Competitive antagonists raise EC50 without lowering Emax."],
+   formula:"t½ = (0.693 × Vd) / CL  |  Steady State = 4–5 × t½  |  Competitive: ↑EC50, same Emax"},
+  {id:"mcat",cat:"MCAT Preparation",match:s=>s.startsWith("mcat-"),title:"MCAT Passages (CPBS · CARS · BBLS · PSBB)",
+   intro:"Overwhelmed by long MCAT passages? Don't read like a textbook — map the experiment:",
+   steps:["Step 1 — Map the Chain: Jot a 1-line arrow chain of the pathway or hypothesis (e.g., Glucagon → PKA → ↓F2,6BP → ↓Glycolysis).","Step 2 — Read Tables First for Data Qs: Compare the control row against the treatment row before reading answer choices.","Step 3 — Eliminate Extremes (CARS & PSBB): Cross out choices with 'always/never/only' and use Strikeout to narrow to the best supported claim."],
+   formula:"Map Pathway/Thesis → Compare Control vs. Treatment → Eliminate Extremes"}
+];
+const getCourseGuide=c=>COURSE_GUIDES.find(g=>g.match(c.slug))||COURSE_GUIDES.find(g=>g.cat===c.cat)||COURSE_GUIDES[0];
+
 // --- QUESTION CARD & LABS ---
 function qHtml(q,p){
   const u=`${p}-${q.id}`, bm=STATE.bookmarks.some(b=>b.id==="q:"+q.id);
@@ -710,14 +775,34 @@ function qHtml(q,p){
     ${q.tbl?`<div style="margin-bottom:14px;border:1px solid var(--bdr);border-radius:8px;overflow:hidden"><table class="dt"><thead><tr>${q.tbl.h.map(x=>`<th>${E(x)}</th>`).join("")}</tr></thead><tbody>${q.tbl.r.map(r=>`<tr>${r.map(c=>`<td>${E(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:""}
     <p style="font-size:15.5px;font-weight:700;white-space:pre-line;margin-bottom:14px">${E(q.pr)}</p>
     <div>${q.ty==="mcq"?q.ch.map((c,i)=>`<label class="opt" data-ow="${u}-${i}"><input type="radio" name="r-${u}" value="${i}" style="margin-top:4px"/><span><strong>${String.fromCharCode(65+i)}.</strong> ${E(c)}</span></label>`).join(""):`<input class="inp mono" style="max-width:280px" data-ni="${u}" placeholder="Enter answer..."/>`}</div>
-    <div class="row" style="margin-top:14px"><button class="btn bp sm" data-chk="${u}">Check Answer</button><button class="btn bo sm hide" data-rst="${u}">Try Again</button><span class="meta hide" data-mp="${u}" style="font-weight:600"></span></div>
+    <div class="row" style="margin-top:14px"><button class="btn bp sm" data-chk="${u}">Check Answer</button><button class="btn bs sm" data-gme="${u}">💡 Guide Me</button><button class="btn bo sm hide" data-rst="${u}">Try Again</button><span class="meta hide" data-mp="${u}" style="font-weight:600"></span></div>
+    <div class="hide" style="margin-top:12px" data-gd="${u}"></div>
     <div class="hide" style="margin-top:14px" data-fb="${u}"></div>
   </div>`;
 }
 
 function bindQs(el,qs,p,onAns){
   qs.forEach(q=>{
-    const u=`${p}-${q.id}`, chk=el.querySelector(`[data-chk="${u}"]`), rst=el.querySelector(`[data-rst="${u}"]`), fb=el.querySelector(`[data-fb="${u}"]`), mp=el.querySelector(`[data-mp="${u}"]`), bm=el.querySelector(`[data-bmq="${q.id}"]`);
+    const u=`${p}-${q.id}`, chk=el.querySelector(`[data-chk="${u}"]`), gme=el.querySelector(`[data-gme="${u}"]`), gd=el.querySelector(`[data-gd="${u}"]`), rst=el.querySelector(`[data-rst="${u}"]`), fb=el.querySelector(`[data-fb="${u}"]`), mp=el.querySelector(`[data-mp="${u}"]`), bm=el.querySelector(`[data-bmq="${q.id}"]`);
+    let gStep=0;
+    const skGuide=SKILL_GUIDES[q.sk]||{t:q.sn||q.tp,c:"Break this problem down: identify what is given, recall the governing rule, and eliminate choices that contradict it.",r:"Given → Rule / Mechanism → Check Result"};
+    if(gme&&gd){
+      gme.onclick=()=>{
+        haptic("light");
+        gStep++;
+        const steps=q.st||[];
+        const shown=steps.slice(0,Math.max(0,gStep-1));
+        const hasMore=gStep<=steps.length;
+        gd.classList.remove("hide");
+        gd.innerHTML=`<div class="cblue" style="display:flex;flex-direction:column;gap:8px">
+          <div class="sp"><strong>💡 Guided Walkthrough — ${E(skGuide.t)}</strong><a href="${q.pre.h}" style="color:var(--blue);font-weight:700;font-size:12px">Learn Full Lesson →</a></div>
+          <p style="font-size:13px"><strong>If you don't know this yet:</strong> ${E(skGuide.c)}</p>
+          <div class="fbox" style="margin-top:2px;padding:9px 12px;font-size:12.5px">${E(skGuide.r)}</div>
+          ${shown.length?`<ol style="padding-left:18px;margin-top:4px;font-size:13px">${shown.map(s=>`<li style="margin-bottom:3px">${E(s)}</li>`).join("")}</ol>`:""}
+        </div>`;
+        gme.textContent=hasMore?`💡 Next Step (${gStep}/${steps.length+1})`:"💡 All Steps Shown";
+      };
+    }
     if(bm)bm.onclick=()=>{const i=STATE.bookmarks.findIndex(b=>b.id==="q:"+q.id);if(i>=0){STATE.bookmarks.splice(i,1);bm.textContent="☆ Save";}else{STATE.bookmarks.unshift({id:"q:"+q.id,t:q.tp,s:q.sn,h:"#practice"});bm.textContent="★ Saved";}persist();};
     if(!chk)return;
     chk.onclick=()=>{
@@ -739,7 +824,7 @@ function bindQs(el,qs,p,onAns){
       </div>`;
       if(onAns)onAns(ok);
     };
-    rst.onclick=()=>{fb.classList.add("hide");chk.classList.remove("hide");rst.classList.add("hide");el.querySelectorAll(`[data-ow^="${u}-"]`).forEach(w=>w.classList.remove("ok","bad"));};
+    rst.onclick=()=>{gStep=0;if(gme)gme.textContent="💡 Guide Me";if(gd)gd.classList.add("hide");fb.classList.add("hide");chk.classList.remove("hide");rst.classList.add("hide");el.querySelectorAll(`[data-ow^="${u}-"]`).forEach(w=>w.classList.remove("ok","bad"));};
   });
 }
 
@@ -909,7 +994,8 @@ function vCourses(qs){
 function vCourse(slug){
   const c=getCourse(slug); if(!c){app.innerHTML=`<div class="wrap sec"><div class="card">Course not found.</div></div>`;return;}
   const exp={}; c.units.forEach((u,i)=>exp[u.slug]=i===0);
-  let note="", showTut=false;
+  let note="", showTut=false, showGuide=false;
+  const guide=getCourseGuide(c);
   const draw=()=>{
     const p=cProg(c), en=STATE.enrollments.includes(c.slug), tier=getTier(c.slug)||"Standard";
     app.innerHTML=`<section class="band"><div class="wrap">
@@ -921,6 +1007,7 @@ function vCourse(slug){
           <div class="row" style="margin-top:18px">
             <a href="#lesson/${c.slug}/${c.units[0].lessons[0].slug}" class="btn bp">${p.d?"Continue Learning":"Start Course"}</a>
             <button id="cen" class="btn ${en?"bs":"bo"}">${en?"✓ Enrolled":"+ Enroll"}</button>
+            <button id="cgb" class="btn ${showGuide?"bs":"bo"}">${showGuide?"Hide Guide":"📖 How to Solve"}</button>
             <button id="ctb" class="btn bo">${showTut?"Hide AI Tutor":"Ask AI Tutor"}</button>
             <div class="row" style="gap:4px;margin-left:4px">${["Standard","Honors","AP"].map(t=>`<button class="fp ${tier===t?"on":""}" style="padding:5px 10px;font-size:12px" data-ctier="${t}">${t}</button>`).join("")}</div>
           </div>
@@ -933,6 +1020,12 @@ function vCourse(slug){
       </div>
     </div></section>
     <div class="wrap sec">
+      ${showGuide?`<div class="card" style="margin-bottom:20px;border-color:#bfd6fe">
+        <div class="sp" style="margin-bottom:8px"><strong style="font-size:16px;color:var(--navy)">📖 ${E(guide.title)} — Problem-Solving Guide</strong><span class="meta">For when you don't know it yet</span></div>
+        <p style="font-size:13.5px;color:var(--ink2);margin-bottom:10px">${E(guide.intro)}</p>
+        <ol style="padding-left:20px;font-size:13.5px;color:var(--ink)">${guide.steps.map(s=>`<li style="margin-bottom:6px">${E(s)}</li>`).join("")}</ol>
+        <div class="fbox" style="margin-top:10px">${E(guide.formula)}</div>
+      </div>`:""}
       ${note?`<div class="cblue" style="margin-bottom:18px">${E(note)}</div>`:""}
       ${c.med?`<div class="camb" style="margin-bottom:18px">Educational biomedical reference only — not clinical diagnosis or medical advice.</div>`:""}
       <div class="g g12"><div class="s8">
@@ -945,6 +1038,7 @@ function vCourse(slug){
       </aside></div>
     </div>`;
     $("cen").onclick=()=>{const i=STATE.enrollments.indexOf(c.slug);if(i>=0)STATE.enrollments.splice(i,1);else STATE.enrollments.unshift(c.slug);persist();draw();};
+    $("cgb").onclick=()=>{showGuide=!showGuide;haptic("light");draw();};
     $("ctb").onclick=()=>{showTut=!showTut;draw();};
     app.querySelectorAll("[data-ctier]").forEach(b=>b.onclick=()=>{if(!STATE.user.classTiers)STATE.user.classTiers={};STATE.user.classTiers[c.slug]=b.dataset.ctier;persist();toast(`${c.title} set to ${b.dataset.ctier} ✓`);draw();});
     app.querySelectorAll("[data-ut]").forEach(b=>b.onclick=()=>{exp[b.dataset.ut]=!exp[b.dataset.ut];draw();});
@@ -1207,6 +1301,7 @@ function vPractice(){
       <div class="row" style="margin-top:14px">
         <button class="btn ${tab==="gen"?"bp":"bo"} sm" data-pt="gen">∞ Infinite STEM Generator</button>
         <button class="btn ${tab==="topic"?"bp":"bo"} sm" data-pt="topic">Curated Question Bank</button>
+        <button class="btn ${tab==="guides"?"bp":"bo"} sm" data-pt="guides">📖 How-to-Solve Guides</button>
         <button class="btn ${tab==="rw"?"bp":"bo"} sm" data-pt="rw">Writing &amp; Reading Improver</button>
         <button class="btn ${tab==="fc"?"bp":"bo"} sm" data-pt="fc">Spaced Flashcards (${allCards.length})</button>
       </div>
@@ -1219,6 +1314,15 @@ function vPractice(){
         </div>
         ${qHtml(genQ,"gen")}`:
       tab==="topic"?`<div class="row" style="margin-bottom:20px">${["All",...CATS].map(c=>`<button class="fp ${sc===c?"on":""}" data-pc="${E(c)}">${E(c)}</button>`).join("")}</div><div style="display:flex;flex-direction:column;gap:20px">${list.map(q=>qHtml(q,"pr")).join("")}</div>`:
+      tab==="guides"?`<div style="display:flex;flex-direction:column;gap:18px">
+        <div class="cblue"><strong>New to a topic?</strong> Pick any subject below for a step-by-step playbook — and remember you can also tap <strong>💡 Guide Me</strong> inside <em>any</em> problem for live step-by-step help.</div>
+        ${COURSE_GUIDES.map(g=>`<div class="card">
+          <div class="sp" style="margin-bottom:6px"><strong style="font-size:17px;color:var(--navy)">${E(g.title)}</strong><span class="meta">${E(g.cat)}</span></div>
+          <p style="font-size:13.5px;color:var(--ink2);margin-bottom:10px">${E(g.intro)}</p>
+          <ol style="padding-left:20px;font-size:13.5px;color:var(--ink)">${g.steps.map(s=>`<li style="margin-bottom:6px">${E(s)}</li>`).join("")}</ol>
+          <div class="fbox" style="margin-top:10px">${E(g.formula)}</div>
+        </div>`).join("")}
+      </div>`:
       tab==="rw"?`<div id="prac-rw-slot"></div>`:
       `<div style="display:flex;flex-direction:column;gap:18px">
         <div class="card" id="fc-card" style="touch-action:pan-y;user-select:none">
