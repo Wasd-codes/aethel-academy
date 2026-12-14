@@ -1,4 +1,4 @@
-const CACHE = "aethel-shell-v1";
+const CACHE = "aethel-shell-v2";
 const ASSETS = ["/", "/manifest.json", "/apple-touch-icon.png", "/icon-512.png"];
 
 self.addEventListener("install", (e) => {

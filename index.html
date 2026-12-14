@@ -117,7 +117,7 @@ a{color:inherit;text-decoration:none}button,input,select{font:inherit}button{cur
 table.dt{width:100%;border-collapse:collapse;font-size:13px}table.dt th,table.dt td{padding:9px 12px;border-bottom:1px solid var(--bdr);text-align:left}table.dt th{background:#f8fafc;color:var(--ink2)}
 .ftr{margin-top:72px;border-top:1px solid var(--bdr);background:#fff;color:var(--muted);padding:28px 0;font-size:12.5px}
 @media(max-width:960px){.g4,.g3{grid-template-columns:repeat(2,1fr)}.g12>*{grid-column:span 12!important}.lside{display:none}.lshell{flex-direction:column}.ltutor{width:100%;position:static;border-left:none;border-top:1px solid var(--bdr)}}
-.ios-bar{display:none}
+.ios-bar,.mob-only{display:none}
 .netbar{position:fixed;top:0;left:0;right:0;z-index:130;background:var(--amb);color:#fff;text-align:center;font-size:12.5px;font-weight:700;padding:6px 12px;padding-top:calc(6px + env(safe-area-inset-top))}
 @media(max-width:680px){
   .g2,.g3,.g4,.ctabs{grid-template-columns:1fr}
@@ -126,6 +126,8 @@ table.dt{width:100%;border-collapse:collapse;font-size:13px}table.dt th,table.dt
   .hdr{padding-top:env(safe-area-inset-top)}
   .inp,select,textarea{font-size:16px}
   .swrap{display:none}
+  .swrap.mopen{display:block;position:fixed;top:calc(64px + env(safe-area-inset-top));left:0;right:0;max-width:none;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--bdr);z-index:90}
+  .mob-only{display:inline-flex}
   .ftr{margin-bottom:60px}
   .ios-bar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;left:0;right:0;z-index:80;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--bdr);padding:6px 4px calc(8px + env(safe-area-inset-bottom))}
   body.dark .ios-bar{background:rgba(19,27,43,.92)}
@@ -160,7 +162,9 @@ table.dt{width:100%;border-collapse:collapse;font-size:13px}table.dt th,table.dt
         <input id="gsearch" class="inp" type="search" placeholder="Search courses or lessons..." autocomplete="off"/>
         <div id="sdrop" class="sdrop hide"></div>
       </div>
-      <div class="row">
+      <div class="row" style="gap:7px">
+        <button class="btn bo sm mob-only" id="msearch-btn" title="Search">🔍</button>
+        <button class="btn bo sm mono" id="pomo-btn" title="Start / pause 25m focus study timer">⏱ 25:00</button>
         <a href="#my-learning" class="meta" id="hstreak" style="font-weight:700;color:var(--amb)">🔥 1d</a>
         <button class="btn bo sm" id="theme-btn" title="Toggle Light / Dark theme">☾</button>
         <button class="btn bo sm" id="acct-btn">Account</button>
@@ -206,7 +210,7 @@ const SL=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"");
 const $=id=>document.getElementById(id);
 
 let STATE=null, SAVE_TIMER=null;
-const LOCAL_ACCTS="aethel_local_accts_v3", LOCAL_CUR="aethel_local_cur_v3";
+const LOCAL_ACCTS="aethel_local_accts_v3", LOCAL_CUR="aethel_local_cur_v3", CACHE_KEY="aethel_cached_state_v1";
 const blankState=u=>({
   user:u,
   enrollments:(u.classes&&u.classes.length)?[...u.classes]:((u.grade.includes("College")||u.grade.includes("Medical")||u.goal.toLowerCase().includes("mcat"))?["biochemistry","pharmacology","mcat-bbls"]:["world-history-2","english","biology","algebra-2"]),
@@ -375,6 +379,7 @@ const POPULAR_CLASSES=[
 function persist(){
   if(!STATE)return;
   updateHdr();
+  try{localStorage.setItem(CACHE_KEY,JSON.stringify(STATE));}catch{}
   if(IS_HTTP){
     clearTimeout(SAVE_TIMER);
     SAVE_TIMER=setTimeout(()=>{
@@ -785,6 +790,7 @@ function vHome(){
       <a href="#practice" class="btn bo sm">Practice</a>
       <button id="home-edit-cls" class="btn bo sm">Edit My Classes</button>
     </div>
+    ${(/iPhone|iPad|iPod/i.test(navigator.userAgent)&&!navigator.standalone&&!localStorage.getItem("aethel_ios_tip"))?`<div id="ios-tip" class="cblue sp" style="margin-top:16px;padding:10px 14px;font-size:12.5px"><span>📱 <strong>Install as an iPhone App:</strong> Tap Share → <strong>Add to Home Screen</strong></span><button id="ios-tip-x" class="btn bo sm" style="padding:2px 8px;font-size:11px">✕</button></div>`:""}
   </div></section>
 
   <div class="wrap">
@@ -832,6 +838,7 @@ function vHome(){
   </div>`;
   $("hsf").onsubmit=e=>{e.preventDefault();const q=$("hsi").value.trim();location.hash=q?`#courses?q=${encodeURIComponent(q)}`:"#courses";};
   $("home-edit-cls").onclick=openAcct;
+  const itx=$("ios-tip-x");if(itx)itx.onclick=()=>{localStorage.setItem("aethel_ios_tip","1");$("ios-tip").remove();};
   app.querySelectorAll("[data-reach]").forEach(b=>b.onclick=()=>{
     const s=b.dataset.reach;
     if(!STATE.enrollments.includes(s))STATE.enrollments.unshift(s);
@@ -1181,7 +1188,7 @@ function vPractice(){
         ${qHtml(genQ,"gen")}`:
       tab==="topic"?`<div class="row" style="margin-bottom:20px">${["All",...CATS].map(c=>`<button class="fp ${sc===c?"on":""}" data-pc="${E(c)}">${E(c)}</button>`).join("")}</div><div style="display:flex;flex-direction:column;gap:20px">${list.map(q=>qHtml(q,"pr")).join("")}</div>`:
       tab==="rw"?`<div id="prac-rw-slot"></div>`:
-      `<div class="card"><div class="sp meta"><span>${fc[1]}</span><span>${(fi%CARDS.length)+1} / ${CARDS.length}</span></div><div class="csub" style="margin:18px 0;min-height:170px;display:flex;align-items:center"><strong style="font-size:17px;color:var(--navy)">${E(ff?fc[3]:fc[2])}</strong></div>${!ff?`<button class="btn bp" id="fcf">Show Answer</button>`:`<div class="row"><button class="btn bo sm" data-fr="0">Again (1d)</button><button class="btn bs sm" data-fr="1">Good (7d)</button><button class="btn bt sm" data-fr="2">Easy (14d)</button></div>`}</div>`}
+      `<div class="card" id="fc-card" style="touch-action:pan-y;user-select:none"><div class="sp meta"><span>${fc[1]}</span><span>${(fi%CARDS.length)+1} / ${CARDS.length}</span></div><div class="csub" id="fc-face" style="margin:18px 0;min-height:170px;display:flex;flex-direction:column;justify-content:center;gap:10px;cursor:pointer"><strong style="font-size:17px;color:var(--navy)">${E(ff?fc[3]:fc[2])}</strong><span class="meta" style="font-size:11.5px">${ff?"Swipe ← Again · Swipe → Good":"Tap card to reveal answer"}</span></div>${!ff?`<button class="btn bp" id="fcf">Show Answer</button>`:`<div class="row"><button class="btn bo sm" data-fr="0">Again (1d)</button><button class="btn bs sm" data-fr="1">Good (7d)</button><button class="btn bt sm" data-fr="2">Easy (14d)</button></div>`}</div>`}
     </div>`;
     app.querySelectorAll("[data-pt]").forEach(b=>b.onclick=()=>{tab=b.dataset.pt;draw();});
     app.querySelectorAll("[data-pc]").forEach(b=>b.onclick=()=>{sc=b.dataset.pc;draw();});
@@ -1190,8 +1197,22 @@ function vPractice(){
     if(tab==="gen")bindQs(app,[genQ],"gen");
     if(tab==="topic")bindQs(app,list,"pr");
     if(tab==="rw")mountWritingWorkshop($("prac-rw-slot"));
-    const f=$("fcf");if(f)f.onclick=()=>{ff=true;draw();};
-    app.querySelectorAll("[data-fr]").forEach(b=>b.onclick=()=>{bktUpdate(fc[0],b.dataset.fr!=="0",2);ff=false;fi++;toast("FSRS review scheduled ✓");draw();});
+    const f=$("fcf");if(f)f.onclick=()=>{ff=true;haptic("light");draw();};
+    const fface=$("fc-face");if(fface)fface.onclick=()=>{ff=!ff;haptic("light");draw();};
+    const fcard=$("fc-card");
+    if(fcard){
+      let sx=0;
+      fcard.ontouchstart=e=>{sx=e.touches[0].clientX;};
+      fcard.ontouchend=e=>{
+        const dx=e.changedTouches[0].clientX-sx;
+        if(Math.abs(dx)>65&&ff){
+          const ok=dx>0;
+          bktUpdate(fc[0],ok,2);ff=false;fi++;haptic(ok?"success":"light");
+          toast(ok?"Good (7d) ✓":"Again (1d)");draw();
+        }
+      };
+    }
+    app.querySelectorAll("[data-fr]").forEach(b=>b.onclick=()=>{bktUpdate(fc[0],b.dataset.fr!=="0",2);ff=false;fi++;haptic("success");toast("FSRS review scheduled ✓");draw();});
   };draw();
 }
 
@@ -1579,6 +1600,7 @@ function showGate(initMode="login"){
         }
         localStorage.setItem(LOCAL_CUR,email);
       }
+      try{localStorage.setItem(CACHE_KEY,JSON.stringify(STATE));}catch{}
       $("gate").classList.add("hide"); $("shell").classList.remove("hide"); updateHdr(); route();
     };
   };draw();
@@ -1627,6 +1649,7 @@ function openAcct(){
     $("alo").onclick=async()=>{
       if(IS_HTTP)await fetch("/api/logout",{method:"POST"}).catch(()=>{});
       else localStorage.removeItem(LOCAL_CUR);
+      localStorage.removeItem(CACHE_KEY);
       STATE=null; $("modal").classList.add("hide"); showGate("login");
     };
   };
@@ -1636,12 +1659,40 @@ function openAcct(){
 $("acct-btn").onclick=openAcct; $("mclose").onclick=()=>$("modal").classList.add("hide");
 $("modal").onclick=e=>{if(e.target===$("modal"))$("modal").classList.add("hide");};
 
-// Light / Academic Dark theme toggle + Cmd/Ctrl+K Search Shortcut
-if(localStorage.getItem("aethel_theme")==="dark"){document.body.classList.add("dark");$("theme-btn").textContent="☀";}
+// Mobile Search Toggle + Built-in 25m Focus Study Timer
+$("msearch-btn").onclick=()=>{
+  const sw=$("swrap");sw.classList.toggle("mopen");
+  if(sw.classList.contains("mopen")){$("gsearch").focus();}
+};
+let pomoSec=25*60, pomoRun=false, pomoId=null;
+const drawPomo=()=>{
+  const b=$("pomo-btn");if(!b)return;
+  b.textContent=`${pomoRun?"⏸":"⏱"} ${String(Math.floor(pomoSec/60)).padStart(2,"0")}:${String(pomoSec%60).padStart(2,"0")}`;
+  b.classList.toggle("bs",pomoRun); b.classList.toggle("bo",!pomoRun);
+};
+$("pomo-btn").onclick=()=>{
+  haptic("light");
+  if(pomoRun){clearInterval(pomoId);pomoRun=false;drawPomo();return;}
+  pomoRun=true;drawPomo();
+  pomoId=setInterval(()=>{
+    pomoSec--;
+    if(pomoSec%60===0&&STATE){STATE.todayMin+=1;persist();}
+    if(pomoSec<=0){
+      clearInterval(pomoId);pomoRun=false;pomoSec=25*60;
+      haptic("success");toast("25-min focus session complete! +25 min logged ✓");
+    }
+    drawPomo();
+  },1000);
+};
+
+// Light / Academic Dark theme toggle + iOS status-bar theme-color sync
+const syncThemeMeta=dk=>{const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",dk?"#0d131f":"#0a2a66");};
+if(localStorage.getItem("aethel_theme")==="dark"){document.body.classList.add("dark");$("theme-btn").textContent="☀";syncThemeMeta(true);}
 $("theme-btn").onclick=()=>{
   const dk=document.body.classList.toggle("dark");
   localStorage.setItem("aethel_theme",dk?"dark":"light");
   $("theme-btn").textContent=dk?"☀":"☾";
+  syncThemeMeta(dk); haptic("light");
 };
 document.addEventListener("keydown",e=>{
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){
@@ -1673,7 +1724,7 @@ document.onclick=e=>{if(!$("swrap").contains(e.target))$("sdrop").classList.add(
 
 function route(){
   if(!STATE){showGate("login");return;}
-  $("gate").classList.add("hide"); $("shell").classList.remove("hide"); $("sdrop").classList.add("hide");
+  $("gate").classList.add("hide"); $("shell").classList.remove("hide"); $("sdrop").classList.add("hide"); $("swrap").classList.remove("mopen");
   const [p,q]=(location.hash||"#home").slice(1).split("?"), pts=p.split("/").filter(Boolean), base=pts[0]||"home", qs=new URLSearchParams(q||"");
   document.querySelectorAll("#pnav .nl, #ios-bar .ios-tab").forEach(a=>a.classList.toggle("on",a.dataset.r===base||(a.dataset.r==="courses"&&(base==="course"||base==="lesson"))));
   haptic("light");
@@ -1693,12 +1744,28 @@ function route(){
 window.onhashchange=route;
 (async function boot(){
   if(IS_HTTP){
-    try{const r=await fetch("/api/state",{cache:"no-store"}),d=await r.json();if(d.authenticated&&d.state)STATE=d.state;}catch{}
+    // Instant-boot from local cache so the app opens in <0.1s even if Render is waking up
+    let bootedFromCache=false;
+    try{
+      const cached=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");
+      if(cached&&cached.user&&cached.user.email){STATE=cached;bootedFromCache=true;updateHdr();route();}
+    }catch{}
+    try{
+      const r=await fetch("/api/state",{cache:"no-store"}),d=await r.json();
+      if(d.authenticated&&d.state){
+        if(DIRTY_SYNC&&STATE){persist();}
+        else{STATE=d.state;try{localStorage.setItem(CACHE_KEY,JSON.stringify(STATE));}catch{}updateHdr();if(!bootedFromCache)route();}
+      }else if(!d.authenticated){
+        localStorage.removeItem(CACHE_KEY);STATE=null;showGate("login");
+      }
+    }catch{
+      if(!bootedFromCache)showGate("login");
+    }
   }else{
     const em=localStorage.getItem(LOCAL_CUR), accts=JSON.parse(localStorage.getItem(LOCAL_ACCTS)||"{}");
     if(em&&accts[em])STATE=accts[em].state;
+    if(STATE){updateHdr();route();}else showGate("login");
   }
-  if(STATE){updateHdr();route();}else showGate("login");
 })();
 })();
 </script>
