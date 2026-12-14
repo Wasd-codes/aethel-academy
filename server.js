@@ -29,7 +29,16 @@ async function initDb() {
   if (url) {
     const ssl = !url.includes("localhost") && !url.includes("127.0.0.1") ? { rejectUnauthorized: false } : false;
     const pool = new Pool({ connectionString: url, ssl });
-    for (const q of ddl) await pool.query(q);
+    for (let attempt = 1; attempt <= 10; attempt++) {
+      try {
+        for (const q of ddl) await pool.query(q);
+        break;
+      } catch (err) {
+        if (attempt === 10) throw err;
+        console.log(`Waiting for Postgres (${attempt}/10): ${err.code || err.message}`);
+        await new Promise((r) => setTimeout(r, 2000));
+      }
+    }
     const pgSql = (s) => { let i = 0; return s.replace(/\?/g, () => `$${++i}`); };
     return {
       driver: "postgres",
