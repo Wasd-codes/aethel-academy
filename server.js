@@ -134,6 +134,31 @@ initDb().then((db) => {
         await db.run("UPDATE users SET state_json = ?, updated_at = ? WHERE email = ?", [JSON.stringify(imported), new Date().toISOString(), email]);
         return sendJson(res, 200, { ok: true, state: imported });
       }
+      if (m === "POST" && urlPath === "/api/coach") {
+        const { message, mode, context, history = [] } = await readJson(req);
+        const sys = `You are Aethel Academy's concise Socratic AI Study Coach for ${context || "high school / college"} (mode: ${mode || "standard"}). Teach clearly step by step, never give personal medical advice, keep replies under 120 words.`;
+        const gKey = (process.env.GEMINI_API_KEY || "").trim(), oKey = (process.env.OPENAI_API_KEY || "").trim();
+        if (gKey) {
+          const contents = [...history.slice(-6).map((x) => ({ role: x.r === "u" ? "user" : "model", parts: [{ text: x.t }] })), { role: "user", parts: [{ text: String(message || "") }] }];
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(gKey)}`, {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents }),
+          });
+          const d = await r.json();
+          const reply = d?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (reply) return sendJson(res, 200, { reply });
+        } else if (oKey) {
+          const messages = [{ role: "system", content: sys }, ...history.slice(-6).map((x) => ({ role: x.r === "u" ? "user" : "assistant", content: x.t })), { role: "user", content: String(message || "") }];
+          const r = await fetch("https://api.openai.com/v1/chat/completions", {
+            method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${oKey}` },
+            body: JSON.stringify({ model: "gpt-4o-mini", messages, max_tokens: 260 }),
+          });
+          const d = await r.json();
+          const reply = d?.choices?.[0]?.message?.content;
+          if (reply) return sendJson(res, 200, { reply });
+        }
+        return sendJson(res, 200, { fallback: true });
+      }
       const gz = (req.headers["accept-encoding"] || "").includes("gzip");
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", Vary: "Accept-Encoding", ...SEC, ...(gz ? { "Content-Encoding": "gzip" } : {}) });
       res.end(gz ? INDEX_GZ : INDEX_HTML);

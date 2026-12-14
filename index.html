@@ -705,6 +705,27 @@ function tryMathSolve(raw){
       return `Quadratic Formula Solver:\n1. Discriminant Δ = (${b})² − 4(${a})(${c}) = ${d} > 0 (2 real roots).\n2. x = (${-b} ± √${d}) / ${2*a}\n3. Solutions: x = ${r1} and x = ${r2}.`;
     }
   }
+  // 2.5 Logarithm equations: log_b(x - s) = e or log_b(n)
+  const logEq=s.match(/log_?(\d+)\s*\(\s*x\s*([+-]\s*\d+\.?\d*)?\s*\)\s*=\s*([+-]?\d+\.?\d*)/i);
+  if(logEq){
+    const base=Number(logEq[1]), shift=logEq[2]?Number(logEq[2].replace(/\s+/g,"")):0, exp=Number(logEq[3]);
+    if(base>1&&Number.isFinite(exp)){
+      const pow=+(Math.pow(base,exp)).toFixed(4), x=+(pow-shift).toFixed(4);
+      return `Step-by-Step Logarithm Solver (log_${base}(x${shift>=0?"+"+shift:shift}) = ${exp}):\n1. Rewrite in exponential form: x ${shift>=0?"+":"−"} ${Math.abs(shift)} = ${base}^${exp} = ${pow}\n2. Solve for x: x = ${pow} ${shift>=0?"−":"+"} ${Math.abs(shift)} = ${x}\n3. Domain check: x ${shift>=0?"+":"−"} ${Math.abs(shift)} = ${pow} > 0 ✓`;
+    }
+  }
+  const logVal=s.match(/log_?(\d+)\s*\(\s*(\d+\.?\d*)\s*\)/i);
+  if(logVal&&!s.includes("=")){
+    const base=Number(logVal[1]), val=Number(logVal[2]);
+    if(base>1&&val>0)return `Logarithm Evaluation:\nlog_${base}(${val}) = ${+(Math.log(val)/Math.log(base)).toFixed(4)}  (because ${base}^${+(Math.log(val)/Math.log(base)).toFixed(4)} = ${val}).`;
+  }
+  // 2.6 Power-rule derivative: "d/dx 3x^2 - 5x + 2"
+  const dm=s.match(/(?:d\/dx|derivative\s+of)\s*([+-]?\d*\.?\d*)\s*x\^2\s*([+-]\s*\d*\.?\d*)?\s*x?/i);
+  if(dm){
+    const a=dm[1]===""||dm[1]==="+"?1:dm[1]==="-"?-1:Number(dm[1]);
+    const bRaw=(dm[2]||"").replace(/\s+/g,""), b=bRaw?(bRaw==="+"?1:bRaw==="-"?-1:Number(bRaw)):0;
+    if(Number.isFinite(a))return `Power Rule Derivative:\nd/dx (${a}x² ${b>=0?"+":"−"} ${Math.abs(b)}x) = ${2*a}x ${b>=0?"+":"−"} ${Math.abs(b)}\n(Multiply each coefficient by its exponent, then reduce the exponent by 1; any constant drops to 0.)`;
+  }
   // 3. Direct calculator: "calc ..." or pure arithmetic expression
   const cm=s.match(/^(?:calc|compute|eval|=)\s+(.+)$/i);
   const expr=cm?cm[1]:(/^[0-9+\-*/().^\s]+$/.test(s)&&/[+\-*/^]/.test(s)?s:null);
@@ -720,30 +741,130 @@ function tryMathSolve(raw){
   return null;
 }
 
-function tutorReply(msg,mode,ctx){
-  const m=msg.toLowerCase(), t=(ctx||"").toLowerCase();
+const TOPIC_KB=[
+  [/\b(discriminant|b\^2|4ac|how many (real )?solutions)\b/,"Discriminant (Δ = b² − 4ac):\n• Δ > 0 → 2 distinct real roots\n• Δ = 0 → 1 repeated real root (touches x-axis once)\n• Δ < 0 → 2 complex (imaginary) roots\n\nTry typing a quadratic like `2x^2 - 12x + 18 = 0` and I'll solve it step by step!"],
+  [/\b(factor|quadratic|parabola|vertex|zeros|roots)\b/,"Quadratics & Factoring:\n1. Put in standard form: ax² + bx + c = 0.\n2. Look for two numbers multiplying to a·c and adding to b.\n3. Or plug straight into x = (−b ± √(b²−4ac)) / 2a.\n\nType your exact quadratic (e.g. `x^2 - 5x + 6 = 0`) and I'll walk through every step!"],
+  [/\b(complex|imaginary|\bi\b)\b/,"Complex Numbers (a + bi):\n• i = √(−1), so i² = −1, i³ = −i, i⁴ = 1.\n• Add/subtract real parts with real parts, imaginary with imaginary.\n• To divide, multiply top and bottom by the conjugate (a − bi)."],
+  [/\b(log|logarithm|ln)\b/,"Logarithms Made Simple:\nA log just asks: 'What exponent turns the base into this number?'\n• Translation: log_b(y) = x ⟺ b^x = y\n• Product rule: log(A) + log(B) = log(AB)\n• Quotient rule: log(A) − log(B) = log(A/B)\n• Power rule: log(A^k) = k·log(A)\n\nType a log equation like `log2(x - 3) = 4` and I'll solve it step by step!"],
+  [/\b(exponent|exponential|growth|decay)\b/,"Exponential Models: P(t) = P₀ · (1 ± r)^(t/period)\n• P₀ = starting amount at t = 0\n• Base > 1 = growth (e.g. 1.15 → +15%); Base < 1 = decay (e.g. 0.85 → −15%)\n• Exponent t/3 means one percentage step happens every 3 units of time."],
+  [/\b(slope|linear|system|no solution|parallel|intercept)\b/,"Linear Equations & Systems:\n• Slope-intercept: y = mx + b (m = rise/run, b = y-intercept)\n• Parallel lines (NO solution): same slope, different y-intercept → a₁/a₂ = b₁/b₂ ≠ c₁/c₂\n• Type any linear equation like `3x - 5 = 16` and I'll solve it step by step!"],
+  [/\b(circle|radius|complete the square)\b/,"Circle Equations: (x − h)² + (y − k)² = r²\n• Center is (h, k) — flip the signs inside parentheses!\n• To complete the square on x² + bx, add (b/2)² to BOTH sides, then take √(right side) for r."],
+  [/\b(trig|sin|cos|tan|sohcahtoa|radian)\b/,"Right-Triangle Trig:\n• SOH-CAH-TOA: sin = Opp/Hyp, cos = Adj/Hyp, tan = Opp/Adj\n• SAT shortcut: in a right triangle, A + B = 90°, so sin(A) = cos(B)!\n• Radians: 180° = π rad, 90° = π/2, 60° = π/3, 45° = π/4, 30° = π/6."],
+  [/\b(derivative|limit|calculus|integral|chain rule)\b/,"Calculus Core:\n• Power Rule: d/dx (a·xⁿ) = a·n·x^(n−1)\n• Chain Rule: derivative of outer(inner) × derivative of inner\n• Try typing `d/dx 3x^2 - 5x + 2` and I'll differentiate it for you!"],
+  [/\b(renaissance|humanism|printing press|gutenberg)\b/,"WH2 — Renaissance & Printing Press:\n• Humanism shifted focus toward classical Greco-Roman learning and individual potential.\n• Gutenberg's printing press (c. 1440) mass-produced vernacular books, slashing costs and accelerating both Renaissance science and the Protestant Reformation."],
+  [/\b(reformation|luther|95 theses|indulgences|calvin)\b/,"WH2 — Protestant Reformation:\n• Cause: Corruption & sale of indulgences in the Catholic Church + printing press.\n• Turning Point: Martin Luther's 95 Theses (1517) argued salvation by faith alone & Bible as ultimate authority.\n• Effect: Split Western Christianity, triggered religious wars, and strengthened secular rulers."],
+  [/\b(enlightenment|locke|montesquieu|rousseau|voltaire|french rev|revolution)\b/,"WH2 — Enlightenment & Atlantic Revolutions:\n• John Locke: natural rights (life, liberty, property) + consent of the governed.\n• Montesquieu: separation of powers (3 branches).\n• Direct Effect: Powered the American (1776), French (1789), and Haitian Revolutions."],
+  [/\b(industrial|imperialism|factory|scramble for africa|nationalism)\b/,"WH2 — Industrialization & Imperialism:\n• Britain industrialized first due to coal, iron, navigable rivers, capital, and enclosures.\n• Industrial factories demanded raw materials & new markets → drove 19th-century European Imperialism (Scramble for Africa, British Raj)."],
+  [/\b(ww1|wwi|ww2|wwii|world war|versailles|cold war|marshall|containment|nato)\b/,"WH2 — World Wars & Cold War:\n• WWI Causes (MAIN): Militarism, Alliances, Imperialism, Nationalism; harsh Treaty of Versailles helped fuel WWII.\n• Cold War: U.S. Containment (Truman Doctrine, Marshall Plan economic aid, NATO) aimed to stop Soviet expansion without direct superpower war."],
+  [/\b(thesis|essay|claim|counterargument|paragraph)\b/,"English 9 Honors — Strong Thesis Blueprint:\nUse: 'Although [brief counterargument], [your specific defensible claim] because [line of reasoning].'\n\nPaste your draft thesis here or test a full paragraph in Practice → Writing & Reading Improver!"],
+  [/\b(rhetoric|ethos|pathos|logos|tone|diction|literary|theme)\b/,"Rhetorical & Literary Analysis:\n• Ethos = credibility/fairness (e.g., conceding a counterview)\n• Logos = logic, data, cause-and-effect\n• Pathos = emotional resonance & vivid imagery\nAlways connect the author's specific word choice → effect on the audience → central theme."],
+  [/\b(comma|semicolon|colon|splice|grammar|modifier|agreement)\b/,"Grammar & SAT Conventions Quick Rules:\n• Two full sentences CANNOT be joined by a comma alone (comma splice) — use a semicolon (;), period (.), or comma + FANBOYS.\n• Cross out prepositional phrases ('of the students') to check subject-verb agreement.\n• Opening modifiers ('Having studied all night, ...') must be followed immediately by WHO did the action."],
+  [/\b(osmosis|tonicity|hypertonic|hypotonic|isotonic|membrane|diffusion)\b/,"Bio Honors — Osmosis & Tonicity:\n• Water ALWAYS diffuses toward HIGHER solute concentration (lower water potential).\n• Hypertonic (high salt outside) → water exits cell → cell crenates (shrivels).\n• Hypotonic (low salt outside) → water enters cell → cell swells/lyses.\n• Isotonic (0.9% NaCl) → dynamic equilibrium."],
+  [/\b(dna|rna|transcription|translation|codon|genetics|punnett|mendel)\b/,"Bio Honors — Central Dogma & Genetics:\n• DNA → (Transcription in nucleus) → mRNA → (Translation at ribosome) → Protein.\n• Base pairing: DNA A–T, C–G; in RNA, A pairs with U (uracil).\n• For Mendelian crosses, list parent gametes on the outside of a Punnett square to get exact genotype & phenotype ratios."],
+  [/\b(respiration|atp|mitochondria|photosynthesis|chloroplast|glycolysis)\b/,"Bio Honors — Cellular Energetics:\n• Cellular Respiration: C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + ~32–38 ATP (Glycolysis → Krebs → ETC).\n• Photosynthesis: 6CO₂ + 6H₂O + light → C₆H₁₂O₆ + 6O₂ (Light reactions in thylakoids, Calvin cycle in stroma)."],
+  [/\b(water|hydrogen bond|polarity|specific heat|cohesion)\b/,"Water Chemistry:\nOxygen is much more electronegative than hydrogen + H₂O is bent (104.5°), making it polar. That creates intermolecular hydrogen bonds → high specific heat (4.184 J/g·°C), cohesion/adhesion, and ice floating (open 4-bond lattice)."],
+  [/\b(buffer|henderson|ph|pka|acid|base|titration)\b/,"Buffers & Henderson-Hasselbalch:\npH = pKa + log₁₀([A⁻]/[HA])\n• When [A⁻] = [HA], pH = pKa.\n• Every 10× ratio increase adds +1.0 to pH; every 10× decrease subtracts 1.0.\n• Weak acids are neutral/lipid-permeable when pH < pKa."],
+  [/\b(enzyme|km|vmax|competitive|noncompetitive|inhibitor)\b/,"Enzyme Kinetics (Michaelis-Menten):\n• Competitive inhibitor: ↑ apparent Km, Vmax UNCHANGED (high [S] outcompetes it).\n• Noncompetitive inhibitor: Km UNCHANGED, ↓ Vmax.\n• Uncompetitive inhibitor: ↓ Km AND ↓ Vmax."],
+  [/\b(half[- ]?life|vd|clearance|\bcl\b|steady state|pharm|pk|pd|ec50|emax)\b/,"Pharmacology (PK/PD):\n• t½ = (0.693 × Vd) / CL (CL and Vd are independent body parameters).\n• Reaching ~94–97% steady state always takes 4–5 half-lives.\n• Lower EC50 = higher potency; higher Emax = higher efficacy."]
+];
+
+function tutorReply(msg,mode,ctx,history=[]){
+  const raw=msg.trim(), m=raw.toLowerCase(), t=(ctx||"").toLowerCase();
+  const prevAsst=history.filter(x=>x.r==="a").map(x=>x.t);
+  const lastA=prevAsst[prevAsst.length-1]||"";
+  const pickFresh=opts=>opts.find(o=>o!==lastA)||opts[prevAsst.length%opts.length];
+
   if(/should i take|my dose|prescribe|diagnose my/.test(m)) return "Educational Boundary: I cannot give personal medical advice, diagnoses, or dosing instructions. Please consult a licensed clinician or pharmacist.\n\nI can gladly explain the textbook scientific or pharmacokinetic mechanism instead.";
-  const solved=tryMathSolve(msg);
+  const solved=tryMathSolve(raw);
   if(solved)return solved;
+
   if(/last mistake|my mistake|what did i miss/.test(m)){
     const mid=(STATE?.mistakes||[])[0], mq=mid&&QS.find(q=>q.id===mid);
     if(mq)return `Let's fix your recent missed question (${mq.tp}):\n• Prompt: ${mq.pr}\n• Core Rule: ${(SKILL_GUIDES[mq.sk]?.r)||mq.sn}\n• Step 1: ${mq.st[0]}\nTry re-answering it in Practice → Review Mistakes!`;
     return "You have zero open mistakes right now — awesome work! Try a fresh problem in Practice or the ∞ STEM Generator to push higher.";
   }
-  if(mode==="practice"||/practice|quiz me/.test(m)) return `Fresh Practice Problem (${ctx||"Study"}):\n${t.includes("world history")||t.includes("wh2")?"WH2 Honors Prompt: Compare one cause of the French Revolution (1789) with one cause of the Industrial Revolution in Britain. Which structural factor (fiscal/political vs. geographic/economic) mattered more, and why?":t.includes("english")?"English 9 Honors Prompt: Draft a 1-sentence thesis using 'Although [counterargument], [claim] because [line of reasoning]' for a text you're reading. I'll critique its precision.":t.includes("pharm")?"A first-order drug has Vd = 50 L and CL = 6.93 L/hr. Compute t½ and hours to ~94% steady state. Hint: simplify 0.693/6.93 first.":t.includes("alg")||t.includes("log")?"Solve log₃(x+2) + log₃(3) = 4. First step: which log law combines the left side?":`If the governing parameter in ${ctx||"this topic"} doubles while other factors stay fixed, predict the direction of change and justify why.`}`;
-  if(m.includes("wh2")||m.includes("renaissance")||m.includes("enlightenment")||m.includes("cold war")||m.includes("reformation")||t.includes("world history")) return `${mode==="advanced"?"WH2 Honors Causation Lens":"World History II Breakdown"}: Don't just memorize dates—trace **Cause → Turning Point → Long-Term Consequence** (e.g., Printing Press → Reformation → Religious Wars → Rise of Nation-States; Enlightenment → Atlantic Revolutions).\n\nYour Turn: Pick one primary source or event from this unit—what pre-existing condition made it possible, and what changed afterward?`;
-  if(m.includes("thesis")||m.includes("rhetoric")||m.includes("essay")||m.includes("theme")||t.includes("english")) return `${mode==="advanced"?"English 9 Honors Analytical Lens":"English Breakdown"}: Strong literary & rhetorical analysis moves beyond plot summary: **Author's Choice (diction/syntax/imagery) → Effect on Audience → Deeper Theme or Claim**.\n\nYour Turn: Share a quote or thesis sentence—what specific word choice or contrast does the heaviest lifting?`;
-  if(m.includes("water")||t.includes("water")||m.includes("osmosis")||m.includes("cell")) return mode==="analogy"?"Analogy: Picture dancers lightly holding hands (hydrogen bonds). Incoming heat must break hands apart before dancers can sprint faster (temperature rise).\n\nCheck: Using that model, why does sweating cool skin so effectively?":"Bio Honors Breakdown: Structure drives function—whether it's oxygen's 104.5° polar dipole creating H-bonds, or phospholipid bilayers creating selective permeability.\n\nYour Turn: If a red blood cell enters a hypertonic (high-salt) solution, which direction does water move and why?";
-  if(m.includes("log")||t.includes("log")||t.includes("alg")) return "Algebra 2 Mastery: Always translate log_b(y)=x ⟺ b^x=y, check domain restrictions (argument > 0), and use discriminant b²−4ac to classify real vs. complex roots.\n\nYour Turn: What is the base, exponent, and domain restriction in your problem?";
-  if(m.includes("half")||m.includes("vd")||m.includes("cl")||t.includes("pharm")) return "Pharmacokinetics: Clearance (CL) and Vd are independent physiological parameters; t½ = 0.693·Vd/CL is derived from them. Steady state always takes 4–5 half-lives.\n\nCheck: If CL drops by 50% (Vd constant), what happens to t½—and should the Loading or Maintenance dose be halved?";
-  if(m.includes("henderson")||m.includes("buffer")||t.includes("buffer")) return "Buffers: pH = pKa + log₁₀([A⁻]/[HA]). Every 10× ratio shift moves pH by ±1.0.\n\nCheck: For aspirin (pKa 3.5) in the stomach (pH 1.5), is neutral HA or charged A⁻ dominant?";
-  if(m.includes("enzyme")||m.includes("km")||t.includes("enzyme")) return "Enzyme Kinetics: Check Vmax first. Unchanged Vmax with ↑Km = Competitive. Lower Vmax with constant Km = Noncompetitive.\n\nCheck: On a Lineweaver-Burk plot (1/v vs 1/[S]), where do competitive lines intersect?";
-  return `${mode==="foundational"?"Let's simplify to first principles":mode==="analogy"?"Let's build a clear mental analogy":mode==="advanced"?"Let's analyze at Honors / exam rigor":"Let's reason step by step"} (${ctx||"Aethel"}):\n1. Identify the known variables or claims.\n2. Name the governing rule connecting them.\n3. Share your first attempt and I'll check it with you.`;
+
+  // 1. Natural greetings & acknowledgments
+  if(/^(hi|hey|hello|yo|sup|whats up|what's up)[\s!?.]*$/.test(m)){
+    return `Hey! I'm your AI Study Coach for ${ctx||"Aethel Academy"}.\n\nTell me what you're stuck on, paste a specific question or equation (like \`solve 3x - 5 = 16\` or \`log2(x - 3) = 4\`), or ask for a worked example!`;
+  }
+  if(/^(thanks|thank you|thx|ty|got it|makes sense|ok|okay|cool|nice|yes|yep)[\s!?.]*$/.test(m)){
+    return pickFresh([
+      `Glad that clicked! Want a quick practice problem on ${ctx||"this topic"} to lock it in, or do you have another question?`,
+      `Nice! To make sure it sticks, try explaining the main rule back in 1 sentence — or ask for a fresh practice question whenever you're ready.`
+    ]);
+  }
+
+  // 2. Practice problem request
+  if(mode==="practice"||/\b(practice|quiz me|new problem|give me a problem|test me)\b/.test(m)){
+    if(t.includes("world history")||t.includes("wh2"))return pickFresh([
+      "WH2 Honors Practice: How did Gutenberg's printing press (c. 1440) accelerate BOTH the Renaissance and the Protestant Reformation? Give 1 concrete effect for each.",
+      "WH2 Honors Practice: Compare John Locke's social contract with Louis XIV's divine-right absolutism — why did Locke's ideas fuel the 1776 & 1789 revolutions?"
+    ]);
+    if(t.includes("english"))return pickFresh([
+      "English 9 Honors Practice: Fix this comma splice and explain why:\n'The novel begins quietly, however the ending exposes the narrator's guilt.'",
+      "English 9 Honors Practice: Write a 1-sentence Honors thesis using 'Although [counterargument], [claim] because [reason]' for any topic you choose — I'll critique it."
+    ]);
+    if(t.includes("bio"))return pickFresh([
+      "Bio Honors Practice: A 0.9% NaCl red blood cell is dropped into pure distilled water (0.0% NaCl). Is the outside hypotonic or hypertonic, which way does water move, and what happens to the cell?",
+      "Bio Honors Practice: An inhibitor doubles apparent Km while leaving Vmax unchanged. What type of inhibition is this, and how can the cell overcome it?"
+    ]);
+    if(t.includes("alg")||t.includes("sat")||t.includes("math")){
+      const p=generateInfiniteProblem(t.includes("alg")?"alg2-log":PICK(["sat-linear","sat-quad"]));
+      return `Fresh Practice Problem (${p.tp}):\n${p.pr}\n\nTry working it out and type your answer or say "hint"!`;
+    }
+    return `Fresh Practice Problem (${ctx||"Study"}):\nExplain the core mechanism of ${ctx||"this topic"} in 2 sentences, then predict what happens if the main variable doubles.`;
+  }
+
+  // 3. Explicit "I'm stuck / confused / hint / example / analogy" follow-ups
+  if(/\b(idk|don't know|dont know|confused|stuck|don't understand|dont understand|help me|simpler|explain simpler|hint)\b/.test(m)){
+    const cObj=COURSES.find(c=>t.includes(c.title.toLowerCase())||t.includes(c.slug));
+    const g=cObj?getCourseGuide(cObj):null;
+    if(g){
+      return pickFresh([
+        `No worries — let's make ${g.title} super clear:\n${g.intro}\n• ${g.steps[0]}\n• ${g.steps[1]}\n\nKey Rule: ${g.formula}\n\nWant me to walk through a concrete example with real numbers/facts?`,
+        `Here's the simplest worked example for ${ctx||g.title}:\n${t.includes("alg")?"Example: Solve log₂(x − 3) = 4.\n1. Rewrite exponentially: x − 3 = 2⁴ = 16.\n2. Add 3: x = 19.\n3. Check: 19 − 3 = 16 > 0 ✓":t.includes("world history")||t.includes("wh2")?"Example (C.E.C.):\n• Cause: France faced massive debt + Enlightenment natural-rights ideas.\n• Turning Point: Third Estate formed the National Assembly (1789).\n• Shift: Absolute monarchy fell and constitutional rights spread across Europe.":t.includes("bio")?"Example (Osmosis):\nRed blood cell = 0.9% salt. Outside = 3.0% salt (higher solute).\nWater follows higher solute → water exits the cell → cell shrivels (crenates).":`1. ${g.steps[0]}\n2. ${g.steps[1]}\n3. ${g.steps[2]}`}\n\nDoes that step make sense? Tell me which part feels tricky!`
+      ]);
+    }
+  }
+  if(mode==="analogy"||/\b(analogy|real[- ]?world|like what)\b/.test(m)){
+    return pickFresh([
+      t.includes("alg")||m.includes("log")?"Analogy for Logarithms: Think of an exponent as a 'zoom-in' button (2³ = 8). A logarithm is the 'how many clicks did I zoom?' counter (log₂(8) = 3).":t.includes("bio")||m.includes("water")?"Analogy for Hydrogen Bonds: Picture dancers lightly holding hands. Heat energy has to break those hand-holds before the dancers can move faster (temperature rise) — that's why water resists temperature swings!":t.includes("world history")||t.includes("wh2")?"Analogy for the Printing Press: Gutenberg's press was the 1440s version of the internet — once ideas could be copied cheaply overnight, rulers and institutions could no longer control who read them.":"Analogy: Break any hard system into Input → Rule → Output, like a recipe where changing one ingredient predictably shifts the final result.",
+      "Want to try a quick 1-step problem using that analogy to see how it clicks?"
+    ]);
+  }
+  if(/\b(example|show me|walkthrough|walk me through)\b/.test(m)){
+    if(t.includes("alg")||t.includes("math"))return "Worked Example (Algebra 2):\nSolve log₂(x − 3) + log₂(4) = 5\n1. Product rule: log₂(4(x − 3)) = 5\n2. Exponential form: 4(x − 3) = 2⁵ = 32\n3. Divide by 4: x − 3 = 8 → x = 11.\n\nTry typing your own equation (like `log2(x - 1) = 3` or `2x^2 - 8x + 8 = 0`)!";
+    if(t.includes("world history")||t.includes("wh2"))return "Worked Example (WH2 Honors):\nQ: Why did the Marshall Plan (1948) support U.S. containment?\n1. Context: Post-WWII Western Europe was economically devastated.\n2. Mechanism: $13B in U.S. aid rebuilt factories and stabilized democracies.\n3. Effect: Reduced poverty, weakening local communist parties without military war.";
+    if(t.includes("bio"))return "Worked Example (Bio Honors):\nQ: A cell (0.9% NaCl) is placed in 3.0% NaCl. What happens?\n1. Compare solute: 3.0% outside > 0.9% inside (hypertonic).\n2. Rule: Water moves toward higher solute.\n3. Outcome: Net water leaves the cell → crenation (shriveling).";
+    if(t.includes("english"))return "Worked Example (English 9 Honors):\nWeak: 'Libraries are still useful today.'\nHonors: 'Although smartphones put search engines in every pocket, public libraries remain indispensable civic infrastructure because over 60% of low-income households rely on them for broadband.'\nNotice the Concession ('Although...') + Claim + Evidence!";
+  }
+
+  // 4. Match specific topic keywords in the USER'S message (not ctx!)
+  for(const [rx,ans] of TOPIC_KB){
+    if(rx.test(m))return ans;
+  }
+
+  // 5. Short user attempt / answer to a previous Coach question
+  if(raw.length<=35&&prevAsst.length>0){
+    return pickFresh([
+      `Good thinking ("${raw}")! Let's check your reasoning: how does "${raw}" connect to the main rule in ${ctx||"this topic"}? If it's a math equation, type the full equation (like \`2x + 5 = 17\`) and I'll verify every step!`,
+      `Nice attempt on "${raw}". Tell me which exact concept or step you want unpacked (e.g., "discriminant", "logarithms", "osmosis", "Enlightenment", "thesis", or "give me an example") and I'll break it right down.`
+    ]);
+  }
+
+  // 6. Smart context-aware fallback that never repeats the same message twice
+  const cObj=COURSES.find(c=>t.includes(c.title.toLowerCase())||t.includes(c.slug));
+  const g=cObj?getCourseGuide(cObj):null;
+  return pickFresh([
+    g?`Let's tackle "${raw}" using ${g.title}:\n• ${g.steps[0]}\n• ${g.steps[1]}\n\nKey Rule: ${g.formula}\n\nAsk about a specific term, paste a problem/equation, or say "example" to see one worked out!`:`Let's break down "${raw}" step by step:\n1. Identify what's given vs. what's being asked.\n2. Name the core rule or relationship.\n3. Share your exact problem or say "example" and I'll walk through it with you.`,
+    `To give you the sharpest answer on "${raw}", try one of these:\n• Paste your exact math equation (e.g. \`solve 3x - 5 = 16\`, \`log2(x-3)=4\`, \`x^2 - 5x + 6 = 0\`)\n• Name the exact concept (e.g. "discriminant", "factoring", "Locke", "osmosis", "comma splice")\n• Say "example" or "quiz me"!`
+  ]);
 }
 
 function mountTutor(el,key,title,initMode){
   if(!STATE.chats[key])STATE.chats[key]=[];
-  let mode=initMode||"standard";
+  let mode=initMode||"standard", busy=false;
   const draw=()=>{
     const msgs=STATE.chats[key];
     el.innerHTML=`<div class="card" style="padding:0;overflow:hidden">
@@ -751,12 +872,31 @@ function mountTutor(el,key,title,initMode){
         <div class="sp"><div><strong style="color:var(--navy)">AI Tutor</strong><div class="meta" style="font-size:11.5px">${E(title)}</div></div>${msgs.length?`<button class="btn bo sm" data-clr>Clear</button>`:""}</div>
         <div class="row" style="margin-top:10px;gap:6px">${[["foundational","Simplify"],["standard","Socratic"],["advanced","Deepen"],["analogy","Analogy"],["practice","New Problem"]].map(([id,l])=>`<button class="fp ${mode===id?"on":""}" style="padding:4px 10px;font-size:11.5px" data-tm="${id}">${l}</button>`).join("")}</div>
       </div>
-      <div class="tmsgs" data-sc>${msgs.length?msgs.map(m=>`<div class="mb ${m.r==="u"?"mu":"ma"}">${E(m.t)}</div>`).join(""):`<p class="meta" style="font-size:13px">Ask a question, type any equation (e.g. <code>solve 3x - 5 = 16</code> or <code>2x^2 - 12x + 18 = 0</code>), or pick a prompt:</p><div class="row" style="margin-top:8px"><button class="btn bo sm" data-qp="Explain ${E(title)} step by step.">Step-by-step</button><button class="btn bo sm" data-qp="Give an analogy for ${E(title)}." data-qm="analogy">Analogy</button><button class="btn bo sm" data-qp="New practice problem for ${E(title)}." data-qm="practice">New problem</button>${(STATE.mistakes&&STATE.mistakes.length)?`<button class="btn bs sm" data-qp="Explain my last mistake">Fix last mistake</button>`:""}</div>`}</div>
-      <form data-tf style="display:flex;gap:8px;padding:12px;border-top:1px solid var(--bdr)"><input class="inp" data-ti placeholder="Ask a question..."/><button class="btn bp sm">Ask</button></form>
+      <div class="tmsgs" data-sc>${msgs.length?msgs.map(m=>`<div class="mb ${m.r==="u"?"mu":"ma"}">${E(m.t)}</div>`).join("")+(busy?`<div class="mb ma meta">Thinking...</div>`:""):`<p class="meta" style="font-size:13px">Ask any question, type an equation (e.g. <code>solve 3x - 5 = 16</code>, <code>log2(x-3)=4</code>, <code>x^2 - 5x + 6 = 0</code>), or pick a prompt:</p><div class="row" style="margin-top:8px"><button class="btn bo sm" data-qp="Show me a worked example for ${E(title)}.">Worked example</button><button class="btn bo sm" data-qp="Give an analogy for ${E(title)}." data-qm="analogy">Analogy</button><button class="btn bo sm" data-qp="Quiz me on ${E(title)}." data-qm="practice">Quiz me</button>${(STATE.mistakes&&STATE.mistakes.length)?`<button class="btn bs sm" data-qp="Explain my last mistake">Fix last mistake</button>`:""}</div>`}</div>
+      <form data-tf style="display:flex;gap:8px;padding:12px;border-top:1px solid var(--bdr)"><input class="inp" data-ti placeholder="Ask anything or type an equation..."/><button class="btn bp sm" ${busy?"disabled":""}>Ask</button></form>
     </div>`;
     el.querySelectorAll("[data-tm]").forEach(b=>b.onclick=()=>{mode=b.dataset.tm;draw();});
     const clr=el.querySelector("[data-clr]");if(clr)clr.onclick=()=>{STATE.chats[key]=[];persist();draw();};
-    const send=(txt,mo)=>{if(!txt.trim())return;STATE.chats[key].push({r:"u",t:txt.trim()},{r:"a",t:tutorReply(txt.trim(),mo||mode,title)});persist();draw();const sc=el.querySelector("[data-sc]");if(sc)sc.scrollTop=sc.scrollHeight;};
+    const send=async(txt,mo)=>{
+      const q=txt.trim();if(!q||busy)return;
+      const useMode=mo||mode, hist=[...STATE.chats[key]];
+      STATE.chats[key].push({r:"u",t:q});
+      busy=true; draw();
+      const sc0=el.querySelector("[data-sc]");if(sc0)sc0.scrollTop=sc0.scrollHeight;
+      let reply=null;
+      if(IS_HTTP){
+        try{
+          const r=await apiPost("/api/coach",{message:q,mode:useMode,context:title,history:hist.slice(-6)});
+          if(r.ok&&r.data.reply)reply=r.data.reply;
+        }catch{}
+      }
+      if(!reply)reply=tutorReply(q,useMode,title,hist);
+      busy=false;
+      STATE.chats[key].push({r:"a",t:reply});
+      persist(); draw();
+      const sc=el.querySelector("[data-sc]");if(sc)sc.scrollTop=sc.scrollHeight;
+      const ti=el.querySelector("[data-ti]");if(ti)ti.focus();
+    };
     el.querySelectorAll("[data-qp]").forEach(b=>b.onclick=()=>send(b.dataset.qp,b.dataset.qm));
     el.querySelector("[data-tf]").onsubmit=e=>{e.preventDefault();send(el.querySelector("[data-ti]").value);};
   };
