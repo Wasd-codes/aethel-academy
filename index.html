@@ -24,7 +24,7 @@ body.dark{
 body.dark .hdr{background:rgba(19,27,43,.94)}
 body.dark .inp,body.dark .btn.bo,body.dark .fp,body.dark .uhdr,body.dark .lrow,body.dark .lmain,body.dark .opt,body.dark .ctab,body.dark .tmsgs,body.dark .mbox,body.dark .sdrop,body.dark .ftr{background:var(--card);color:var(--ink)}
 body.dark .band{background:var(--card)}
-body.dark .lside,body.dark .ltutor,body.dark .ubody{background:var(--sub)}
+body.dark .lside,body.dark .ubody{background:var(--sub)}
 .toast{position:fixed;bottom:22px;right:22px;z-index:120;background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:0;transform:translateY(8px);pointer-events:none;transition:.2s}
 body.dark .toast{background:var(--blue);color:#fff}
 .toast.show{opacity:1;transform:translateY(0)}
@@ -99,7 +99,6 @@ a{color:inherit;text-decoration:none}button,input,select{font:inherit}button{cur
 .lmain{flex:1;min-width:0;padding:36px 36px 72px;background:#fff}
 .linner{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:34px}
 .lsec{padding-top:28px;border-top:1px solid var(--bdr)}
-.ltutor{width:360px;flex-shrink:0;background:#fafbfc;border-left:1px solid var(--bdr);padding:18px;position:sticky;top:106px;max-height:calc(100vh - 106px);overflow-y:auto}
 .vstage{background:var(--navy);color:#fff;padding:24px;border-radius:12px 12px 0 0}
 .vboard{background:#071d49;border:1px solid rgba(255,255,255,.12);border-radius:9px;padding:18px;margin-top:14px}
 .ctabs{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--bdr);border-top:none;border-radius:0 0 12px 12px;overflow:hidden}
@@ -116,7 +115,7 @@ a{color:inherit;text-decoration:none}button,input,select{font:inherit}button{cur
 .mbox{background:#fff;border-radius:14px;width:100%;max-width:480px;border:1px solid var(--bdr);overflow:hidden;box-shadow:0 12px 36px rgba(15,23,42,.12);max-height:90vh;overflow-y:auto}
 table.dt{width:100%;border-collapse:collapse;font-size:13px}table.dt th,table.dt td{padding:9px 12px;border-bottom:1px solid var(--bdr);text-align:left}table.dt th{background:#f8fafc;color:var(--ink2)}
 .ftr{margin-top:72px;border-top:1px solid var(--bdr);background:#fff;color:var(--muted);padding:28px 0;font-size:12.5px}
-@media(max-width:960px){.g4,.g3{grid-template-columns:repeat(2,1fr)}.g12>*{grid-column:span 12!important}.lside{display:none}.lshell{flex-direction:column}.ltutor{width:100%;position:static;border-left:none;border-top:1px solid var(--bdr)}}
+@media(max-width:960px){.g4,.g3{grid-template-columns:repeat(2,1fr)}.g12>*{grid-column:span 12!important}.lside{display:none}.lshell{flex-direction:column}}
 .ios-bar,.mob-only{display:none}
 .coach-dock{position:fixed;top:114px;right:16px;width:344px;max-height:calc(100vh - 130px);overflow-y:auto;z-index:92;background:var(--card);border:1px solid var(--bdr);border-radius:14px;box-shadow:0 12px 32px rgba(15,23,42,.12)}
 .coach-scrim{display:none}
@@ -528,8 +527,11 @@ function getLesCtx(cs,ls){
   const i=Math.max(0,f.findIndex(x=>x.l.slug===ls));
   return {c,u:f[i].u,l:f[i].l,prev:f[i-1]||null,next:f[i+1]||null};
 }
+const isDone=(cs,ls)=>{const s=STATE?.lessonStatus?.[`${cs}:${ls}`];return!!(s&&(s.status==="completed"||s.status==="tested_out"));};
+const isRight=(q,val)=>!val?false:q.ty==="mcq"?val===q.ok:(q.acc||[q.ok]).map(a=>a.toLowerCase().replace(/\s+/g,"")).includes(val.toLowerCase().replace(/\s+/g,""));
+const guideHtml=g=>`<p style="font-size:13.5px;color:var(--ink2);margin-bottom:10px">${E(g.intro)}</p><ol style="padding-left:20px;font-size:13.5px;color:var(--ink)">${g.steps.map(s=>`<li style="margin-bottom:6px">${E(s)}</li>`).join("")}</ol><div class="fbox" style="margin-top:10px">${E(g.formula)}</div>`;
 function cProg(c){
-  let t=0,d=0;c.units.forEach(u=>u.lessons.forEach(l=>{t++;const s=STATE.lessonStatus[`${c.slug}:${l.slug}`];if(s&&(s.status==="completed"||s.status==="tested_out"))d++;}));
+  let t=0,d=0;c.units.forEach(u=>u.lessons.forEach(l=>{t++;if(isDone(c.slug,l.slug))d++;}));
   return {t,d,pct:t?Math.round(d/t*100):0};
 }
 
@@ -868,7 +870,7 @@ function bindQs(el,qs,p,onAns){
     chk.onclick=()=>{
       const val=q.ty==="mcq"?(el.querySelector(`input[name="r-${u}"]:checked`)?.value||""):(el.querySelector(`[data-ni="${u}"]`)?.value||"").trim();
       if(!val)return;
-      const ok=q.ty==="mcq"?val===q.ok:(q.acc||[q.ok]).map(a=>a.toLowerCase().replace(/\s+/g,"")).includes(val.toLowerCase().replace(/\s+/g,""));
+      const ok=isRight(q,val);
       haptic(ok?"success":"error");
       if(!STATE.mistakes)STATE.mistakes=[];
       if(!ok&&QS.some(x=>x.id===q.id)&&!STATE.mistakes.includes(q.id))STATE.mistakes.unshift(q.id);
@@ -1098,7 +1100,7 @@ function vCourses(qs){
 function vCourse(slug){
   const c=getCourse(slug); if(!c){app.innerHTML=`<div class="wrap sec"><div class="card">Course not found.</div></div>`;return;}
   const exp={}; c.units.forEach((u,i)=>exp[u.slug]=i===0);
-  let note="", showTut=false, showGuide=false;
+  let note="", showGuide=false;
   const guide=getCourseGuide(c);
   const draw=()=>{
     const p=cProg(c), en=STATE.enrollments.includes(c.slug), tier=getTier(c.slug)||"Standard";
@@ -1112,7 +1114,7 @@ function vCourse(slug){
             <a href="#lesson/${c.slug}/${c.units[0].lessons[0].slug}" class="btn bp">${p.d?"Continue Learning":"Start Course"}</a>
             <button id="cen" class="btn ${en?"bs":"bo"}">${en?"✓ Enrolled":"+ Enroll"}</button>
             <button id="cgb" class="btn ${showGuide?"bs":"bo"}">${showGuide?"Hide Guide":"📖 How to Solve"}</button>
-            <button id="ctb" class="btn bo">${showTut?"Hide AI Tutor":"Ask AI Tutor"}</button>
+            <button id="ctb" class="btn bo">✦ Ask Coach</button>
             <div class="row" style="gap:4px;margin-left:4px">${["Standard","Honors","AP"].map(t=>`<button class="fp ${tier===t?"on":""}" style="padding:5px 10px;font-size:12px" data-ctier="${t}">${t}</button>`).join("")}</div>
           </div>
         </div>
@@ -1124,20 +1126,14 @@ function vCourse(slug){
       </div>
     </div></section>
     <div class="wrap sec">
-      ${showGuide?`<div class="card" style="margin-bottom:20px;border-color:#bfd6fe">
-        <div class="sp" style="margin-bottom:8px"><strong style="font-size:16px;color:var(--navy)">📖 ${E(guide.title)} — Problem-Solving Guide</strong><span class="meta">For when you don't know it yet</span></div>
-        <p style="font-size:13.5px;color:var(--ink2);margin-bottom:10px">${E(guide.intro)}</p>
-        <ol style="padding-left:20px;font-size:13.5px;color:var(--ink)">${guide.steps.map(s=>`<li style="margin-bottom:6px">${E(s)}</li>`).join("")}</ol>
-        <div class="fbox" style="margin-top:10px">${E(guide.formula)}</div>
-      </div>`:""}
+      ${showGuide?`<div class="card" style="margin-bottom:20px;border-color:#bfd6fe"><div class="sp" style="margin-bottom:8px"><strong style="font-size:16px;color:var(--navy)">📖 ${E(guide.title)} — Problem-Solving Guide</strong><span class="meta">For when you don't know it yet</span></div>${guideHtml(guide)}</div>`:""}
       ${note?`<div class="cblue" style="margin-bottom:18px">${E(note)}</div>`:""}
       ${c.med?`<div class="camb" style="margin-bottom:18px">Educational biomedical reference only — not clinical diagnosis or medical advice.</div>`:""}
       <div class="g g12"><div class="s8">
-        ${c.units.map(u=>{const open=!!exp[u.slug], ud=u.lessons.filter(l=>STATE.lessonStatus[`${c.slug}:${l.slug}`]?.status==="completed"||STATE.lessonStatus[`${c.slug}:${l.slug}`]?.status==="tested_out").length, up=Math.round(ud/u.lessons.length*100);
+        ${c.units.map(u=>{const open=!!exp[u.slug], ud=u.lessons.filter(l=>isDone(c.slug,l.slug)).length, up=Math.round(ud/u.lessons.length*100);
           return `<div class="ucard"><button class="uhdr" data-ut="${u.slug}"><div><div class="meta" style="font-weight:700;color:var(--blue)">Unit ${u.n}</div><strong style="font-size:17.5px;color:var(--navy)">${E(u.title)}</strong><div class="meta" style="margin-top:2px">${E(u.desc)}</div></div><span class="meta" style="font-weight:700">${up}% ${open?"▾":"▸"}</span></button>
-          ${open?`<div class="ubody"><div style="border:1px solid var(--bdr);border-radius:9px;overflow:hidden">${u.lessons.map(l=>{const st=STATE.lessonStatus[`${c.slug}:${l.slug}`], dn=st&&(st.status==="completed"||st.status==="tested_out");return`<a href="#lesson/${c.slug}/${l.slug}" class="lrow"><span><span style="color:${dn?"var(--teal)":"var(--muted)"};margin-right:8px">${dn?"✓":"○"}</span>${E(l.title)}</span><span class="meta">${l.min} min</span></a>`;}).join("")}</div><div class="sp" style="margin-top:12px"><a href="#practice" class="btn bs sm">Unit ${u.n} Quiz</a>${up<100?`<button class="btn bo sm" data-to="${u.slug}">Test out of Unit</button>`:""}</div></div>`:""}</div>`;}).join("")}
+          ${open?`<div class="ubody"><div style="border:1px solid var(--bdr);border-radius:9px;overflow:hidden">${u.lessons.map(l=>{const dn=isDone(c.slug,l.slug);return`<a href="#lesson/${c.slug}/${l.slug}" class="lrow"><span><span style="color:${dn?"var(--teal)":"var(--muted)"};margin-right:8px">${dn?"✓":"○"}</span>${E(l.title)}</span><span class="meta">${l.min} min</span></a>`;}).join("")}</div><div class="sp" style="margin-top:12px"><a href="#practice" class="btn bs sm">Unit ${u.n} Quiz</a>${up<100?`<button class="btn bo sm" data-to="${u.slug}">Test out of Unit</button>`:""}</div></div>`:""}</div>`;}).join("")}
       </div><aside class="s4" style="display:flex;flex-direction:column;gap:18px">
-        ${showTut?`<div id="ctut"></div>`:""}
         <div class="card"><h3 style="font-size:14.5px;color:var(--navy);margin-bottom:12px">Up Next</h3>${c.nxt.map(n=>{const nc=getCourse(n);return nc?`<a href="#course/${nc.slug}" style="display:block;padding:9px 0;border-bottom:1px solid #f1f4f8;font-size:14px;color:var(--ink2)">${E(nc.title)} →</a>`:"";}).join("")}</div>
       </aside></div>
     </div>`;
@@ -1147,7 +1143,6 @@ function vCourse(slug){
     app.querySelectorAll("[data-ctier]").forEach(b=>b.onclick=()=>{if(!STATE.user.classTiers)STATE.user.classTiers={};STATE.user.classTiers[c.slug]=b.dataset.ctier;persist();toast(`${c.title} set to ${b.dataset.ctier} ✓`);draw();});
     app.querySelectorAll("[data-ut]").forEach(b=>b.onclick=()=>{exp[b.dataset.ut]=!exp[b.dataset.ut];draw();});
     app.querySelectorAll("[data-to]").forEach(b=>b.onclick=()=>{const u=c.units.find(x=>x.slug===b.dataset.to);u.lessons.forEach(l=>{STATE.lessonStatus[`${c.slug}:${l.slug}`]={status:"tested_out",score:95};bktUpdate(l.skill,true,3);});if(!STATE.enrollments.includes(c.slug))STATE.enrollments.unshift(c.slug);note=`Tested out of "${u.title}" — mastery recorded.`;persist();draw();});
-    if(showTut)mountTutor($("ctut"),`c:${c.slug}`,`${c.title}${tier!=="Standard"?" "+tier:""}`,tier!=="Standard"?"advanced":"standard");
   };draw();
 }
 
@@ -1156,7 +1151,7 @@ function vLesson(cs,ls){
   const {c,u,l,prev,next}=x, key=`${c.slug}:${l.slug}`;
   if(!STATE.enrollments.includes(c.slug))STATE.enrollments.unshift(c.slug);
   STATE.lastLesson[c.slug]=l.slug; persist();
-  let tOpen=false, ch=0;
+  let ch=0;
   const lt=c.slug.includes("history")?"wh2":(l.slug.includes("cell")||l.slug.includes("membrane")||l.slug.includes("transport"))?"cell":l.slug.includes("water")?"water":(l.slug.includes("half")||c.slug==="pharmacology"||c.slug==="pharmacokinetics")?"pk":(l.slug.includes("buffer")||l.slug.includes("henderson")||c.slug==="chemistry")?"hh":(l.slug.includes("enzyme")||c.slug==="biochemistry")?"enzyme":"log";
   const chaps=[
     ["0:00","1. First Principles",`Understand why ${l.title} behaves the way it does inside ${u.title} instead of rote memorization.`],
@@ -1180,7 +1175,7 @@ function vLesson(cs,ls){
         <div>
           <div class="sp" style="margin-bottom:12px">
             <div class="meta"><a href="#course/${c.slug}" style="color:var(--blue);font-weight:600">${E(c.title)}</a>${tierBadge(c.slug)} / Unit ${u.n}</div>
-            <div class="row">${dn?`<span class="tag tt">✓ Completed</span>`:`<button class="btn bo sm" id="lto">Test Out</button>`}<button class="btn bo sm" id="lbm">${bm?"★ Saved":"☆ Save"}</button><button class="btn ${tOpen?"bn":"bs"} sm" id="ltb">AI Tutor</button></div>
+            <div class="row">${dn?`<span class="tag tt">✓ Completed</span>`:`<button class="btn bo sm" id="lto">Test Out</button>`}<button class="btn bo sm" id="lbm">${bm?"★ Saved":"☆ Save"}</button><button class="btn bs sm" id="ltb">✦ Coach</button></div>
           </div>
           <h1 class="serif" style="font-size:32px;color:var(--navy)">${E(l.title)}</h1>
           <p class="meta" style="margin-top:6px">Learning objectives: master the core reasoning of ${E(l.title)}${isHon?` at ${tier} depth`:""} and pass the mastery check.</p>
@@ -1232,7 +1227,6 @@ function vLesson(cs,ls){
           ${next?`<a href="#lesson/${c.slug}/${next.l.slug}" class="btn bn">${E(next.l.title)} →</a>`:`<a href="#course/${c.slug}" class="btn bt">Finish Course →</a>`}
         </div>
       </div></div>
-      ${tOpen?`<aside class="ltutor"><div id="ltut"></div></aside>`:""}
     </div>`;
     if(!isHum||lt==="wh2")mountLab($("llab"),lt);
     bindQs(app,[mq],"les");
@@ -1248,7 +1242,6 @@ function vLesson(cs,ls){
     const lnb=$("ln-box");
     if(lnb)lnb.oninput=()=>{if(!STATE.notes)STATE.notes={};STATE.notes[key]=lnb.value;persist();if($("ln-stat"))$("ln-stat").textContent="Saved ✓";};
     $("ltb").onclick=()=>{openCoach(`l:${key}`,`${l.title} (${c.title}${isHon?" "+tier:""})`,isHon?"advanced":"standard",c);};
-    if(tOpen)mountTutor($("ltut"),`l:${key}`,`${l.title} (${c.title}${isHon?" "+tier:""})`,isHon?"advanced":"standard");
     $("lbm").onclick=()=>{const i=STATE.bookmarks.findIndex(b=>b.id==="l:"+key);if(i>=0){STATE.bookmarks.splice(i,1);toast("Removed from saved");}else{STATE.bookmarks.unshift({id:"l:"+key,t:l.title,s:`${c.title} · Unit ${u.n}`,h:`#lesson/${c.slug}/${l.slug}`});toast("Lesson saved ✓");}persist();draw();};
     const doneFn=to=>{STATE.lessonStatus[key]={status:to?"tested_out":"completed",score:to?95:100};STATE.todayMin+=5;bktUpdate(l.skill,true,2);haptic("success");persist();toast(to?"Unit/Lesson tested out ✓":"Lesson completed ✓");draw();};
     $("lcomp").onclick=()=>doneFn(false); const to=$("lto"); if(to)to.onclick=()=>doneFn(true);
@@ -1422,13 +1415,8 @@ function vPractice(){
       tab==="topic"?`<div class="row" style="margin-bottom:20px">${["All",...CATS].map(c=>`<button class="fp ${sc===c?"on":""}" data-pc="${E(c)}">${E(c)}</button>`).join("")}</div><div style="display:flex;flex-direction:column;gap:20px">${list.map(q=>qHtml(q,"pr")).join("")}</div>`:
       tab==="miss"?(missQs.length?`<div style="display:flex;flex-direction:column;gap:18px"><div class="cblue">Answer a missed question correctly to clear it from your queue and boost your mastery!</div>${missQs.map(q=>qHtml(q,"ms")).join("")}</div>`:`<div class="card"><strong style="color:var(--teal)">All caught up! 🎉</strong><p class="meta" style="margin-top:6px">You have zero open mistakes. Missed questions from lessons, Practice, or SAT automatically appear here for targeted review.</p></div>`):
       tab==="guides"?`<div style="display:flex;flex-direction:column;gap:18px">
-        <div class="cblue"><strong>New to a topic?</strong> Pick any subject below for a step-by-step playbook — and remember you can also tap <strong>💡 Guide Me</strong> inside <em>any</em> problem for live step-by-step help.</div>
-        ${COURSE_GUIDES.map(g=>`<div class="card">
-          <div class="sp" style="margin-bottom:6px"><strong style="font-size:17px;color:var(--navy)">${E(g.title)}</strong><span class="meta">${E(g.cat)}</span></div>
-          <p style="font-size:13.5px;color:var(--ink2);margin-bottom:10px">${E(g.intro)}</p>
-          <ol style="padding-left:20px;font-size:13.5px;color:var(--ink)">${g.steps.map(s=>`<li style="margin-bottom:6px">${E(s)}</li>`).join("")}</ol>
-          <div class="fbox" style="margin-top:10px">${E(g.formula)}</div>
-        </div>`).join("")}
+        <div class="cblue"><strong>New to a topic?</strong> Pick any subject below for a step-by-step playbook — and tap <strong>💡 Guide Me</strong> inside <em>any</em> problem for live step-by-step help.</div>
+        ${COURSE_GUIDES.map(g=>`<div class="card"><div class="sp" style="margin-bottom:6px"><strong style="font-size:17px;color:var(--navy)">${E(g.title)}</strong><span class="meta">${E(g.cat)}</span></div>${guideHtml(g)}</div>`).join("")}
       </div>`:
       tab==="rw"?`<div id="prac-rw-slot"></div>`:
       `<div style="display:flex;flex-direction:column;gap:18px">
@@ -1513,8 +1501,7 @@ function openDiagnostic(){
     $("mbody").querySelectorAll("[data-do]").forEach(r=>r.onchange=()=>{ans[q.id]=r.dataset.do;drawD();});
     const dni=$("dni");if(dni)dni.oninput=()=>{ans[q.id]=dni.value;};
     $("d-nx").onclick=()=>{
-      const val=(ans[q.id]||"").trim();
-      const ok=q.ty==="mcq"?val===q.ok:(q.acc||[q.ok]).map(a=>a.toLowerCase().replace(/\s+/g,"")).includes(val.toLowerCase().replace(/\s+/g,""));
+      const ok=isRight(q,(ans[q.id]||"").trim());
       if(ok)score++;
       bktUpdate(q.sk,ok,q.df);
       if(!STATE.mistakes)STATE.mistakes=[];
@@ -1630,19 +1617,13 @@ function vSat(){
     draw();
   }
 
-  function isAnswerCorrect(q,val){
-    if(!val)return false;
-    if(q.ty==="mcq")return val===q.ok;
-    return (q.acc||[q.ok]).map(a=>a.toLowerCase().replace(/\s+/g,"")).includes(val.toLowerCase().replace(/\s+/g,""));
-  }
-
   function scoreExam(){
     stopTimer();
     const qs=activeFmt.qs;
     let rwC=0,rwT=0,mC=0,mT=0;
     const domStats={};
     qs.forEach(q=>{
-      const ok=isAnswerCorrect(q,responses[q.id]||"");
+      const ok=isRight(q,responses[q.id]||"");
       graded[q.id]=ok;
       bktUpdate(q.sk,ok,q.df);
       if(q.exTag==="SAT R&W"){rwT++;if(ok)rwC++;}else{mT++;if(ok)mC++;}
