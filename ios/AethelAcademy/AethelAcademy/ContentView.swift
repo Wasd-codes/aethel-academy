@@ -1,3 +1,4 @@
+import Network
 import SwiftUI
 import WebKit
 
@@ -30,6 +31,14 @@ struct ContentView: View {
             }
         }
         .animation(.easeInOut(duration: 0.2), value: model.hasLoadedOnce)
+        .alert("Aethel Academy", isPresented: Binding(
+            get: { model.jsAlertMessage != nil },
+            set: { if !$0 { model.dismissAlert() } }
+        )) {
+            Button("OK", role: .cancel) { model.dismissAlert() }
+        } message: {
+            Text(model.jsAlertMessage ?? "")
+        }
     }
 }
 
@@ -90,6 +99,9 @@ private struct OfflineView: View {
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 28)
+                Text("We'll reconnect automatically as soon as Wi-Fi returns.")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
                 Button("Try Again", action: retry)
                     .buttonStyle(.borderedProminent)
                     .padding(.top, 4)
@@ -104,9 +116,41 @@ final class WebViewModel: ObservableObject {
     @Published var isSlowLoad = false
     @Published var progress: Double = 0.1
     @Published var errorMessage: String?
+    @Published var jsAlertMessage: String?
 
     weak var webView: WKWebView?
     private var slowTimer: Timer?
+    private var alertCompletion: (() -> Void)?
+    private let pathMonitor = NWPathMonitor()
+    private let monitorQueue = DispatchQueue(label: "aethel.net.monitor")
+
+    init() {
+        pathMonitor.pathUpdateHandler = { [weak self] path in
+            guard path.status == .satisfied else { return }
+            DispatchQueue.main.async {
+                if self?.errorMessage != nil {
+                    self?.reload()
+                }
+            }
+        }
+        pathMonitor.start(queue: monitorQueue)
+    }
+
+    deinit {
+        slowTimer?.invalidate()
+        pathMonitor.cancel()
+    }
+
+    func presentAlert(_ message: String, completion: @escaping () -> Void) {
+        alertCompletion = completion
+        jsAlertMessage = message
+    }
+
+    func dismissAlert() {
+        jsAlertMessage = nil
+        alertCompletion?()
+        alertCompletion = nil
+    }
 
     func startSlowTimer() {
         slowTimer?.invalidate()
@@ -151,6 +195,7 @@ struct AethelWebView: UIViewRepresentable {
 
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = context.coordinator
+        webView.uiDelegate = context.coordinator
         webView.allowsBackForwardNavigationGestures = true
         webView.scrollView.bounces = true
         webView.isOpaque = false
@@ -170,7 +215,11 @@ struct AethelWebView: UIViewRepresentable {
 
     func updateUIView(_ uiView: WKWebView, context: Context) {}
 
-    final class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
+    static func dismantleUIView(_ uiView: WKWebView, coordinator: Coordinator) {
+        uiView.configuration.userContentController.removeScriptMessageHandler(forName: "haptic")
+    }
+
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
         let model: WebViewModel
         private var progressObserver: NSKeyValueObservation?
 
@@ -232,6 +281,23 @@ struct AethelWebView: UIViewRepresentable {
             model.stopSlowTimer()
             model.isLoading = false
             model.errorMessage = error.localizedDescription
+        }
+
+        // Support target="_blank" links seamlessly
+        func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+            if navigationAction.targetFrame == nil, let url = navigationAction.request.url {
+                if url.host == appURL.host {
+                    webView.load(navigationAction.request)
+                } else {
+                    UIApplication.shared.open(url)
+                }
+            }
+            return nil
+        }
+
+        // Native iOS alert bridge for JS alert()
+        func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
+            model.presentAlert(message, completion: completionHandler)
         }
 
         // Open external links in Safari while keeping Aethel Academy in-app

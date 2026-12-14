@@ -215,13 +215,25 @@ const E=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;
 const SL=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"");
 const $=id=>document.getElementById(id);
 
-let STATE=null, SAVE_TIMER=null;
+let STATE=null, SAVE_TIMER=null, CLEANUP_FN=null;
 const LOCAL_ACCTS="aethel_local_accts_v3", LOCAL_CUR="aethel_local_cur_v3", CACHE_KEY="aethel_cached_state_v1";
 const blankState=u=>({
-  user:u,
+  user:{...u,lastActiveDate:new Date().toISOString().slice(0,10)},
   enrollments:(u.classes&&u.classes.length)?[...u.classes]:((u.grade.includes("College")||u.grade.includes("Medical")||u.goal.toLowerCase().includes("mcat"))?["biochemistry","pharmacology","mcat-bbls"]:["world-history-2","english","biology","algebra-2"]),
-  lastLesson:{}, lessonStatus:{}, skillMastery:{}, bookmarks:[], notes:{}, examHistory:[], todayMin:0, chats:{}
+  lastLesson:{}, lessonStatus:{}, skillMastery:{}, bookmarks:[], notes:{}, customCards:[], examHistory:[], todayMin:0, chats:{}
 });
+function touchDailyProgress(){
+  if(!STATE||!STATE.user)return;
+  const today=new Date().toISOString().slice(0,10), prev=STATE.user.lastActiveDate;
+  if(prev===today)return;
+  if(prev){
+    const diff=Math.round((new Date(today)-new Date(prev))/86400000);
+    STATE.user.streakDays=diff===1?(STATE.user.streakDays||1)+1:1;
+    STATE.todayMin=0;
+  }
+  STATE.user.lastActiveDate=today;
+  persist();
+}
 const getTier=slug=>(STATE?.user?.classTiers?.[slug])||"";
 const tierBadge=slug=>{const t=getTier(slug);return(t==="Honors"||t==="AP")?` <span class="tag tt" style="font-size:10.5px;padding:2px 7px;vertical-align:middle">${t}</span>`:"";};
 const NINTH_HONORS_PRESET={grade:"Grade 9",classes:["world-history-2","english","biology","algebra-2"],tiers:{"world-history-2":"Honors","english":"Honors","biology":"Honors","algebra-2":"Standard"}};
@@ -800,6 +812,18 @@ function vHome(){
   </div></section>
 
   <div class="wrap">
+    <section class="sec" style="padding-top:26px">
+      <div class="csub sp" style="padding:14px 18px;gap:14px">
+        <strong style="font-size:13.5px;color:var(--navy)">Today's Focus</strong>
+        <div class="row" style="gap:14px;font-size:13px">
+          ${(()=>{const f=myClasses[0],fc=getCourse(f),rs=fc&&(STATE.lastLesson[f]||fc.units[0].lessons[0].slug),doneLes=Object.keys(STATE.lessonStatus||{}).length>0,doneSk=Object.keys(STATE.skillMastery||{}).length>0,doneGoal=STATE.todayMin>=STATE.user.dailyGoalMin;return`
+            <a href="${fc?`#lesson/${fc.slug}/${rs}`:"#courses"}" style="color:${doneLes?"var(--teal)":"var(--ink2)"};font-weight:600">${doneLes?"✓":"○"} 1 Lesson</a>
+            <a href="#practice" style="color:${doneSk?"var(--teal)":"var(--ink2)"};font-weight:600">${doneSk?"✓":"○"} Practice &amp; Cards</a>
+            <a href="#sat" style="color:${doneGoal?"var(--teal)":"var(--ink2)"};font-weight:600">${doneGoal?"✓":"○"} Hit ${STATE.user.dailyGoalMin}m Goal</a>`;})()}
+        </div>
+      </div>
+    </section>
+
     <section class="sec">
       <div class="sp" style="margin-bottom:18px"><div><h2 style="font-size:20px;color:var(--navy)">Your Current Classes</h2><p class="meta">Master your current level (Standard, Honors, or AP) or test out of units you already know.</p></div><a href="#my-learning" style="font-size:13.5px;font-weight:600;color:var(--blue)">All courses →</a></div>
       <div class="g ${myClasses.length===4?"g2":"g3"}">${myClasses.map(s=>{const c=getCourse(s);if(!c)return"";const p=cProg(c),rs=STATE.lastLesson[s]||c.units[0].lessons[0].slug,x=getLesCtx(s,rs);return`
@@ -876,7 +900,7 @@ function vCourses(qs){
           <a href="#course/${c.slug}" style="font-size:13px;font-weight:600;color:var(--blue)">Open →</a>
         </div>
       </div>`;}).join("")}</div></div>`).join(""):`<div class="card">No matching courses.</div>`}</div>`;
-    $("cs").oninput=e=>{qt=e.target.value;draw();}; $("cg").onchange=e=>{sg=e.target.value;draw();};
+    $("cs").oninput=e=>{qt=e.target.value;draw();const el=$("cs");if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}}; $("cg").onchange=e=>{sg=e.target.value;draw();};
     app.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{sc=b.dataset.c;draw();});
     app.querySelectorAll("[data-en]").forEach(b=>b.onclick=()=>{const s=b.dataset.en,i=STATE.enrollments.indexOf(s);if(i>=0)STATE.enrollments.splice(i,1);else STATE.enrollments.unshift(s);persist();draw();});
   };draw();
@@ -944,6 +968,7 @@ function vLesson(cs,ls){
   const mq=QS.find(q=>q.c===c.slug)||QS[0];
 
   const draw=()=>{
+    CLEANUP_FN=()=>{if(window.speechSynthesis)speechSynthesis.cancel();};
     const st=STATE.lessonStatus[key], dn=st&&(st.status==="completed"||st.status==="tested_out"), bm=STATE.bookmarks.some(b=>b.id==="l:"+key);
     const tier=getTier(c.slug), isHon=tier==="Honors"||tier==="AP", isHum=c.cat==="Humanities";
     const keyFormula=isHum?(c.slug.includes("history")?"Historical Causation Framework:  Pre-Existing Condition  →  Turning Point / Primary Source  →  Long-Term Global Shift":"Rhetorical Analysis Framework:  Claim + Counterargument (Although...)  →  Textual Evidence  →  Analytical Reasoning"):lt==="water"?"ΔEN(O−H) = 1.24 (Polar)  |  q = m·c·ΔT  (c = 4.184 J/g·°C)":lt==="pk"?"t½ = (0.693 × Vd) / CL  |  Steady State ≈ 4–5 × t½":lt==="hh"?"pH = pKa + log₁₀([A⁻]/[HA])  |  Buffer Zone: pKa ± 1":lt==="enzyme"?"v₀ = (Vmax·[S]) / (Km + [S])":"log_b(y) = x  ⟺  b^x = y  |  log(AB) = log A + log B";
@@ -1175,14 +1200,15 @@ function vPractice(){
     ["pharm-pk","Pharmacology t½"]
   ];
   const draw=()=>{
-    const list=QS.filter(q=>sc==="All"||q.cat===sc), fc=CARDS[fi%CARDS.length];
+    const custom=STATE.customCards||[], allCards=[...custom.map((x,i)=>[x.sk||"custom",x.tag||"My Card",x.q,x.a,i]),...CARDS];
+    const list=QS.filter(q=>sc==="All"||q.cat===sc), fc=allCards[fi%allCards.length];
     app.innerHTML=`<section class="band"><div class="wrap">
       <h1 class="serif" style="font-size:30px;color:var(--navy)">Practice &amp; Skill Improvement</h1>
       <div class="row" style="margin-top:14px">
         <button class="btn ${tab==="gen"?"bp":"bo"} sm" data-pt="gen">∞ Infinite STEM Generator</button>
         <button class="btn ${tab==="topic"?"bp":"bo"} sm" data-pt="topic">Curated Question Bank</button>
         <button class="btn ${tab==="rw"?"bp":"bo"} sm" data-pt="rw">Writing &amp; Reading Improver</button>
-        <button class="btn ${tab==="fc"?"bp":"bo"} sm" data-pt="fc">Spaced Flashcards (${CARDS.length})</button>
+        <button class="btn ${tab==="fc"?"bp":"bo"} sm" data-pt="fc">Spaced Flashcards (${allCards.length})</button>
       </div>
     </div></section>
     <div class="wrap sec" style="max-width:840px;margin:0 auto">
@@ -1194,7 +1220,22 @@ function vPractice(){
         ${qHtml(genQ,"gen")}`:
       tab==="topic"?`<div class="row" style="margin-bottom:20px">${["All",...CATS].map(c=>`<button class="fp ${sc===c?"on":""}" data-pc="${E(c)}">${E(c)}</button>`).join("")}</div><div style="display:flex;flex-direction:column;gap:20px">${list.map(q=>qHtml(q,"pr")).join("")}</div>`:
       tab==="rw"?`<div id="prac-rw-slot"></div>`:
-      `<div class="card" id="fc-card" style="touch-action:pan-y;user-select:none"><div class="sp meta"><span>${fc[1]}</span><span>${(fi%CARDS.length)+1} / ${CARDS.length}</span></div><div class="csub" id="fc-face" style="margin:18px 0;min-height:170px;display:flex;flex-direction:column;justify-content:center;gap:10px;cursor:pointer"><strong style="font-size:17px;color:var(--navy)">${E(ff?fc[3]:fc[2])}</strong><span class="meta" style="font-size:11.5px">${ff?"Swipe ← Again · Swipe → Good":"Tap card to reveal answer"}</span></div>${!ff?`<button class="btn bp" id="fcf">Show Answer</button>`:`<div class="row"><button class="btn bo sm" data-fr="0">Again (1d)</button><button class="btn bs sm" data-fr="1">Good (7d)</button><button class="btn bt sm" data-fr="2">Easy (14d)</button></div>`}</div>`}
+      `<div style="display:flex;flex-direction:column;gap:18px">
+        <div class="card" id="fc-card" style="touch-action:pan-y;user-select:none">
+          <div class="sp meta"><span>${E(fc[1])}</span><div class="row" style="gap:8px">${fc.length===5?`<button class="btn bo sm" id="fc-del" style="padding:2px 8px;font-size:11px;color:var(--red)">Delete</button>`:""}<span>${(fi%allCards.length)+1} / ${allCards.length}</span></div></div>
+          <div class="csub" id="fc-face" style="margin:18px 0;min-height:170px;display:flex;flex-direction:column;justify-content:center;gap:10px;cursor:pointer"><strong style="font-size:17px;color:var(--navy)">${E(ff?fc[3]:fc[2])}</strong><span class="meta" style="font-size:11.5px">${ff?"Swipe ← Again · Swipe → Good":"Tap card to reveal answer"}</span></div>
+          ${!ff?`<button class="btn bp" id="fcf">Show Answer</button>`:`<div class="row"><button class="btn bo sm" data-fr="0">Again (1d)</button><button class="btn bs sm" data-fr="1">Good (7d)</button><button class="btn bt sm" data-fr="2">Easy (14d)</button></div>`}
+        </div>
+        <form class="card" id="fc-add" style="display:flex;flex-direction:column;gap:10px">
+          <strong style="font-size:15px;color:var(--navy)">+ Add Your Own Flashcard</strong>
+          <div class="g g2" style="gap:10px">
+            <input id="fc-tag" class="inp" placeholder="Class / Tag (e.g., WH2 Honors, Bio H)"/>
+            <input id="fc-q" class="inp" required placeholder="Front: Question or term..."/>
+          </div>
+          <input id="fc-a" class="inp" required placeholder="Back: Answer or explanation..."/>
+          <div><button class="btn bs sm">Save Card to Deck</button></div>
+        </form>
+      </div>`}
     </div>`;
     app.querySelectorAll("[data-pt]").forEach(b=>b.onclick=()=>{tab=b.dataset.pt;draw();});
     app.querySelectorAll("[data-pc]").forEach(b=>b.onclick=()=>{sc=b.dataset.pc;draw();});
@@ -1205,6 +1246,13 @@ function vPractice(){
     if(tab==="rw")mountWritingWorkshop($("prac-rw-slot"));
     const f=$("fcf");if(f)f.onclick=()=>{ff=true;haptic("light");draw();};
     const fface=$("fc-face");if(fface)fface.onclick=()=>{ff=!ff;haptic("light");draw();};
+    const fdel=$("fc-del");if(fdel)fdel.onclick=()=>{STATE.customCards.splice(fc[4],1);ff=false;persist();toast("Card deleted");draw();};
+    const fadd=$("fc-add");if(fadd)fadd.onsubmit=e=>{
+      e.preventDefault();
+      if(!STATE.customCards)STATE.customCards=[];
+      STATE.customCards.unshift({tag:$("fc-tag").value.trim()||"My Card",q:$("fc-q").value.trim(),a:$("fc-a").value.trim(),sk:"custom"});
+      fi=0;ff=false;haptic("success");persist();toast("Flashcard added ✓");draw();
+    };
     const fcard=$("fc-card");
     if(fcard){
       let sx=0;
@@ -1294,6 +1342,7 @@ function vSat(){
   let secs=0, timerId=null, responses={}, graded={}, flagged={}, finished=false, lastReport=null;
 
   function stopTimer(){if(timerId){clearInterval(timerId);timerId=null;}}
+  CLEANUP_FN=stopTimer;
   function startFormat(fmt){
     stopTimer();
     activeFmt=fmt; idx=0; responses={}; graded={}; flagged={}; finished=false; lastReport=null; ref=false; calc=false;
@@ -1633,7 +1682,7 @@ function openAcct(){
       <div class="sp" style="padding-top:10px;border-top:1px solid var(--bdr)">
         <div class="row" style="gap:6px">
           <button type="button" id="alo" class="btn bo sm" style="color:var(--red);border-color:#fecaca">Sign Out</button>
-          ${IS_HTTP?`<a href="/api/export" class="btn bo sm" download>Export JSON</a>`:""}
+          ${IS_HTTP?`<a href="/api/export" class="btn bo sm" download>Export</a><label class="btn bo sm" style="cursor:pointer">Import<input id="aimp" type="file" accept="application/json" style="display:none"/></label>`:""}
         </div>
         <button class="btn bp sm">Save</button>
       </div>
@@ -1652,7 +1701,19 @@ function openAcct(){
       STATE.user.classes.forEach(s=>{if(!STATE.enrollments.includes(s))STATE.enrollments.unshift(s);});
       persist();$("modal").classList.add("hide");toast("Classes & Honors levels saved ✓");route();
     };
+    const aimp=$("aimp");
+    if(aimp)aimp.onchange=async e=>{
+      const f=e.target.files?.[0];if(!f)return;
+      try{
+        const data=JSON.parse(await f.text());
+        const r=await apiPost("/api/import",data);
+        if(!r.ok){toast(r.data.error||"Import failed");return;}
+        STATE=r.data.state;try{localStorage.setItem(CACHE_KEY,JSON.stringify(STATE));}catch{}
+        $("modal").classList.add("hide");toast("Backup restored ✓");updateHdr();route();
+      }catch{toast("Invalid JSON backup file");}
+    };
     $("alo").onclick=async()=>{
+      if(pomoRun){clearInterval(pomoId);pomoRun=false;pomoSec=25*60;drawPomo();}
       if(IS_HTTP)await fetch("/api/logout",{method:"POST"}).catch(()=>{});
       else localStorage.removeItem(LOCAL_CUR);
       localStorage.removeItem(CACHE_KEY);
@@ -1729,7 +1790,9 @@ $("gsearch").onkeydown=e=>{if(e.key==="Enter"&&$("gsearch").value.trim()){$("sdr
 document.onclick=e=>{if(!$("swrap").contains(e.target))$("sdrop").classList.add("hide");};
 
 function route(){
+  if(CLEANUP_FN){try{CLEANUP_FN();}catch{}CLEANUP_FN=null;}
   if(!STATE){showGate("login");return;}
+  touchDailyProgress();
   $("gate").classList.add("hide"); $("shell").classList.remove("hide"); $("sdrop").classList.add("hide"); $("swrap").classList.remove("mopen");
   const [p,q]=(location.hash||"#home").slice(1).split("?"), pts=p.split("/").filter(Boolean), base=pts[0]||"home", qs=new URLSearchParams(q||"");
   document.querySelectorAll("#pnav .nl, #ios-bar .ios-tab").forEach(a=>a.classList.toggle("on",a.dataset.r===base||(a.dataset.r==="courses"&&(base==="course"||base==="lesson"))));

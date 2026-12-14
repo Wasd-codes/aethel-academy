@@ -82,7 +82,14 @@ const cookieHeader = (val, maxAge) =>
 const readJson = (req) =>
   new Promise((resolve, reject) => {
     let body = "";
-    req.on("data", (c) => { body += c; if (body.length > 2_000_000) reject(new Error("Too large")); });
+    req.on("error", reject);
+    req.on("data", (c) => {
+      body += c;
+      if (body.length > 2_000_000) {
+        req.destroy();
+        reject(new Error("Payload too large"));
+      }
+    });
     req.on("end", () => { try { resolve(body ? JSON.parse(body) : {}); } catch { resolve({}); } });
   });
 
@@ -125,7 +132,7 @@ initDb().then((db) => {
       if (req.method === "POST" && urlPath === "/api/signup") {
         const { email, password, state } = await readJson(req);
         const norm = String(email || "").trim().toLowerCase();
-        if (!norm || !password || String(password).length < 6 || !state) {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(norm) || !password || String(password).length < 6 || !state || typeof state !== "object") {
           return sendJson(res, 400, { error: "Valid email and password (6+ chars) required." });
         }
         if (await db.get("SELECT email FROM users WHERE email = ?", [norm])) {
@@ -160,9 +167,21 @@ initDb().then((db) => {
         const email = await getAuthedEmail(req);
         if (!email) return sendJson(res, 401, { error: "Authentication required." });
         const { state } = await readJson(req);
-        if (!state) return sendJson(res, 400, { error: "Missing state." });
+        if (!state || typeof state !== "object") return sendJson(res, 400, { error: "Missing state." });
         await db.run("UPDATE users SET state_json = ?, updated_at = ? WHERE email = ?", [JSON.stringify(state), new Date().toISOString(), email]);
         return sendJson(res, 200, { ok: true });
+      }
+      if (req.method === "POST" && urlPath === "/api/import") {
+        const email = await getAuthedEmail(req);
+        if (!email) return sendJson(res, 401, { error: "Authentication required." });
+        const payload = await readJson(req);
+        const imported = payload.state || payload;
+        if (!imported || typeof imported !== "object" || !imported.user) {
+          return sendJson(res, 400, { error: "Invalid backup file format." });
+        }
+        imported.user.email = email;
+        await db.run("UPDATE users SET state_json = ?, updated_at = ? WHERE email = ?", [JSON.stringify(imported), new Date().toISOString(), email]);
+        return sendJson(res, 200, { ok: true, state: imported });
       }
       if (req.method === "GET" && urlPath === "/api/export") {
         const email = await getAuthedEmail(req);
