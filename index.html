@@ -107,7 +107,7 @@ a{color:inherit;text-decoration:none}button,input,select{font:inherit}button{cur
 .tmsgs{max-height:360px;min-height:220px;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#fff}
 .mb{max-width:90%;padding:10px 13px;border-radius:10px;font-size:13px;white-space:pre-line;line-height:1.55}.mu{align-self:flex-end;background:var(--blue);color:#fff}.ma{align-self:flex-start;background:#f8fafc;border:1px solid var(--bdr)}
 .mback{position:fixed;inset:0;background:rgba(15,23,42,.38);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100}
-.mbox{background:#fff;border-radius:14px;width:100%;max-width:420px;border:1px solid var(--bdr);overflow:hidden;box-shadow:0 12px 36px rgba(15,23,42,.12)}
+.mbox{background:#fff;border-radius:14px;width:100%;max-width:480px;border:1px solid var(--bdr);overflow:hidden;box-shadow:0 12px 36px rgba(15,23,42,.12);max-height:90vh;overflow-y:auto}
 table.dt{width:100%;border-collapse:collapse;font-size:13px}table.dt th,table.dt td{padding:9px 12px;border-bottom:1px solid var(--bdr);text-align:left}table.dt th{background:#f8fafc;color:var(--ink2)}
 .ftr{margin-top:72px;border-top:1px solid var(--bdr);background:#fff;color:var(--muted);padding:28px 0;font-size:12.5px}
 @media(max-width:960px){.g4,.g3{grid-template-columns:repeat(2,1fr)}.g12>*{grid-column:span 12!important}.lside{display:none}.lshell{flex-direction:column}.ltutor{width:100%;position:static;border-left:none;border-top:1px solid var(--bdr)}}
@@ -179,9 +179,12 @@ let STATE=null, SAVE_TIMER=null;
 const LOCAL_ACCTS="aethel_local_accts_v3", LOCAL_CUR="aethel_local_cur_v3";
 const blankState=u=>({
   user:u,
-  enrollments:(u.classes&&u.classes.length)?[...u.classes]:((u.grade.includes("College")||u.grade.includes("Medical")||u.goal.toLowerCase().includes("mcat"))?["biochemistry","pharmacology","mcat-bbls"]:["biology","algebra-2","sat-math"]),
+  enrollments:(u.classes&&u.classes.length)?[...u.classes]:((u.grade.includes("College")||u.grade.includes("Medical")||u.goal.toLowerCase().includes("mcat"))?["biochemistry","pharmacology","mcat-bbls"]:["world-history-2","english","biology","algebra-2"]),
   lastLesson:{}, lessonStatus:{}, skillMastery:{}, bookmarks:[], notes:{}, examHistory:[], todayMin:0, chats:{}
 });
+const getTier=slug=>(STATE?.user?.classTiers?.[slug])||"";
+const tierBadge=slug=>{const t=getTier(slug);return(t==="Honors"||t==="AP")?` <span class="tag tt" style="font-size:10.5px;padding:2px 7px;vertical-align:middle">${t}</span>`:"";};
+const NINTH_HONORS_PRESET={grade:"Grade 9",classes:["world-history-2","english","biology","algebra-2"],tiers:{"world-history-2":"Honors","english":"Honors","biology":"Honors","algebra-2":"Standard"}};
 
 let TOAST_TMR=null;
 function toast(msg){
@@ -330,9 +333,10 @@ function getStretchCourses(){
 }
 
 const POPULAR_CLASSES=[
-  "algebra-1","geometry","algebra-2","precalculus","calculus","statistics",
-  "biology","chemistry","physics","anatomy-and-physiology",
-  "english","writing","world-history","us-history","economics",
+  "world-history-2","english","biology","algebra-2",
+  "algebra-1","geometry","precalculus","calculus","statistics",
+  "chemistry","physics","anatomy-and-physiology",
+  "world-history","us-history","writing","economics",
   "python","computer-science","sat-math","sat-reading-and-writing",
   "biochemistry","organic-chemistry","human-physiology","pharmacology","mcat-bbls"
 ];
@@ -378,31 +382,38 @@ const mkCourse=([slug,title,cat,grades,lvl,std,desc,,nxt,,units,med])=>({
 });
 
 const COURSES=[
-  ["biology","Biology","Science",["Grade 9","Grade 10"],"Grades 9–10","CCSS / NGSS","Life from water chemistry and macromolecules to cell biology, energetics, and genetics.",[],["chemistry","anatomy-and-physiology","biochemistry"],42,[
+  ["biology","Biology (Bio)","Science",["Grade 9","Grade 10"],"Grades 9–10 · SOL / Honors","VA SOL Bio / NGSS","Cell biology, biochemistry, energetics, genetics, evolution, and ecology (Standard & Honors depth).",[],["chemistry","anatomy-and-physiology","biochemistry"],42,[
     ["Chemistry of Life","Atomic bonding, water polarity, and biological macromolecules.",["Introduction to Biology","Atoms and Molecules","Properties of Water","Biological Macromolecules","Carbohydrates","Lipids","Proteins","Nucleic Acids","Unit Practice"],"bio.water"],
     ["Cell Biology","Prokaryotic/eukaryotic cells, organelles, membranes, transport, and signaling.",["Prokaryotic and Eukaryotic Cells","Cell Organelles","Cell Membranes","Membrane Transport","Cell Communication","Unit Practice"],"bio.cells"],
     ["Cellular Energetics","Enzymes, ATP coupling, cellular respiration, photosynthesis, and metabolism.",["Enzymes","Cellular Respiration","ATP","Photosynthesis","Metabolism"],"biochem.mm"],
-    ["Genetics & Gene Expression","DNA replication, transcription, translation, and Mendelian inheritance.",["DNA Replication","Transcription and Translation","Mendelian Genetics"],"bio.cells"]
+    ["Genetics & Gene Expression","DNA replication, transcription, translation, and Mendelian inheritance.",["DNA Replication","Transcription and Translation","Mendelian Genetics","Unit Practice"],"bio.cells"],
+    ["Evolution & Ecology","Natural selection, speciation, phylogenetic trees, and ecosystem dynamics.",["Natural Selection & Speciation","Phylogeny & Classification","Ecosystems & Population Dynamics","Unit Practice"],"bio.water"]
   ]],
   ["pre-algebra","Pre-Algebra","Mathematics",["Grade 9"],"Grade 9","CCSS / NGSS","Ratios, percents, exponents, and two-step equations.",[],["algebra-1"],24,[["Ratios & Percents","Proportional reasoning.",["Ratios and Unit Rates","Percent Change","Unit Practice"],"math.alg1"],["Exponents & Equations","Powers and linear equations.",["Properties of Exponents","Two-Step Equations","Unit Practice"],"math.alg1"]]],
-  ["algebra-1","Algebra I","Mathematics",["Grade 9"],"Grade 9","CCSS / NGSS","Linear equations, inequalities, systems, functions, and quadratics.",["pre-algebra"],["geometry","algebra-2","sat-math"],36,[["Linear Equations","Slope-intercept and inequalities.",["Solving Linear Equations","Slope and Rate of Change","Unit Practice"],"math.alg1"],["Systems & Quadratics","Elimination and quadratic roots.",["Systems of Equations","Factoring Quadratics","Unit Practice"],"sat.lin"]]],
-  ["geometry","Geometry","Mathematics",["Grade 9","Grade 10"],"Grades 9–10","CCSS / NGSS","Proofs, triangle congruence, similarity, right-triangle trig, and circles.",["algebra-1"],["algebra-2","trigonometry"],34,[["Congruence & Similarity","Rigid motions and similarity.",["Angles and Parallel Lines","Triangle Congruence","Unit Practice"],"math.alg1"],["Right Triangles & Circles","Trig ratios and circle equations.",["Right Triangle Trigonometry","Circle Theorems","Unit Practice"],"sat.quad"]]],
-  ["algebra-2","Algebra II","Mathematics",["Grade 10","Grade 11"],"Grades 10–11","CCSS / NGSS","Polynomials, exponentials, and logarithms—unlocking SAT, Chemistry pH, Calculus, and PK.",["algebra-1","geometry"],["precalculus","chemistry","sat-math"],38,[["Polynomials & Complex Numbers","Discriminants and zeros.",["Complex Numbers & Discriminants","Polynomial Zeros","Unit Practice"],"sat.quad"],["Exponential & Logarithmic Functions","First-order decay and log laws.",["Exponential Models","Logarithmic Functions","Solving Log Equations","Unit Practice"],"math.log"]]],
+  ["algebra-1","Algebra 1 (Alg 1)","Mathematics",["Grade 9"],"Grade 9","CCSS / VA SOL","Linear equations, inequalities, systems, functions, and quadratics.",["pre-algebra"],["geometry","algebra-2","sat-math"],36,[["Linear Equations","Slope-intercept and inequalities.",["Solving Linear Equations","Slope and Rate of Change","Unit Practice"],"math.alg1"],["Systems & Quadratics","Elimination and quadratic roots.",["Systems of Equations","Factoring Quadratics","Unit Practice"],"sat.lin"]]],
+  ["geometry","Geometry","Mathematics",["Grade 9","Grade 10"],"Grades 9–10","CCSS / VA SOL","Proofs, triangle congruence, similarity, right-triangle trig, and circles.",["algebra-1"],["algebra-2","trigonometry"],34,[["Congruence & Similarity","Rigid motions and similarity.",["Angles and Parallel Lines","Triangle Congruence","Unit Practice"],"math.alg1"],["Right Triangles & Circles","Trig ratios and circle equations.",["Right Triangle Trigonometry","Circle Theorems","Unit Practice"],"sat.quad"]]],
+  ["algebra-2","Algebra 2 (Alg 2)","Mathematics",["Grade 9","Grade 10","Grade 11"],"Grades 9–11 · Accelerated","VA SOL Alg II / CCSS","Polynomials, rational/radical functions, exponentials, and logarithms—unlocking Precalc, Chem, and SAT Math.",["algebra-1","geometry"],["precalculus","chemistry","sat-math"],38,[["Polynomials & Complex Numbers","Discriminants, complex roots, and factoring.",["Complex Numbers & Discriminants","Polynomial Zeros & End Behavior","Rational & Radical Functions","Unit Practice"],"sat.quad"],["Exponential & Logarithmic Functions","Growth/decay models and logarithmic laws.",["Exponential Models","Logarithmic Functions","Solving Log Equations","Unit Practice"],"math.log"]]],
   ["trigonometry","Trigonometry","Mathematics",["Grade 10","Grade 11"],"Grades 10–11","CCSS / NGSS","Radians, unit circle, sinusoids, identities, and triangle laws.",["geometry","algebra-2"],["precalculus","physics"],24,[["Unit Circle & Waves","Radians and graphing.",["Radians and Unit Circle","Sine and Cosine Waves","Unit Practice"],"math.log"],["Identities & Laws","Trig identities and Sines/Cosines.",["Fundamental Identities","Law of Sines and Cosines","Unit Practice"],"math.log"]]],
   ["precalculus","Precalculus","Mathematics",["Grade 11","Grade 12"],"Grades 11–12","CCSS / NGSS","Advanced functions, vectors, matrices, polar curves, and limits.",["algebra-2","trigonometry"],["calculus","statistics"],36,[["Functions & Conics","Inverses, conics, and polar.",["Function Inverses","Conic Sections","Unit Practice"],"math.log"],["Vectors, Matrices & Limits","Linear algebra and limits.",["Vectors and Matrices","Intro to Limits","Unit Practice"],"math.calc"]]],
   ["calculus","Calculus","Mathematics",["Grade 11","Grade 12","College / Pre-Med"],"Advanced HS / College","CCSS / NGSS","Limits, derivatives, optimization, integration, and decay ODEs.",["precalculus","algebra-2"],["physics","pharmacokinetics"],48,[["Limits & Derivatives","Instantaneous rate of change.",["Evaluating Limits","Derivative as Rate of Change","Chain Rule & Optimization","Unit Practice"],"math.calc"],["Integration & ODEs","FTC and separable differential equations.",["Fundamental Theorem of Calculus","Separable Differential Equations","Unit Practice"],"math.calc"]]],
   ["statistics","Statistics","Mathematics",["Grade 11","Grade 12","College / Pre-Med"],"HS / College","CCSS / NGSS","Distributions, probability, Bayes' theorem, confidence intervals, and p-values.",["algebra-2"],["mcat-psbb","pharmacology"],34,[["Data & Probability","Normal models and Bayes.",["Normal Distributions","Conditional Probability & Bayes","Unit Practice"],"math.log"],["Statistical Inference","Experimental design and hypothesis tests.",["Confidence Intervals","Hypothesis Testing & P-Values","Unit Practice"],"math.log"]]],
-  ["chemistry","Chemistry","Science",["Grade 10","Grade 11"],"Grades 10–11","CCSS / NGSS","Atomic bonding, stoichiometry, equilibrium, and Henderson-Hasselbalch buffers.",["algebra-1"],["general-chemistry","organic-chemistry","biochemistry"],40,[["Bonding & Stoichiometry","Periodic trends, VSEPR, and moles.",["Periodic Trends & Polarity","Stoichiometry & Equilibrium","Unit Practice"],"chem.hh"],["Acids, Bases & Buffers","pH, pKa, titrations, and blood buffering.",["pH & Weak Acids","Buffers and Henderson-Hasselbalch","Unit Practice"],"chem.hh"]]],
+  ["chemistry","Chemistry (Chem)","Science",["Grade 10","Grade 11"],"Grades 10–11","VA SOL Chem / NGSS","Atomic bonding, stoichiometry, equilibrium, and Henderson-Hasselbalch buffers.",["algebra-1"],["general-chemistry","organic-chemistry","biochemistry"],40,[["Bonding & Stoichiometry","Periodic trends, VSEPR, and moles.",["Periodic Trends & Polarity","Stoichiometry & Equilibrium","Unit Practice"],"chem.hh"],["Acids, Bases & Buffers","pH, pKa, titrations, and blood buffering.",["pH & Weak Acids","Buffers and Henderson-Hasselbalch","Unit Practice"],"chem.hh"]]],
   ["physics","Physics","Science",["Grade 11","Grade 12"],"Grades 11–12","CCSS / NGSS","Mechanics, energy, Poiseuille fluid dynamics, circuits, waves, and optics.",["algebra-2","trigonometry"],["mcat-cpbs","calculus"],44,[["Mechanics & Energy","Kinematics, forces, and momentum.",["Kinematics & Newtons Laws","Work, Energy & Momentum","Unit Practice"],"mcat.cpbs"],["Fluids, Circuits & Optics","Hemodynamics, DC circuits, and lenses.",["Fluid Statics and Poiseuille Flow","DC Circuits & Optics","Unit Practice"],"mcat.cpbs"]]],
   ["environmental-science","Environmental Science","Science",["Grade 9","Grade 10","Grade 11"],"Grades 9–11","CCSS / NGSS","Ecosystems, biogeochemical cycles, climate forcing, and sustainability.",["biology"],["chemistry"],28,[["Ecosystems & Cycles","Trophic energy and nutrient cycling.",["Energy Flow & Carbon Cycle","Population Dynamics","Unit Practice"],"bio.water"],["Global Systems","Climate, water toxicology, and energy.",["Climate Forcing","Water Quality & Renewables","Unit Practice"],"bio.water"]]],
   ["anatomy-and-physiology","Anatomy and Physiology","Science",["Grade 11","Grade 12","College / Pre-Med"],"HS / Pre-Med","Established Consensus","Tissue architecture, action potentials, cardiac hemodynamics, renal, and endocrine systems.",["biology"],["human-anatomy","human-physiology"],40,[["Tissues & Neural Control","Homeostasis, muscles, and neurons.",["Homeostasis & Tissues","Neurons & Action Potentials","Unit Practice"],"bio.cells"],["Organ Systems","Cardiopulmonary, renal, and endocrine.",["Cardiovascular Hemodynamics","Renal & Endocrine Feedback","Unit Practice"],"bio.cells"]],1],
-  ["english","English","Humanities",["Grade 9","Grade 10","Grade 11","Grade 12"],"Grades 9–12","CCSS / NGSS","Rhetorical analysis, academic argumentation, and synthesis.",[],["writing","sat-reading-and-writing"],34,[["Rhetoric & Synthesis","Claims, tone, and evidence.",["Analyzing Claims & Tone","Evidence-Based Synthesis","Unit Practice"],"mcat.cars"]]],
+  ["english","English 9","Humanities",["Grade 9","Grade 10"],"Grades 9–10 · SOL / Honors","VA SOL Eng 9 / CCSS","Literary analysis, rhetorical craft, grammar, academic argumentation, and research writing.",[],["writing","literature","sat-reading-and-writing"],34,[["Literary Analysis & Theme","Close reading, characterization, and figurative craft.",["Analyzing Claims & Tone","Literary Devices & Theme","Unit Practice"],"eng.hon"],["Rhetoric, Argument & Synthesis","Defensible theses, counterarguments, and evidence.",["Rhetorical Appeals & Craft","Evidence-Based Synthesis","Unit Practice"],"sat.rw"]]],
   ["grammar","Grammar","Humanities",["Grade 9","Grade 10"],"Grades 9–10","CCSS / NGSS","Clause boundaries, punctuation, agreement, modifiers, and parallelism.",[],["writing","grammar-and-standard-english-conventions"],20,[["Clauses & Syntax","Boundaries, semicolons, and modifiers.",["Clause Boundaries & Punctuation","Agreement & Modifiers","Unit Practice"],"sat.rw"]]],
   ["writing","Writing","Humanities",["Grade 9","Grade 10","Grade 11","Grade 12"],"Grades 9–12","CCSS / NGSS","Defensible theses, transitions, scientific prose, and editing.",["grammar"],["sat-reading-and-writing","mcat-cars"],24,[["Argument & Prose","Cohesion and evidence integration.",["Crafting Claims & Transitions","Scientific & Expository Prose","Unit Practice"],"mcat.cars"]]],
   ["literature","Literature","Humanities",["Grade 10","Grade 11","Grade 12"],"Grades 10–12","CCSS / NGSS","Poetry, drama, world fiction, figurative craft, and literary criticism.",["english"],["reading-comprehension"],28,[["Poetry & Fiction","Volta, metaphor, and perspective.",["Poetic Structure & Symbolism","Narrative Point of View","Unit Practice"],"mcat.cars"]]],
   ["reading-comprehension","Reading Comprehension","Humanities",["Grade 9","Grade 10","Grade 11","Grade 12"],"Grades 9–12","CCSS / NGSS","Active passage mapping, textual evidence, and logical inference.",[],["sat-reading-comprehension","mcat-cars"],22,[["Evidence & Inference","Argument mapping and paired texts.",["Mapping Arguments & Evidence","Logical Inferences","Unit Practice"],"mcat.cars"]]],
-  ["world-history","World History","Humanities",["Grade 9","Grade 10"],"Grades 9–10","CCSS / NGSS","Global trade networks, Scientific Revolution, industrialization, and modern history.",[],["us-history","government"],34,[["Global Networks to Modern Era","Primary-source causation.",["Trade Networks & Enlightenment","Industrial & Modern World","Unit Practice"],"mcat.cars"]]],
-  ["us-history","US History","Humanities",["Grade 11"],"Grade 11","CCSS / NGSS","Constitutional origins, Civil War, Reconstruction, New Deal, and Civil Rights.",["world-history"],["government","economics"],34,[["Founding to Modern America","Constitutional and social shifts.",["Constitution & Civil War","New Deal & Civil Rights","Unit Practice"],"mcat.cars"]]],
+  ["world-history-2","World History II (WH2)","Humanities",["Grade 9","Grade 10"],"Grades 9–10 · VA SOL WHII","VA SOL WHII / Honors","1500 AD to Present: Renaissance, Reformation, Exploration, Enlightenment, Industrialization, World Wars, and Cold War.",["world-history"],["us-history","government","sat-reading-and-writing"],38,[
+    ["Renaissance, Reformation & Empires (1500s)","Humanism, Protestant Reformation, and major 1500s world empires.",["Renaissance Humanism & Printing Press","Protestant & Counter-Reformation","Ottoman, Mughal & East Asian Empires","Unit Practice"],"hist.wh2"],
+    ["Exploration, Absolutism & Enlightenment","Columbian Exchange, absolute monarchs, Scientific Revolution, and revolutions.",["Age of Discovery & Columbian Exchange","Absolutism & English Civil War","Scientific Revolution & Enlightenment","French Revolution & Napoleon","Unit Practice"],"hist.wh2"],
+    ["Industrialization, Imperialism & World Wars","Factory system, global imperialism, WWI, interwar crises, and WWII.",["Industrial Revolution & Economic Systems","19th-Century Imperialism & Nationalism","World War I & Treaty of Versailles","Interwar Crisis & World War II","Unit Practice"],"hist.wh2"],
+    ["Cold War & Contemporary World","Containment, proxy conflicts, decolonization, and globalization.",["Cold War Containment & Proxy Conflicts","Decolonization & Independence Movements","Globalization & Modern World","Unit Practice"],"hist.wh2"]
+  ]],
+  ["world-history","World History I (WH1)","Humanities",["Grade 9"],"Grade 9 · Prehistory–1500","VA SOL WHI","Prehistory to 1500 AD: River valley civilizations, Greece & Rome, Silk Road, and the Middle Ages.",[],["world-history-2","us-history"],34,[["Ancient to Medieval World","Early civilizations, classical empires, and trade routes.",["River Valleys & Classical Empires","Trade Networks & Medieval Era","Unit Practice"],"hist.wh2"]]],
+  ["us-history","US History (VA & US)","Humanities",["Grade 11"],"Grade 11","VA SOL / AP USH","Constitutional origins, Civil War, Reconstruction, New Deal, and Civil Rights.",["world-history-2"],["government","economics"],34,[["Founding to Modern America","Constitutional and social shifts.",["Constitution & Civil War","New Deal & Civil Rights","Unit Practice"],"mcat.cars"]]],
   ["government","Government","Humanities",["Grade 12"],"Grade 12","CCSS / NGSS","Federalism, separation of powers, judicial review, civil liberties, and policy.",["us-history"],["economics"],24,[["Constitutional Governance","Branches, courts, and rights.",["Separation of Powers","Civil Liberties & Policy","Unit Practice"],"mcat.cars"]]],
   ["economics","Economics","Humanities",["Grade 12"],"Grade 12","CCSS / NGSS","Supply/demand, elasticity, market structures, GDP, inflation, and monetary policy.",["algebra-1"],["statistics"],26,[["Micro & Macroeconomics","Markets and fiscal/monetary tools.",["Supply, Demand & Elasticity","GDP, Inflation & Policy","Unit Practice"],"math.alg1"]]],
   ["programming-fundamentals","Programming Fundamentals","Computer Science",["Grade 9","Grade 10"],"Grades 9–10","CCSS / NGSS","Variables, conditionals, loops, functions, and systematic debugging.",["algebra-1"],["python","computer-science"],26,[["Control Flow & Functions","Modular coding fundamentals.",["Variables, Logic & Loops","Functions & Debugging","Unit Practice"],"math.alg1"]]],
@@ -455,6 +466,32 @@ function cProg(c){
 
 // --- QUESTION BANK & FLASHCARDS ---
 const QS=[
+  {id:"q-wh2-1",c:"world-history-2",sk:"hist.wh2",sn:"WH2 Enlightenment & Revolutions",tp:"Enlightenment Causation (WH2 Honors)",cat:"Humanities",ty:"mcq",df:2,
+   pt:"World History II Honors — Primary Source Reasoning",px:"John Locke argued in Two Treatises of Government (1689) that political authority derives from the consent of the governed to protect natural rights—life, liberty, and property—and that citizens may alter or abolish a government that violates that contract.",
+   pr:"Which 18th-century development most directly applied Locke's social contract theory?",
+   ch:["Louis XIV's centralization of absolute power at Versailles","The American Declaration of Independence and French Declaration of the Rights of Man","The Treaty of Tordesillas dividing New World trade routes","Otto von Bismarck's Realpolitik unification of Germany"],ok:"1",
+   wf:{"0":"Louis XIV embodied divine-right absolutism, the exact opposite of Locke's consent of the governed.","2":"The Treaty of Tordesillas (1494) predated the Enlightenment by two centuries.","3":"Bismarck's Realpolitik was 19th-century pragmatic nationalism, not Lockean natural-rights contract theory."},
+   ex:"Both the U.S. Declaration of Independence (1776) and France's Declaration of the Rights of Man (1789) explicitly grounded sovereignty in natural rights and consent of the governed.",
+   st:["Identify Locke's core claim: natural rights + consent of the governed.","Match to democratic revolutions of the late 1700s (American & French)."],pre:{t:"Scientific Revolution & Enlightenment",h:"#lesson/world-history-2/scientific-revolution-enlightenment"}},
+  {id:"q-wh2-2",c:"world-history-2",sk:"hist.wh2",sn:"WH2 Industrialization & Cold War",tp:"Cold War Containment (WH2 Honors)",cat:"Humanities",ty:"mcq",df:3,
+   pr:"How did the Marshall Plan (1948) advance the U.S. Cold War strategy of containment in Western Europe?",
+   ch:["By funding rapid economic recovery to stabilize democracies and curb the appeal of communist parties","By annexing Eastern European states into NATO","By isolating Western Europe from international trade","By replacing the United Nations with a single European parliament"],ok:"0",
+   wf:{"1":"NATO was a defensive alliance of Western democracies, not an annexation of Eastern Europe.","2":"The Marshall Plan expanded Western trade and industrial integration.","3":"It was an economic aid program, not a political replacement for the UN."},
+   ex:"George Marshall recognized that postwar poverty fueled political extremism; $13B in U.S. recovery aid rebuilt Western European economies and anchored democratic alliances.",
+   st:["Connect containment to preventing Soviet/communist expansion.","Link economic stability in Western Europe to political resilience."],pre:{t:"Cold War Containment & Proxy Conflicts",h:"#lesson/world-history-2/cold-war-containment-proxy-conflicts"}},
+  {id:"q-eng-1",c:"english",sk:"eng.hon",sn:"English 9 Honors Rhetoric",tp:"Rhetorical Craft & Counterargument",cat:"Humanities",ty:"mcq",df:2,
+   pt:"English 9 Honors — Rhetorical Analysis",px:"While critics contend that public libraries are obsolete in an era of smartphones, over 60% of low-income households still rely on library broadband for homework, job applications, and telehealth—making libraries indispensable civic infrastructure rather than relics.",
+   pr:"What is the primary rhetorical function of the opening clause ('While critics contend...')?",
+   ch:["To concede an opposing viewpoint before refuting it with quantitative evidence","To shift the essay's topic from libraries to smartphone manufacturing","To appeal exclusively to personal emotion without data","To summarize the author's final conclusion in advance"],ok:"0",
+   wf:{"1":"Smartphones are mentioned only to frame the counterargument.","2":"The sentence pairs the concession directly with a 60% statistic (logos).","3":"It introduces the counterargument, not a summary of the conclusion."},
+   ex:"Acknowledging the counterargument ('While critics contend...') builds ethos (fair-mindedness) and sharpens the contrast with the statistical rebuttal.",
+   st:["Spot the subordinating concession marker 'While critics contend...'.","Notice how the main clause refutes it with concrete data (60%)."],pre:{t:"Rhetorical Appeals & Craft",h:"#lesson/english/rhetorical-appeals-craft"}},
+  {id:"q-bio-hon",c:"biology",sk:"bio.cells",sn:"Bio Honors Genetics & Membranes",tp:"Osmosis & Tonicity (Bio Honors)",cat:"Science",ty:"mcq",df:3,
+   pr:"A red blood cell (internal solute concentration ~0.9% NaCl) is placed into a 3.0% NaCl hypertonic solution. What occurs at the cellular level, and why?",
+   ch:["Water moves out of the cell by osmosis down its water-potential gradient, causing the cell to crenate (shrivel)","Sodium ions rush into the cell until it lyses (bursts)","Water moves into the cell because water follows lower solute concentration","No net movement occurs because the plasma membrane is impermeable to water"],ok:"0",
+   wf:{"1":"The membrane is selectively permeable; water—not bulk NaCl—moves rapidly through aquaporins.","2":"Water moves toward HIGHER solute concentration (lower water potential).","3":"Water crosses membranes freely via osmosis and aquaporins."},
+   ex:"In a 3.0% hypertonic solution, extracellular solute is higher (lower water potential), so net water diffuses out of the 0.9% cell, causing crenation.",
+   st:["Compare solute: 0.9% inside vs 3.0% outside (hypertonic).","Water diffuses toward higher solute → out of the cell → crenation."],pre:{t:"Membrane Transport",h:"#lesson/biology/membrane-transport"}},
   {id:"q-water",c:"biology",sk:"bio.water",sn:"Water & Hydrogen Bonding",tp:"Specific Heat of Water",cat:"Science",ty:"mcq",df:1,
    pr:"Coastal climates experience smaller day/night temperature swings than inland deserts. Which property of water best explains this?",
    ch:["Nonpolar covalent O–H bonds","Extensive intermolecular hydrogen bonding creating high specific heat","Low heat of vaporization","Ice being denser than liquid water"],ok:"1",
@@ -560,10 +597,12 @@ const QS=[
 ];
 
 const CARDS=[
-  ["math.log","Math","Why does 0.693 appear in every first-order half-life formula?","Setting C(t½)=½C₀ in C₀·e^(−kt) gives e^(−k·t½)=0.5 → t½ = ln(2)/k ≈ 0.693/k."],
+  ["hist.wh2","WH2 Honors","How did Gutenberg's printing press (c. 1440) accelerate both the Renaissance and the Protestant Reformation?","Mass-produced vernacular texts broke Church monopoly on literacy, spreading humanist ideas and Luther's 95 Theses across Europe within weeks."],
+  ["eng.hon","English 9 Honors","What makes an Honors-level thesis stronger than a topic statement?","It makes a specific, defensible claim with a 'because/although' tension (concession + line of reasoning) rather than merely summarizing plot or facts."],
+  ["bio.cells","Bio Honors","Contrast competitive vs. noncompetitive enzyme inhibition on Km and Vmax.","Competitive raises apparent Km with unchanged Vmax (overcome by high [S]); noncompetitive lowers Vmax with unchanged Km."],
+  ["math.log","Alg 2 / Math","Why does 0.693 appear in every first-order half-life formula?","Setting C(t½)=½C₀ in C₀·e^(−kt) gives e^(−k·t½)=0.5 → t½ = ln(2)/k ≈ 0.693/k."],
   ["bio.water","Biology","Why does solid ice float on liquid water?","Each H₂O locks into 4 stable hydrogen bonds in an open hexagonal lattice (0.917 g/mL), less dense than liquid water."],
   ["chem.hh","Chemistry","When is weak-acid aspirin (pKa 3.5) lipid-permeable?","When pH < pKa (stomach pH 1.5 → neutral HA dominates 100:1). In blood (pH 7.4) it ionizes to charged A⁻."],
-  ["biochem.mm","Biochemistry","How does a competitive inhibitor shift Km and Vmax?","Apparent Km increases while Vmax stays unchanged because saturating [S] outcompetes the inhibitor."],
   ["pharm.pk","Pharmacology","State the PK half-life formula and steady-state rule.","t½ = (0.693 × Vd) / CL. Reaching ~94–97% steady state takes 4–5 half-lives regardless of dosing rate."]
 ];
 
@@ -571,18 +610,20 @@ const CARDS=[
 function tutorReply(msg,mode,ctx){
   const m=msg.toLowerCase(), t=(ctx||"").toLowerCase();
   if(/should i take|my dose|prescribe|diagnose my/.test(m)) return "Educational Boundary: I cannot give personal medical advice, diagnoses, or dosing instructions. Please consult a licensed clinician or pharmacist.\n\nI can gladly explain the textbook scientific or pharmacokinetic mechanism instead.";
-  if(mode==="practice"||/practice|quiz me/.test(m)) return `Fresh Practice Problem (${ctx||"Study"}):\n${t.includes("pharm")?"A first-order drug has Vd = 50 L and CL = 6.93 L/hr. Compute t½ and hours to ~94% steady state. Hint: simplify 0.693/6.93 first.":t.includes("alg")||t.includes("log")?"Solve log₃(x+2) + log₃(3) = 4. First step: which log law combines the left side?":`If the governing parameter in ${ctx||"this topic"} doubles while other factors stay fixed, predict the direction of change and justify why.`}`;
-  if(m.includes("water")||t.includes("water")) return mode==="analogy"?"Analogy: Picture dancers lightly holding hands (hydrogen bonds). Incoming heat must break hands apart before dancers can sprint faster (temperature rise).\n\nCheck: Using that model, why does sweating cool skin so effectively?":"Water Breakdown: Oxygen's electronegativity (3.44 vs H 2.20) + bent 104.5° geometry creates a permanent dipole and hydrogen bonds.\n\nYour Turn: If H₂O were linear (180° like CO₂), what would happen to its polarity?";
-  if(m.includes("log")||t.includes("log")) return "Logarithms: Always translate log_b(y)=x ⟺ b^x=y. Remember log(AB)=log A+log B, and never split log(A+B).\n\nYour Turn: Identify the base, exponent, and domain restriction (argument > 0) in your problem.";
+  if(mode==="practice"||/practice|quiz me/.test(m)) return `Fresh Practice Problem (${ctx||"Study"}):\n${t.includes("world history")||t.includes("wh2")?"WH2 Honors Prompt: Compare one cause of the French Revolution (1789) with one cause of the Industrial Revolution in Britain. Which structural factor (fiscal/political vs. geographic/economic) mattered more, and why?":t.includes("english")?"English 9 Honors Prompt: Draft a 1-sentence thesis using 'Although [counterargument], [claim] because [line of reasoning]' for a text you're reading. I'll critique its precision.":t.includes("pharm")?"A first-order drug has Vd = 50 L and CL = 6.93 L/hr. Compute t½ and hours to ~94% steady state. Hint: simplify 0.693/6.93 first.":t.includes("alg")||t.includes("log")?"Solve log₃(x+2) + log₃(3) = 4. First step: which log law combines the left side?":`If the governing parameter in ${ctx||"this topic"} doubles while other factors stay fixed, predict the direction of change and justify why.`}`;
+  if(m.includes("wh2")||m.includes("renaissance")||m.includes("enlightenment")||m.includes("cold war")||m.includes("reformation")||t.includes("world history")) return `${mode==="advanced"?"WH2 Honors Causation Lens":"World History II Breakdown"}: Don't just memorize dates—trace **Cause → Turning Point → Long-Term Consequence** (e.g., Printing Press → Reformation → Religious Wars → Rise of Nation-States; Enlightenment → Atlantic Revolutions).\n\nYour Turn: Pick one primary source or event from this unit—what pre-existing condition made it possible, and what changed afterward?`;
+  if(m.includes("thesis")||m.includes("rhetoric")||m.includes("essay")||m.includes("theme")||t.includes("english")) return `${mode==="advanced"?"English 9 Honors Analytical Lens":"English Breakdown"}: Strong literary & rhetorical analysis moves beyond plot summary: **Author's Choice (diction/syntax/imagery) → Effect on Audience → Deeper Theme or Claim**.\n\nYour Turn: Share a quote or thesis sentence—what specific word choice or contrast does the heaviest lifting?`;
+  if(m.includes("water")||t.includes("water")||m.includes("osmosis")||m.includes("cell")) return mode==="analogy"?"Analogy: Picture dancers lightly holding hands (hydrogen bonds). Incoming heat must break hands apart before dancers can sprint faster (temperature rise).\n\nCheck: Using that model, why does sweating cool skin so effectively?":"Bio Honors Breakdown: Structure drives function—whether it's oxygen's 104.5° polar dipole creating H-bonds, or phospholipid bilayers creating selective permeability.\n\nYour Turn: If a red blood cell enters a hypertonic (high-salt) solution, which direction does water move and why?";
+  if(m.includes("log")||t.includes("log")||t.includes("alg")) return "Algebra 2 Mastery: Always translate log_b(y)=x ⟺ b^x=y, check domain restrictions (argument > 0), and use discriminant b²−4ac to classify real vs. complex roots.\n\nYour Turn: What is the base, exponent, and domain restriction in your problem?";
   if(m.includes("half")||m.includes("vd")||m.includes("cl")||t.includes("pharm")) return "Pharmacokinetics: Clearance (CL) and Vd are independent physiological parameters; t½ = 0.693·Vd/CL is derived from them. Steady state always takes 4–5 half-lives.\n\nCheck: If CL drops by 50% (Vd constant), what happens to t½—and should the Loading or Maintenance dose be halved?";
   if(m.includes("henderson")||m.includes("buffer")||t.includes("buffer")) return "Buffers: pH = pKa + log₁₀([A⁻]/[HA]). Every 10× ratio shift moves pH by ±1.0.\n\nCheck: For aspirin (pKa 3.5) in the stomach (pH 1.5), is neutral HA or charged A⁻ dominant?";
   if(m.includes("enzyme")||m.includes("km")||t.includes("enzyme")) return "Enzyme Kinetics: Check Vmax first. Unchanged Vmax with ↑Km = Competitive. Lower Vmax with constant Km = Noncompetitive.\n\nCheck: On a Lineweaver-Burk plot (1/v vs 1/[S]), where do competitive lines intersect?";
-  return `${mode==="foundational"?"Let's simplify to first principles":mode==="analogy"?"Let's build a clear mental analogy":mode==="advanced"?"Let's analyze at exam rigor":"Let's reason step by step"} (${ctx||"Aethel"}):\n1. Identify the known variables or claims.\n2. Name the governing rule connecting them.\n3. Share your first attempt and I'll check it with you.`;
+  return `${mode==="foundational"?"Let's simplify to first principles":mode==="analogy"?"Let's build a clear mental analogy":mode==="advanced"?"Let's analyze at Honors / exam rigor":"Let's reason step by step"} (${ctx||"Aethel"}):\n1. Identify the known variables or claims.\n2. Name the governing rule connecting them.\n3. Share your first attempt and I'll check it with you.`;
 }
 
-function mountTutor(el,key,title){
+function mountTutor(el,key,title,initMode){
   if(!STATE.chats[key])STATE.chats[key]=[];
-  let mode="standard";
+  let mode=initMode||"standard";
   const draw=()=>{
     const msgs=STATE.chats[key];
     el.innerHTML=`<div class="card" style="padding:0;overflow:hidden">
@@ -692,13 +733,13 @@ const app=$("app");
 
 function vHome(){
   const gp=Math.min(100,Math.round(STATE.todayMin/STATE.user.dailyGoalMin*100));
-  const myClasses=(STATE.user.classes&&STATE.user.classes.length?STATE.user.classes:STATE.enrollments).slice(0,3);
+  const myClasses=(STATE.user.classes&&STATE.user.classes.length?STATE.user.classes:STATE.enrollments).slice(0,4);
   const stretch=getStretchCourses();
   app.innerHTML=`
   <section class="band"><div class="wrap" style="max-width:780px;margin:0 auto">
     <h1 class="serif" style="font-size:34px;line-height:1.25;color:var(--navy)">Welcome back, ${E(STATE.user.name.split(" ")[0])}.</h1>
     <p style="margin-top:8px;color:var(--ink2);font-size:16px">Master your current classes — and reach ahead whenever you're ready.</p>
-    <form id="hsf" style="margin-top:20px;display:flex;gap:10px"><input id="hsi" class="inp" style="background:#fff;padding:12px 16px;font-size:15px" placeholder="Search any of 56 courses or lessons..."/><button class="btn bp" style="padding:12px 22px">Search</button></form>
+    <form id="hsf" style="margin-top:20px;display:flex;gap:10px"><input id="hsi" class="inp" style="background:#fff;padding:12px 16px;font-size:15px" placeholder="Search any of ${COURSES.length} courses or lessons..."/><button class="btn bp" style="padding:12px 22px">Search</button></form>
     <div style="margin-top:22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
       <div style="flex:1;min-width:200px">
         <div class="sp meta" style="margin-bottom:5px"><span>Daily goal: <strong style="color:var(--ink)">${STATE.todayMin} / ${STATE.user.dailyGoalMin} min</strong></span><span>${gp}%</span></div>
@@ -711,12 +752,12 @@ function vHome(){
 
   <div class="wrap">
     <section class="sec">
-      <div class="sp" style="margin-bottom:18px"><div><h2 style="font-size:20px;color:var(--navy)">Your Current Classes</h2><p class="meta">Master your current level or test out of units you already know.</p></div><a href="#my-learning" style="font-size:13.5px;font-weight:600;color:var(--blue)">All courses →</a></div>
-      <div class="g g3">${myClasses.map(s=>{const c=getCourse(s);if(!c)return"";const p=cProg(c),rs=STATE.lastLesson[s]||c.units[0].lessons[0].slug,x=getLesCtx(s,rs);return`
+      <div class="sp" style="margin-bottom:18px"><div><h2 style="font-size:20px;color:var(--navy)">Your Current Classes</h2><p class="meta">Master your current level (Standard, Honors, or AP) or test out of units you already know.</p></div><a href="#my-learning" style="font-size:13.5px;font-weight:600;color:var(--blue)">All courses →</a></div>
+      <div class="g ${myClasses.length===4?"g2":"g3"}">${myClasses.map(s=>{const c=getCourse(s);if(!c)return"";const p=cProg(c),rs=STATE.lastLesson[s]||c.units[0].lessons[0].slug,x=getLesCtx(s,rs);return`
         <a href="#lesson/${c.slug}/${x.l.slug}" class="card chov" style="display:flex;flex-direction:column;justify-content:space-between;gap:16px">
           <div>
             <div class="meta">${E(c.cat)}</div>
-            <div style="margin-top:4px;font-size:17px;font-weight:700;color:var(--navy)">${E(c.title)}</div>
+            <div style="margin-top:4px;font-size:17px;font-weight:700;color:var(--navy)">${E(c.title)}${tierBadge(c.slug)}</div>
             <div class="meta" style="margin-top:6px">Next: ${E(x.l.title)}</div>
           </div>
           <div>
@@ -727,7 +768,7 @@ function vHome(){
     </section>
 
     <section class="sec">
-      <div class="sp" style="margin-bottom:18px"><div><h2 style="font-size:20px;color:var(--navy)">Surpass Your Level</h2><p class="meta">Next-level courses that build directly on your current classes — no grade restrictions.</p></div><a href="#courses" style="font-size:13.5px;font-weight:600;color:var(--blue)">Explore all 56 →</a></div>
+      <div class="sp" style="margin-bottom:18px"><div><h2 style="font-size:20px;color:var(--navy)">Surpass Your Level</h2><p class="meta">Next-level courses that build directly on your current classes — no grade restrictions.</p></div><a href="#courses" style="font-size:13.5px;font-weight:600;color:var(--blue)">Explore all ${COURSES.length} →</a></div>
       <div class="g g3">${stretch.map(({course:c,from})=>`
         <div class="card chov" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px">
           <div>
@@ -796,17 +837,18 @@ function vCourse(slug){
   const exp={}; c.units.forEach((u,i)=>exp[u.slug]=i===0);
   let note="", showTut=false;
   const draw=()=>{
-    const p=cProg(c), en=STATE.enrollments.includes(c.slug);
+    const p=cProg(c), en=STATE.enrollments.includes(c.slug), tier=getTier(c.slug)||"Standard";
     app.innerHTML=`<section class="band"><div class="wrap">
       <div class="meta" style="margin-bottom:10px"><a href="#courses">Courses</a> / ${E(c.cat)}</div>
       <div class="sp" style="align-items:flex-end;gap:24px">
         <div style="max-width:680px">
-          <h1 class="serif" style="font-size:34px;color:var(--navy)">${E(c.title)}</h1>
+          <h1 class="serif" style="font-size:34px;color:var(--navy)">${E(c.title)}${tierBadge(c.slug)}</h1>
           <p style="margin-top:8px;color:var(--ink2);font-size:15.5px">${E(c.desc)}</p>
           <div class="row" style="margin-top:18px">
             <a href="#lesson/${c.slug}/${c.units[0].lessons[0].slug}" class="btn bp">${p.d?"Continue Learning":"Start Course"}</a>
             <button id="cen" class="btn ${en?"bs":"bo"}">${en?"✓ Enrolled":"+ Enroll"}</button>
             <button id="ctb" class="btn bo">${showTut?"Hide AI Tutor":"Ask AI Tutor"}</button>
+            <div class="row" style="gap:4px;margin-left:4px">${["Standard","Honors","AP"].map(t=>`<button class="fp ${tier===t?"on":""}" style="padding:5px 10px;font-size:12px" data-ctier="${t}">${t}</button>`).join("")}</div>
           </div>
         </div>
         <div style="min-width:200px">
@@ -830,9 +872,10 @@ function vCourse(slug){
     </div>`;
     $("cen").onclick=()=>{const i=STATE.enrollments.indexOf(c.slug);if(i>=0)STATE.enrollments.splice(i,1);else STATE.enrollments.unshift(c.slug);persist();draw();};
     $("ctb").onclick=()=>{showTut=!showTut;draw();};
+    app.querySelectorAll("[data-ctier]").forEach(b=>b.onclick=()=>{if(!STATE.user.classTiers)STATE.user.classTiers={};STATE.user.classTiers[c.slug]=b.dataset.ctier;persist();toast(`${c.title} set to ${b.dataset.ctier} ✓`);draw();});
     app.querySelectorAll("[data-ut]").forEach(b=>b.onclick=()=>{exp[b.dataset.ut]=!exp[b.dataset.ut];draw();});
     app.querySelectorAll("[data-to]").forEach(b=>b.onclick=()=>{const u=c.units.find(x=>x.slug===b.dataset.to);u.lessons.forEach(l=>{STATE.lessonStatus[`${c.slug}:${l.slug}`]={status:"tested_out",score:95};bktUpdate(l.skill,true,3);});if(!STATE.enrollments.includes(c.slug))STATE.enrollments.unshift(c.slug);note=`Tested out of "${u.title}" — mastery recorded.`;persist();draw();});
-    if(showTut)mountTutor($("ctut"),`c:${c.slug}`,c.title);
+    if(showTut)mountTutor($("ctut"),`c:${c.slug}`,`${c.title}${tier!=="Standard"?" "+tier:""}`,tier!=="Standard"?"advanced":"standard");
   };draw();
 }
 
@@ -852,19 +895,22 @@ function vLesson(cs,ls){
 
   const draw=()=>{
     const st=STATE.lessonStatus[key], dn=st&&(st.status==="completed"||st.status==="tested_out"), bm=STATE.bookmarks.some(b=>b.id==="l:"+key);
+    const tier=getTier(c.slug), isHon=tier==="Honors"||tier==="AP", isHum=c.cat==="Humanities";
+    const keyFormula=isHum?(c.slug.includes("history")?"Historical Causation Framework:  Pre-Existing Condition  →  Turning Point / Primary Source  →  Long-Term Global Shift":"Rhetorical Analysis Framework:  Claim + Counterargument (Although...)  →  Textual Evidence  →  Analytical Reasoning"):lt==="water"?"ΔEN(O−H) = 1.24 (Polar)  |  q = m·c·ΔT  (c = 4.184 J/g·°C)":lt==="pk"?"t½ = (0.693 × Vd) / CL  |  Steady State ≈ 4–5 × t½":lt==="hh"?"pH = pKa + log₁₀([A⁻]/[HA])  |  Buffer Zone: pKa ± 1":lt==="enzyme"?"v₀ = (Vmax·[S]) / (Km + [S])":"log_b(y) = x  ⟺  b^x = y  |  log(AB) = log A + log B";
+    const honPrompt=c.slug.includes("history")?"Primary-Source Synthesis: Evaluate how economic, intellectual, and political forces interacted in this unit, and identify one continuity vs. one major change (AP/WH2 Honors DBQ skill).":c.cat==="Humanities"?"Honors Analytical Depth: Push past summary—analyze how diction, tone, or counterargument structure shapes the author's claim, then test a paragraph in the Writing Improver.":c.slug==="biology"?"Bio Honors Experimental Design: Identify the independent variable, control group, and molecular mechanism explaining why altering one step shifts cellular homeostasis.":"Honors Extension: Prove the general case algebraically, check domain/boundary restrictions, and connect this model to SAT Advanced Math or Calculus.";
     app.innerHTML=`<div class="lshell">
       <aside class="lside">
-        <a href="#course/${c.slug}" style="display:block;margin-bottom:18px"><div class="meta" style="font-size:11px;font-weight:700;color:var(--blue)">${E(c.cat)}</div><strong style="font-size:15px;color:var(--navy)">${E(c.title)}</strong></a>
+        <a href="#course/${c.slug}" style="display:block;margin-bottom:18px"><div class="meta" style="font-size:11px;font-weight:700;color:var(--blue)">${E(c.cat)}</div><strong style="font-size:15px;color:var(--navy)">${E(c.title)}${tierBadge(c.slug)}</strong></a>
         ${c.units.map(un=>`<div style="margin-bottom:16px"><div class="meta" style="font-size:11px;font-weight:700;margin-bottom:6px">Unit ${un.n}: ${E(un.title)}</div>${un.lessons.map(le=>{const on=le.slug===l.slug,d2=STATE.lessonStatus[`${c.slug}:${le.slug}`]?.status==="completed"||STATE.lessonStatus[`${c.slug}:${le.slug}`]?.status==="tested_out";return`<a href="#lesson/${c.slug}/${le.slug}" style="display:block;padding:6px 8px;border-radius:7px;font-size:13px;margin-bottom:2px;background:${on?"var(--bsoft)":"none"};color:${on?"var(--blue)":"var(--ink2)"};font-weight:${on?700:500}">${d2?"✓ ":"· "}${E(le.title)}</a>`;}).join("")}</div>`).join("")}
       </aside>
       <div class="lmain"><div class="linner">
         <div>
           <div class="sp" style="margin-bottom:12px">
-            <div class="meta"><a href="#course/${c.slug}" style="color:var(--blue);font-weight:600">${E(c.title)}</a> / Unit ${u.n}</div>
+            <div class="meta"><a href="#course/${c.slug}" style="color:var(--blue);font-weight:600">${E(c.title)}</a>${tierBadge(c.slug)} / Unit ${u.n}</div>
             <div class="row">${dn?`<span class="tag tt">✓ Completed</span>`:`<button class="btn bo sm" id="lto">Test Out</button>`}<button class="btn bo sm" id="lbm">${bm?"★ Saved":"☆ Save"}</button><button class="btn ${tOpen?"bn":"bs"} sm" id="ltb">AI Tutor</button></div>
           </div>
           <h1 class="serif" style="font-size:32px;color:var(--navy)">${E(l.title)}</h1>
-          <p class="meta" style="margin-top:6px">Learning objectives: derive the core mechanism of ${E(l.title)}, test it in the visual lab, and pass the mastery check.</p>
+          <p class="meta" style="margin-top:6px">Learning objectives: master the core reasoning of ${E(l.title)}${isHon?` at ${tier} depth`:""} and pass the mastery check.</p>
         </div>
 
         <div>
@@ -882,12 +928,13 @@ function vLesson(cs,ls){
         </div>
 
         <section class="lsec">
-          <h2 style="font-size:19px;color:var(--navy)">Key Concept &amp; Formula</h2>
-          <p style="margin-top:8px;color:var(--ink2)">Anchor <strong>${E(l.title)}</strong> on its governing relationship and always check units and boundary behavior.</p>
-          <div class="fbox">${lt==="water"?"ΔEN(O−H) = 1.24 (Polar)  |  q = m·c·ΔT  (c = 4.184 J/g·°C)":lt==="pk"?"t½ = (0.693 × Vd) / CL  |  Steady State ≈ 4–5 × t½":lt==="hh"?"pH = pKa + log₁₀([A⁻]/[HA])  |  Buffer Zone: pKa ± 1":lt==="enzyme"?"v₀ = (Vmax·[S]) / (Km + [S])":"log_b(y) = x  ⟺  b^x = y  |  log(AB) = log A + log B"}</div>
+          <h2 style="font-size:19px;color:var(--navy)">${isHum?"Key Analytical Framework":"Key Concept &amp; Formula"}</h2>
+          <p style="margin-top:8px;color:var(--ink2)">Anchor <strong>${E(l.title)}</strong> on its governing relationship rather than surface memorization.</p>
+          <div class="fbox">${keyFormula}</div>
+          ${isHon?`<div class="cblue" style="margin-top:14px"><strong>${tier} Extension:</strong> ${E(honPrompt)}</div>`:""}
         </section>
 
-        <section class="lsec"><h2 style="font-size:19px;color:var(--navy);margin-bottom:14px">Interactive Visual Lab</h2><div id="llab"></div></section>
+        ${!isHum?`<section class="lsec"><h2 style="font-size:19px;color:var(--navy);margin-bottom:14px">Interactive Visual Lab</h2><div id="llab"></div></section>`:""}
 
         <section class="lsec">
           <h2 style="font-size:19px;color:var(--navy);margin-bottom:12px">Worked Example</h2>
@@ -914,7 +961,8 @@ function vLesson(cs,ls){
       </div></div>
       ${tOpen?`<aside class="ltutor"><div id="ltut"></div></aside>`:""}
     </div>`;
-    mountLab($("llab"),lt); bindQs(app,[mq],"les");
+    if(!isHum)mountLab($("llab"),lt);
+    bindQs(app,[mq],"les");
     app.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{if(window.speechSynthesis)speechSynthesis.cancel();ch=+b.dataset.ch;draw();});
     const spk=$("l-speak");
     if(spk)spk.onclick=()=>{
@@ -927,7 +975,7 @@ function vLesson(cs,ls){
     const lnb=$("ln-box");
     if(lnb)lnb.oninput=()=>{if(!STATE.notes)STATE.notes={};STATE.notes[key]=lnb.value;persist();if($("ln-stat"))$("ln-stat").textContent="Saved ✓";};
     $("ltb").onclick=()=>{tOpen=!tOpen;draw();};
-    if(tOpen)mountTutor($("ltut"),`l:${key}`,l.title);
+    if(tOpen)mountTutor($("ltut"),`l:${key}`,`${l.title} (${c.title}${isHon?" "+tier:""})`,isHon?"advanced":"standard");
     $("lbm").onclick=()=>{const i=STATE.bookmarks.findIndex(b=>b.id==="l:"+key);if(i>=0){STATE.bookmarks.splice(i,1);toast("Removed from saved");}else{STATE.bookmarks.unshift({id:"l:"+key,t:l.title,s:`${c.title} · Unit ${u.n}`,h:`#lesson/${c.slug}/${l.slug}`});toast("Lesson saved ✓");}persist();draw();};
     const doneFn=to=>{STATE.lessonStatus[key]={status:to?"tested_out":"completed",score:to?95:100};STATE.todayMin+=5;bktUpdate(l.skill,true,2);persist();toast(to?"Unit/Lesson tested out ✓":"Lesson completed ✓");draw();};
     $("lcomp").onclick=()=>doneFn(false); const to=$("lto"); if(to)to.onclick=()=>doneFn(true);
@@ -936,9 +984,10 @@ function vLesson(cs,ls){
 
 // --- WRITING & READING IMPROVER ENGINE ---
 const WRITING_PROMPTS=[
-  {title:"SAT / College Argument: Technology & Attention",prompt:"Should high schools restrict smartphone use during instructional hours to improve deep reading and academic focus? Write a concise, evidence-backed paragraph (4–6 sentences) defending your position.",sample:"Many schools allow smartphones in classrooms, however this policy often undermines deep focus. Studies show that even a silent phone on a desk reduces working memory capacity during complex reading tasks. Consequently, students who keep devices stored in lockers retain more material and participate more actively in discussion. Although some parents prefer instant contact during the day, schools can maintain emergency office lines without sacrificing classroom concentration."},
+  {title:"WH2 Honors DBQ: Enlightenment & Revolutions",prompt:"Evaluate the extent to which Enlightenment ideas (such as Locke's natural rights or Montesquieu's separation of powers) drove the political revolutions of the late 1700s. Write a concise Honors-level argument paragraph (4–6 sentences) with a counterargument.",sample:"Although fiscal crises and heavy taxation sparked immediate unrest in 18th-century France and the American colonies, Enlightenment philosophy supplied the ideological blueprint that transformed tax revolts into lasting constitutional revolutions. Thinkers such as John Locke argued that governments derive legitimacy from the consent of the governed, consequently giving revolutionaries a principled justification to reject divine-right monarchy. Furthermore, Montesquieu's separation of powers directly shaped the U.S. Constitution's three-branch framework."},
+  {title:"English 9 Honors / SAT: Technology & Attention",prompt:"Should high schools restrict smartphone use during instructional hours to improve deep reading and academic focus? Write a concise, evidence-backed paragraph (4–6 sentences) defending your position.",sample:"Many schools allow smartphones in classrooms, however this policy often undermines deep focus. Studies show that even a silent phone on a desk reduces working memory capacity during complex reading tasks. Consequently, students who keep devices stored in lockers retain more material and participate more actively in discussion. Although some parents prefer instant contact during the day, schools can maintain emergency office lines without sacrificing classroom concentration."},
   {title:"Scientific Explanation: Cause & Mechanism",prompt:"Explain why a conceptual understanding of scientific mechanisms (such as hydrogen bonding or enzyme inhibition) is more effective than rote memorization for exams like the SAT and MCAT.",sample:"Rote memorization is often used by students in order to prepare quickly, however it really breaks down on unfamiliar passage questions. Because exam passages introduce novel experiments, memorizing isolated facts is not very effective. By contrast, when learners understand underlying mechanisms—such as how competitive inhibitors raise apparent Km without changing Vmax—they can predict outcomes from new data tables accurately."},
-  {title:"Paste Your Own Essay or Paragraph",prompt:"Paste or write any academic paragraph, SAT/AP essay body, or personal statement excerpt below for instant grading and line-by-line revision suggestions.",sample:""}
+  {title:"Paste Your Own Essay or Paragraph",prompt:"Paste or write any academic paragraph, English Honors essay body, or WH2 DBQ response below for instant grading and line-by-line revision suggestions.",sample:""}
 ];
 
 const WORDY_MAP=[
@@ -1118,8 +1167,8 @@ function vMyLearning(){
   </div></section>
   <div class="wrap sec" style="display:flex;flex-direction:column;gap:36px">
     <section>
-      <div class="sp" style="margin-bottom:14px"><h2 style="font-size:19px;color:var(--navy)">My Active Courses</h2><a href="#courses" style="font-size:13px;font-weight:600;color:var(--blue)">+ Browse all 56</a></div>
-      <div class="g g3">${STATE.enrollments.map(s=>{const c=getCourse(s);if(!c)return"";const p=cProg(c),rs=STATE.lastLesson[s]||c.units[0].lessons[0].slug,isCur=(STATE.user.classes||[]).includes(s);return`<a href="#lesson/${c.slug}/${rs}" class="card chov"><div class="sp meta"><span>${E(c.cat)}</span><span style="color:${isCur?"var(--blue)":"var(--teal)"};font-weight:600">${isCur?"Current Class":"Reach Ahead"}</span></div><div style="margin-top:4px;font-size:16.5px;font-weight:700;color:var(--navy)">${E(c.title)}</div><div class="bar" style="margin:12px 0 6px;height:5px"><div class="bfill ${isCur?"":"t"}" style="width:${Math.max(5,p.pct)}%"></div></div><div class="meta">${p.d} / ${p.t} lessons (${p.pct}%)</div></a>`;}).join("")}</div>
+      <div class="sp" style="margin-bottom:14px"><h2 style="font-size:19px;color:var(--navy)">My Active Courses</h2><a href="#courses" style="font-size:13px;font-weight:600;color:var(--blue)">+ Browse all ${COURSES.length}</a></div>
+      <div class="g g3">${STATE.enrollments.map(s=>{const c=getCourse(s);if(!c)return"";const p=cProg(c),rs=STATE.lastLesson[s]||c.units[0].lessons[0].slug,isCur=(STATE.user.classes||[]).includes(s);return`<a href="#lesson/${c.slug}/${rs}" class="card chov"><div class="sp meta"><span>${E(c.cat)}</span><span style="color:${isCur?"var(--blue)":"var(--teal)"};font-weight:600">${isCur?"Current Class":"Reach Ahead"}</span></div><div style="margin-top:4px;font-size:16.5px;font-weight:700;color:var(--navy)">${E(c.title)}${tierBadge(c.slug)}</div><div class="bar" style="margin:12px 0 6px;height:5px"><div class="bfill ${isCur?"":"t"}" style="width:${Math.max(5,p.pct)}%"></div></div><div class="meta">${p.d} / ${p.t} lessons (${p.pct}%)</div></a>`;}).join("")}</div>
     </section>
     <section>
       <div class="sp" style="margin-bottom:14px"><div><h2 style="font-size:19px;color:var(--navy)">Interactive Mastery Map</h2><p class="meta">Click any node to jump straight in — mastering foundations unlocks Calculus, Pharmacology, and MCAT.</p></div></div>
@@ -1404,13 +1453,25 @@ function updateHdr(){
   $("acct-btn").textContent=STATE.user.name.split(" ")[0];
 }
 
+function tierRowsHtml(picked,tiers,attr){
+  const list=Array.from(picked).map(getCourse).filter(Boolean);
+  if(!list.length)return "";
+  return `<div style="margin-top:10px;border:1px solid var(--bdr);border-radius:9px;padding:8px 10px;background:var(--sub);display:flex;flex-direction:column;gap:7px">
+    <div class="meta" style="font-size:11px;font-weight:700">Set Class Level (Standard · Honors · AP)</div>
+    ${list.map(c=>{const cur=tiers[c.slug]||"Standard";return`<div class="sp" style="gap:8px;font-size:12.5px">
+      <strong style="color:var(--navy)">${E(c.title)}</strong>
+      <div class="row" style="gap:4px">${["Standard","Honors","AP"].map(t=>`<button type="button" class="fp ${cur===t?"on":""}" style="padding:2px 8px;font-size:11px" data-${attr}="${c.slug}:${t}">${t}</button>`).join("")}</div>
+    </div>`;}).join("")}
+  </div>`;
+}
+
 function showGate(initMode="login"){
-  let mode=initMode, err="", picked=new Set(["algebra-2","biology"]), clsQuery="";
+  let mode=initMode, err="", nameVal="", emailVal="", pwVal="", goalMin=30, grade="Grade 9", picked=new Set(["world-history-2","english","biology","algebra-2"]), tiers={"world-history-2":"Honors","english":"Honors","biology":"Honors","algebra-2":"Standard"}, clsQuery="";
   $("gate").classList.remove("hide"); $("shell").classList.add("hide");
   const draw=()=>{
     const q=clsQuery.trim().toLowerCase();
     const visibleCourses=q?COURSES.filter(c=>c.title.toLowerCase().includes(q)||c.cat.toLowerCase().includes(q)).slice(0,12):POPULAR_CLASSES.map(getCourse).filter(Boolean);
-    $("gate-box").style.maxWidth=mode==="signup"?"520px":"420px";
+    $("gate-box").style.maxWidth=mode==="signup"?"540px":"420px";
     $("gate-box").innerHTML=`
       <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--bdr);background:var(--sub)">
         <button id="gt1" style="padding:14px;border:none;font-weight:700;background:${mode==="login"?"#fff":"transparent"};color:${mode==="login"?"var(--blue)":"var(--muted)"};border-bottom:2px solid ${mode==="login"?"var(--blue)":"transparent"}">Log In</button>
@@ -1418,42 +1479,52 @@ function showGate(initMode="login"){
       </div>
       <form id="gf" style="padding:26px;display:flex;flex-direction:column;gap:14px">
         ${err?`<div style="background:var(--rsoft);color:var(--red);padding:9px 12px;border-radius:8px;font-size:13px;font-weight:600">${E(err)}</div>`:""}
-        ${mode==="signup"?`<div><label class="meta" style="font-weight:700;color:var(--ink)">Full Name</label><input id="gn" class="inp" style="margin-top:4px;background:#fff" required placeholder="Jordan Rivera"/></div>`:""}
-        <div><label class="meta" style="font-weight:700;color:var(--ink)">Email</label><input id="ge" type="email" class="inp" style="margin-top:4px;background:#fff" required placeholder="you@example.com"/></div>
-        <div><label class="meta" style="font-weight:700;color:var(--ink)">Password ${mode==="signup"?"(6+ characters)":""}</label><input id="gp" type="password" class="inp" style="margin-top:4px;background:#fff" required minlength="${mode==="signup"?6:1}" placeholder="••••••••"/></div>
+        ${mode==="signup"?`<div><label class="meta" style="font-weight:700;color:var(--ink)">Full Name</label><input id="gn" class="inp" style="margin-top:4px;background:#fff" value="${E(nameVal)}" required placeholder="Your name"/></div>`:""}
+        <div><label class="meta" style="font-weight:700;color:var(--ink)">Email</label><input id="ge" type="email" class="inp" style="margin-top:4px;background:#fff" value="${E(emailVal)}" required placeholder="you@example.com"/></div>
+        <div><label class="meta" style="font-weight:700;color:var(--ink)">Password ${mode==="signup"?"(6+ characters)":""}</label><input id="gp" type="password" class="inp" style="margin-top:4px;background:#fff" value="${E(pwVal)}" required minlength="${mode==="signup"?6:1}" placeholder="••••••••"/></div>
         ${mode==="signup"?`
           <div class="g g2" style="gap:10px">
-            <div><label class="meta" style="font-weight:700;color:var(--ink)">Current Level</label><select id="gg" class="inp" style="margin-top:4px;background:#fff"><option>Grade 9</option><option selected>Grade 10</option><option>Grade 11</option><option>Grade 12</option><option>College / Pre-Med</option><option>Medical &amp; Pharmacy</option></select></div>
-            <div><label class="meta" style="font-weight:700;color:var(--ink)">Daily Goal (min)</label><input id="gd" type="number" min="10" max="180" value="30" class="inp" style="margin-top:4px;background:#fff"/></div>
+            <div><label class="meta" style="font-weight:700;color:var(--ink)">Current Level</label><select id="gg" class="inp" style="margin-top:4px;background:#fff">${["Grade 9","Grade 10","Grade 11","Grade 12","College / Pre-Med","Medical & Pharmacy"].map(g=>`<option ${grade===g?"selected":""}>${g}</option>`).join("")}</select></div>
+            <div><label class="meta" style="font-weight:700;color:var(--ink)">Daily Goal (min)</label><input id="gd" type="number" min="10" max="180" value="${goalMin}" class="inp" style="margin-top:4px;background:#fff"/></div>
           </div>
           <div>
             <div class="sp"><label class="meta" style="font-weight:700;color:var(--ink)">Your Current Classes (optional)</label><span class="meta" style="font-size:11.5px">${picked.size} selected</span></div>
-            <p class="meta" style="font-size:12px;margin:2px 0 8px">We'll support your current classes AND suggest advanced tracks to surpass your level — you're never limited to these.</p>
-            <input id="gcq" class="inp" style="background:#fff;margin-bottom:8px;padding:7px 11px;font-size:13px" value="${E(clsQuery)}" placeholder="Filter all 56 classes (e.g., Algebra I, Chemistry, AP Calc, SAT)..."/>
-            <div class="row" style="gap:6px;max-height:132px;overflow-y:auto;padding:2px 0">
+            <p class="meta" style="font-size:12px;margin:2px 0 8px">Pick your classes &amp; Honors/AP level — we'll support your level AND help you surpass it.</p>
+            <div style="margin-bottom:8px"><button type="button" id="g-preset9" class="btn bs sm" style="font-size:11.5px;padding:4px 10px">⚡ 9th Honors Preset (WH2 H · Eng 9 H · Bio H · Alg 2)</button></div>
+            <input id="gcq" class="inp" style="background:#fff;margin-bottom:8px;padding:7px 11px;font-size:13px" value="${E(clsQuery)}" placeholder="Filter all ${COURSES.length} classes (e.g., WH2, Bio, Alg 2, English 9, SAT)..."/>
+            <div class="row" style="gap:6px;max-height:112px;overflow-y:auto;padding:2px 0">
               ${visibleCourses.map(c=>`<button type="button" class="fp ${picked.has(c.slug)?"on":""}" style="padding:4px 10px;font-size:12px" data-pk="${c.slug}">${picked.has(c.slug)?"✓ ":""}${E(c.title)}</button>`).join("")}
             </div>
+            ${tierRowsHtml(picked,tiers,"gtier")}
           </div>`:""}
         <button class="btn bp" style="width:100%;padding:11px;margin-top:4px">${mode==="login"?"Log In":"Create Account & Start"}</button>
       </form>`;
     $("gt1").onclick=()=>{mode="login";err="";draw();};
     $("gt2").onclick=()=>{mode="signup";err="";draw();};
+    $("ge").oninput=e=>{emailVal=e.target.value;};
+    $("gp").oninput=e=>{pwVal=e.target.value;};
     const gcq=$("gcq");
     if(gcq){
+      $("gn").oninput=e=>{nameVal=e.target.value;};
+      $("gg").onchange=e=>{grade=e.target.value;};
+      $("gd").oninput=e=>{goalMin=+e.target.value||30;};
+      $("g-preset9").onclick=()=>{grade=NINTH_HONORS_PRESET.grade;picked=new Set(NINTH_HONORS_PRESET.classes);tiers={...NINTH_HONORS_PRESET.tiers};draw();};
       gcq.oninput=e=>{clsQuery=e.target.value;draw();const el=$("gcq");if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}};
-      $("gate-box").querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{const s=b.dataset.pk;if(picked.has(s))picked.delete(s);else picked.add(s);draw();});
+      $("gate-box").querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{const s=b.dataset.pk;if(picked.has(s))picked.delete(s);else{picked.add(s);if(!tiers[s])tiers[s]="Standard";}draw();});
+      $("gate-box").querySelectorAll("[data-gtier]").forEach(b=>b.onclick=()=>{const[s,t]=b.dataset.gtier.split(":");tiers[s]=t;draw();});
     }
     $("gf").onsubmit=async e=>{
       e.preventDefault();
       const email=$("ge").value.trim().toLowerCase(), password=$("gp").value;
       const chosenClasses=Array.from(picked);
+      const chosenTiers={}; chosenClasses.forEach(s=>{chosenTiers[s]=tiers[s]||"Standard";});
       if(IS_HTTP){
         if(mode==="login"){
           const r=await apiPost("/api/login",{email,password});
           if(!r.ok){err=r.data.error||"Login failed.";draw();return;}
           STATE=r.data.state;
         }else{
-          const st=blankState({name:$("gn").value.trim(),email,grade:$("gg").value,goal:"Master & Surpass Level",classes:chosenClasses,dailyGoalMin:+$("gd").value||30,streakDays:1});
+          const st=blankState({name:$("gn").value.trim(),email,grade:$("gg").value,goal:"Master & Surpass Level",classes:chosenClasses,classTiers:chosenTiers,dailyGoalMin:+$("gd").value||30,streakDays:1});
           const r=await apiPost("/api/signup",{email,password,state:st});
           if(!r.ok){err=r.data.error||"Sign up failed.";draw();return;}
           STATE=r.data.state;
@@ -1465,7 +1536,7 @@ function showGate(initMode="login"){
           STATE=accts[email].state;
         }else{
           if(accts[email]){err="Account already exists. Log in instead.";draw();return;}
-          STATE=blankState({name:$("gn").value.trim(),email,grade:$("gg").value,goal:"Master & Surpass Level",classes:chosenClasses,dailyGoalMin:+$("gd").value||30,streakDays:1});
+          STATE=blankState({name:$("gn").value.trim(),email,grade:$("gg").value,goal:"Master & Surpass Level",classes:chosenClasses,classTiers:chosenTiers,dailyGoalMin:+$("gd").value||30,streakDays:1});
           accts[email]={pw:btoa(password),state:STATE};
           localStorage.setItem(LOCAL_ACCTS,JSON.stringify(accts));
         }
@@ -1478,29 +1549,37 @@ function showGate(initMode="login"){
 
 function openAcct(){
   $("modal").classList.remove("hide");
+  let curGrade=STATE.user.grade||"Grade 9";
   const curPicked=new Set(STATE.user.classes||STATE.enrollments||[]);
+  const curTiers={...(STATE.user.classTiers||{})};
   const drawModal=()=>{
     $("mbody").innerHTML=`<form id="af" style="display:flex;flex-direction:column;gap:14px">
       <div><strong>${E(STATE.user.name)}</strong><div class="meta">${E(STATE.user.email)}</div></div>
-      <div><label class="meta" style="font-weight:700;color:var(--ink)">Level</label><select id="ag" class="inp" style="margin-top:4px;background:#fff">${["Grade 9","Grade 10","Grade 11","Grade 12","College / Pre-Med","Medical & Pharmacy"].map(g=>`<option ${STATE.user.grade===g?"selected":""}>${g}</option>`).join("")}</select></div>
+      <div><label class="meta" style="font-weight:700;color:var(--ink)">Level</label><select id="ag" class="inp" style="margin-top:4px;background:#fff">${["Grade 9","Grade 10","Grade 11","Grade 12","College / Pre-Med","Medical & Pharmacy"].map(g=>`<option ${curGrade===g?"selected":""}>${g}</option>`).join("")}</select></div>
       <div>
-        <label class="meta" style="font-weight:700;color:var(--ink)">My Current Classes (never limits your access)</label>
-        <div class="row" style="gap:6px;max-height:130px;overflow-y:auto;margin-top:6px">
+        <div class="sp"><label class="meta" style="font-weight:700;color:var(--ink)">My Current Classes (never limits access)</label><span class="meta" style="font-size:11px">${curPicked.size} selected</span></div>
+        <div style="margin-top:6px"><button type="button" id="a-preset9" class="btn bs sm" style="font-size:11px;padding:4px 9px">⚡ 9th Honors Preset (WH2 H · Eng 9 H · Bio H · Alg 2)</button></div>
+        <div class="row" style="gap:6px;max-height:112px;overflow-y:auto;margin-top:8px">
           ${POPULAR_CLASSES.map(getCourse).filter(Boolean).map(c=>`<button type="button" class="fp ${curPicked.has(c.slug)?"on":""}" style="padding:4px 9px;font-size:11.5px" data-mpk="${c.slug}">${curPicked.has(c.slug)?"✓ ":""}${E(c.title)}</button>`).join("")}
         </div>
+        ${tierRowsHtml(curPicked,curTiers,"mtier")}
       </div>
       <div><label class="meta" style="font-weight:700;color:var(--ink)">Daily Goal: <strong id="av">${STATE.user.dailyGoalMin} min</strong></label><input id="ad" type="range" min="10" max="180" step="5" value="${STATE.user.dailyGoalMin}" style="width:100%;margin-top:6px;accent-color:var(--blue)"/></div>
       <div class="sp" style="padding-top:10px;border-top:1px solid var(--bdr)"><button type="button" id="alo" class="btn bo sm" style="color:var(--red);border-color:#fecaca">Sign Out</button><button class="btn bp sm">Save</button></div>
     </form>`;
-    $("mbody").querySelectorAll("[data-mpk]").forEach(b=>b.onclick=()=>{const s=b.dataset.mpk;if(curPicked.has(s))curPicked.delete(s);else curPicked.add(s);drawModal();});
+    $("ag").onchange=e=>{curGrade=e.target.value;};
+    $("a-preset9").onclick=()=>{curGrade=NINTH_HONORS_PRESET.grade;curPicked.clear();NINTH_HONORS_PRESET.classes.forEach(s=>curPicked.add(s));Object.assign(curTiers,NINTH_HONORS_PRESET.tiers);drawModal();};
+    $("mbody").querySelectorAll("[data-mpk]").forEach(b=>b.onclick=()=>{const s=b.dataset.mpk;if(curPicked.has(s))curPicked.delete(s);else{curPicked.add(s);if(!curTiers[s])curTiers[s]="Standard";}drawModal();});
+    $("mbody").querySelectorAll("[data-mtier]").forEach(b=>b.onclick=()=>{const[s,t]=b.dataset.mtier.split(":");curTiers[s]=t;drawModal();});
     $("ad").oninput=e=>$("av").textContent=e.target.value+" min";
     $("af").onsubmit=e=>{
       e.preventDefault();
       STATE.user.grade=$("ag").value;
       STATE.user.dailyGoalMin=+$("ad").value;
       STATE.user.classes=Array.from(curPicked);
+      STATE.user.classTiers={...curTiers};
       STATE.user.classes.forEach(s=>{if(!STATE.enrollments.includes(s))STATE.enrollments.unshift(s);});
-      persist();$("modal").classList.add("hide");route();
+      persist();$("modal").classList.add("hide");toast("Classes & Honors levels saved ✓");route();
     };
     $("alo").onclick=async()=>{
       if(IS_HTTP)await fetch("/api/logout",{method:"POST"}).catch(()=>{});
