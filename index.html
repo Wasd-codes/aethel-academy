@@ -1583,17 +1583,124 @@ function vMyLearning(){
   app.querySelectorAll("[data-db]").forEach(b=>b.onclick=()=>{STATE.bookmarks.splice(+b.dataset.db,1);persist();vMyLearning();});
 }
 
+// --- FRESH RANDOMIZED SAT EXAM GENERATOR (DIFFERENT QUESTIONS EVERY TIME) ---
+const PICK=arr=>arr[Math.floor(Math.random()*arr.length)];
+const SHUFFLE=arr=>{const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function shuffleMcq(q){
+  if(q.ty!=="mcq"||!q.ch)return {...q};
+  const order=SHUFFLE(q.ch.map((_,i)=>i));
+  const wf={};
+  order.forEach((origIdx,newIdx)=>{if(q.wf&&q.wf[String(origIdx)])wf[String(newIdx)]=q.wf[String(origIdx)];});
+  return {...q,ch:order.map(i=>q.ch[i]),ok:String(order.indexOf(+q.ok)),wf};
+}
+
+function buildFreshSatMath(){
+  const uid=()=>"sm-"+Date.now()+"-"+Math.random().toString(36).slice(2,6);
+  // 1. Fresh No-Solution Linear System (SPR)
+  const q1={...generateInfiniteProblem("sat-linear"),id:uid(),dom:"Algebra"};
+  // 2. Fresh Quadratic Discriminant = 0 (SPR)
+  const q2={...generateInfiniteProblem("sat-quad"),id:uid(),dom:"Advanced Math"};
+  // 3. Fresh Consecutive Percent Change (MCQ)
+  const item=PICK(["microscope","graphing calculator","lab spectrometer","wireless headset"]);
+  const p1=PICK([10,20,25,30,40]), p2=PICK([10,20,25,30]);
+  const res=Math.round((1+p1/100)*(1-p2/100)*100);
+  const w1=100+p1-p2, w2=Math.max(40,res-8), w3=res+6;
+  const q3=shuffleMcq({id:uid(),c:"sat-math",sk:"sat.lin",sn:"SAT Data Analysis",tp:"Compound Percent Change",cat:"SAT Preparation",exTag:"SAT Math",dom:"Problem Solving & Data",ty:"mcq",df:2,
+    pr:`A ${item}'s price increased by ${p1}% in January, and the new price was discounted by ${p2}% in March. The March price is what percent of the original price?`,
+    ch:[`${res}%`,`${w1===res?w1+4:w1}%`,`${w2}%`,`${w3}%`],ok:"0",
+    wf:{"1":"Consecutive percentages multiply, not add/subtract directly.","2":"Multiply (1 + increase) × (1 − discount).","3":"Apply the second discount to the increased price."},
+    ex:`Multiply consecutive factors: ${(1+p1/100).toFixed(2)} × ${(1-p2/100).toFixed(2)} = ${(res/100).toFixed(2)} → ${res}% of original.`,
+    st:[`Start at $100 → +${p1}% = $${100+p1}.`,`Apply −${p2}%: $${100+p1} × ${(1-p2/100).toFixed(2)} = $${res} (${res}%).`],
+    pre:{t:"Compound Percents & Scatterplots",h:"#lesson/problem-solving-and-data-analysis/compound-percents-scatterplots"}});
+  // 4. Fresh Exponential Growth Model (MCQ)
+  const p0=PICK([250,400,600,850,1200]), pct=PICK([8,12,15,18,24]), per=PICK([2,3,4,5,6]);
+  const base=(1+pct/100).toFixed(2);
+  const q4=shuffleMcq({id:uid(),c:"sat-math",sk:"sat.quad",sn:"SAT Advanced Math",tp:"Exponential Growth Rate",cat:"SAT Preparation",exTag:"SAT Math",dom:"Advanced Math",ty:"mcq",df:2,
+    pr:`A bacterial culture is modeled by P(t) = ${p0}(${base})^(t/${per}), where t is in hours. What does ${base} represent in this model?`,
+    ch:[`The population increases by ${pct}% every ${per} hours.`,`The population increases by ${pct} bacteria every hour.`,`The initial population is ${Math.round(Number(base)*100)} bacteria.`,`The population multiplies by ${per} every ${pct} hours.`],ok:"0",
+    wf:{"1":`${base} is a multiplicative percentage factor (+${pct}%), not an additive count.`,"2":`The initial population at t = 0 is ${p0}.`,"3":`The exponent t/${per} means one +${pct}% step occurs every ${per} hours.`},
+    ex:`Base ${base} = 1 + ${(pct/100).toFixed(2)} indicates a ${pct}% increase each time t/${per} increases by 1 (every ${per} hours).`,
+    st:[`Identify growth factor ${base} → +${pct}%.`,`Read period from t/${per} → every ${per} hours.`],
+    pre:{t:"Exponential Models",h:"#lesson/algebra-2/exponential-models"}});
+  // 5. Fresh Circle Equation Completing the Square (SPR)
+  const h=RINT(2,6), k=RINT(2,6), r=RINT(4,9), rhs=r*r-h*h-k*k;
+  const q5={id:uid(),c:"sat-math",sk:"sat.quad",sn:"SAT Geometry",tp:"Circle Radius (SPR)",cat:"SAT Preparation",exTag:"SAT Math",dom:"Geometry & Trig",ty:"num",df:3,
+    pr:`A circle in the xy-plane has equation x² − ${2*h}x + y² + ${2*k}y = ${rhs}. What is the length of the radius of this circle?`,
+    ok:String(r),acc:[String(r),`${r}.0`],
+    ex:`Complete the square: (x − ${h})² + (y + ${k})² = ${rhs} + ${h*h} + ${k*k} = ${r*r}, so r = √${r*r} = ${r}.`,
+    st:[`Add (${h})² = ${h*h} and (${k})² = ${k*k} to both sides.`,`(x − ${h})² + (y + ${k})² = ${r*r} → r = ${r}.`],
+    pre:{t:"Circle Equations & Radians",h:"#lesson/geometry-and-trigonometry/circle-equations-radians"}};
+  // 6. Fresh Complementary Right-Triangle Trig (MCQ)
+  const [a,b,hyp]=PICK([[3,4,5],[5,12,13],[8,15,17],[7,24,25],[9,40,41]]);
+  const q6=shuffleMcq({id:uid(),c:"sat-math",sk:"sat.quad",sn:"SAT Trigonometry",tp:"Complementary Sine & Cosine",cat:"SAT Preparation",exTag:"SAT Math",dom:"Geometry & Trig",ty:"mcq",df:2,
+    pr:`In right triangle ABC, angle C is 90°. If sin(A) = ${a}/${hyp}, what is the value of cos(B)?`,
+    ch:[`${a}/${hyp}`,`${b}/${hyp}`,`${a}/${b}`,`${hyp}/${a}`],ok:"0",
+    wf:{"1":`${b}/${hyp} is cos(A) = sin(B), not cos(B).`,"2":`${a}/${b} is tan(A).`,"3":"Cosine of an acute angle cannot exceed 1."},
+    ex:`Angles A and B are complementary (A + B = 90°), so cos(B) = sin(90° − B) = sin(A) = ${a}/${hyp}.`,
+    st:[`In a right triangle, A + B = 90°.`,`Apply cofunction identity: cos(B) = sin(A) = ${a}/${hyp}.`],
+    pre:{t:"Circle Equations & Radians",h:"#lesson/geometry-and-trigonometry/circle-equations-radians"}});
+  return SHUFFLE([q1,q2,q3,q4,q5,q6]);
+}
+
+const EXTRA_SAT_RW=[
+  {id:"rw-x1",c:"sat-reading-and-writing",sk:"sat.rw",sn:"SAT Conventions",tp:"Subject-Verb Agreement",cat:"SAT Preparation",exTag:"SAT R&W",dom:"Conventions",ty:"mcq",df:2,
+   pt:"Digital SAT — Standard English Conventions",px:"The collection of rare 16th-century botanical manuscripts archived across three university libraries ______ newly digitized for public research.",
+   pr:"Which choice completes the text so that it conforms to Standard English conventions?",ch:["has been","have been","are being","were"],ok:"0",
+   wf:{"1":"'Collection' is singular, not plural ('manuscripts' is inside a prepositional phrase).","2":"Plural verb 'are' disagrees with singular subject 'collection'.","3":"Plural verb 'were' disagrees with singular 'collection'."},
+   ex:"Cross out the prepositional phrases ('of rare... libraries'): the singular subject 'collection' requires the singular verb 'has been'.",
+   st:["Identify true subject: 'The collection' (singular).","Match singular subject with singular verb 'has been'."],pre:{t:"Agreement & Modifiers",h:"#lesson/grammar/agreement-modifiers"}},
+  {id:"rw-x2",c:"sat-reading-and-writing",sk:"sat.rw",sn:"SAT Craft & Structure",tp:"Words in Context",cat:"SAT Preparation",exTag:"SAT R&W",dom:"Craft & Structure",ty:"mcq",df:2,
+   pt:"Digital SAT — Words in Context",px:"Because deep-sea hydrothermal vents were long assumed to be too toxic for complex organisms, biologists were astonished to discover ______ ecosystems thriving around the mineral chimneys.",
+   pr:"Which choice completes the text with the most logical and precise word?",ch:["vibrant","barren","fragile","obsolete"],ok:"0",
+   wf:{"1":"'Barren' means lifeless, contradicting 'thriving'.","2":"'Fragile' does not contrast with 'assumed too toxic' as directly as 'vibrant'.","3":"'Obsolete' applies to outdated tools, not ecosystems."},
+   ex:"The surprise contrast against 'too toxic' plus the clue 'thriving' directly calls for 'vibrant'.",
+   st:["Spot contrast clues: 'assumed too toxic' vs. 'thriving'.","Pick 'vibrant' (full of life)."],pre:{t:"Words in Context & Evidence",h:"#lesson/sat-reading-and-writing/words-in-context-evidence"}},
+  {id:"rw-x3",c:"sat-reading-and-writing",sk:"sat.rw",sn:"SAT Expression of Ideas",tp:"Logical Transitions",cat:"SAT Preparation",exTag:"SAT R&W",dom:"Expression of Ideas",ty:"mcq",df:2,
+   pt:"Digital SAT — Transitions",px:"Solar panel efficiency has risen steadily over the past decade. ______, battery storage costs have dropped by more than 70%, making round-the-clock renewable grids far more practical.",
+   pr:"Which choice completes the text with the most logical transition?",ch:["Similarly,","However,","Instead,","Regardless,"],ok:"0",
+   wf:{"1":"'However' signals contrast, yet both sentences describe positive renewable progress.","2":"'Instead' signals replacement.","3":"'Regardless' signals concession/opposition."},
+   ex:"Both sentences present parallel, reinforcing advances in clean energy, so 'Similarly,' fits best.",
+   st:["Compare ideas: higher solar efficiency + cheaper batteries (parallel support).","Choose additive/parallel transition 'Similarly,'."],pre:{t:"Boundaries, Transitions & Synthesis",h:"#lesson/sat-reading-and-writing/boundaries-transitions-synthesis"}},
+  {id:"rw-x4",c:"sat-reading-and-writing",sk:"sat.rw",sn:"SAT Conventions",tp:"Dangling Modifiers",cat:"SAT Preparation",exTag:"SAT R&W",dom:"Conventions",ty:"mcq",df:3,
+   pt:"Digital SAT — Standard English Conventions",px:"Having calibrated the telescope mirrors for six consecutive hours, ______.",
+   pr:"Which choice completes the text so that it conforms to Standard English conventions?",ch:["the astronomers finally captured a sharp image of Jupiter's moons","a sharp image of Jupiter's moons was finally captured","Jupiter's moons appeared sharply on the digital sensor","the observatory's dome slowly rotated toward the horizon"],ok:"0",
+   wf:{"1":"An image cannot calibrate telescope mirrors (dangling modifier).","2":"Jupiter's moons did not calibrate the mirrors.","3":"The dome did not calibrate the mirrors."},
+   ex:"The opening participial phrase ('Having calibrated...') must be immediately followed by the subject who performed that action: 'the astronomers'.",
+   st:["Ask: WHO calibrated the mirrors? → 'the astronomers'.","Place 'the astronomers' immediately after the comma."],pre:{t:"Agreement & Modifiers",h:"#lesson/grammar/agreement-modifiers"}},
+  {id:"rw-x5",c:"sat-reading-and-writing",sk:"sat.rw",sn:"SAT Information & Ideas",tp:"Command of Evidence",cat:"SAT Preparation",exTag:"SAT R&W",dom:"Information & Ideas",ty:"mcq",df:2,
+   pt:"Digital SAT — Information & Ideas",px:"Historians argue that 15th-century movable-type printing accelerated scientific progress primarily by letting scholars across Europe compare identical diagrams and tables rather than error-prone hand copies.",
+   pr:"Which finding would most directly support the historians' argument?",ch:["Astronomers in Poland and Italy independently corrected the same planetary table error within two years of a printed edition's release.","Hand-illuminated manuscripts remained prized by royal collectors during the 1500s.","Paper mills expanded along major European rivers in the late 1400s.","Bookbinders formed new craft guilds in Venice and Antwerp."],ok:"0",
+   wf:{"1":"Collector demand for manuscripts doesn't show cross-regional scientific verification.","2":"Paper supply doesn't directly test identical-copy error correction.","3":"Guild formation doesn't address scholarly comparison of tables."},
+   ex:"Scholars in two countries catching the exact same error in a shared printed table directly proves identical copies accelerated collaborative verification.",
+   st:["Match claim: comparing identical printed tables → faster scientific correction.","Confirm Choice A shows cross-country verification of the same printed table."],pre:{t:"Supporting Hypotheses",h:"#lesson/sat-reading-comprehension/supporting-hypotheses"}},
+  {id:"rw-x6",c:"sat-reading-and-writing",sk:"sat.rw",sn:"SAT Expression of Ideas",tp:"Rhetorical Synthesis",cat:"SAT Preparation",exTag:"SAT R&W",dom:"Expression of Ideas",ty:"mcq",df:2,
+   pt:"Digital SAT — Rhetorical Synthesis",px:"Student notes:\n• Monarch butterflies migrate up to 3,000 miles from Canada to central Mexico each autumn.\n• No single butterfly completes the entire round-trip migration.\n• It takes three to four successive generations to return north each spring.",
+   pr:"The student wants to emphasize that the monarch migration is a multi-generational relay rather than an individual round trip. Which choice most effectively uses the notes?",ch:["Although monarchs travel up to 3,000 miles to Mexico each autumn, no single butterfly makes the full round trip; instead, three to four generations complete the spring return.","Monarch butterflies migrate from Canada to central Mexico every autumn.","Three to four generations of monarch butterflies hatch each spring.","Monarch butterflies can fly up to 3,000 miles in a single migration."],ok:"0",
+   wf:{"1":"Only states the autumn leg.","2":"Omits the contrast with an individual round trip.","3":"Doesn't mention the multi-generational relay."},
+   ex:"Choice A contrasts the single-butterfly limit with the 3–4 generation relay, matching the exact rhetorical goal.",
+   st:["Check goal: emphasize multi-generational relay vs. individual round trip.","Pick Choice A which states both."],pre:{t:"Boundaries, Transitions & Synthesis",h:"#lesson/sat-reading-and-writing/boundaries-transitions-synthesis"}}
+];
+
+function buildFreshSatRw(count=6){
+  const baseRw=[...QS.filter(q=>q.exTag==="SAT R&W"),...EXTRA_SAT_RW];
+  const seen=new Set(STATE?.seenSatIds||[]);
+  const unseen=SHUFFLE(baseRw.filter(q=>!seen.has(q.id)));
+  const older=SHUFFLE(baseRw.filter(q=>seen.has(q.id)));
+  const picked=[...unseen,...older].slice(0,count);
+  if(STATE){
+    STATE.seenSatIds=[...picked.map(q=>q.id),...(STATE.seenSatIds||[])].slice(0,baseRw.length-2);
+  }
+  return picked.map(q=>shuffleMcq({...q,id:q.id+"-"+Math.random().toString(36).slice(2,5)}));
+}
+
 function vSat(){
   const sc=COURSES.filter(c=>c.cat==="SAT Preparation");
-  const allSat=QS.filter(q=>(q.exTag||"").startsWith("SAT"));
-  const mathSat=allSat.filter(q=>q.exTag==="SAT Math");
-  const rwSat=allSat.filter(q=>q.exTag==="SAT R&W");
 
   const FORMATS=[
-    {id:"full",title:"Full Digital SAT (Timed)",sub:`${allSat.length} Qs · R&W + Math · 400–1600 Score Report`,qs:allSat,timed:true,instant:false,mins:18,max:1600},
-    {id:"instant",title:"Instant-Grade Adaptive Drill",sub:`${allSat.length} Qs · Grades every question immediately`,qs:allSat,timed:false,instant:true,mins:0,max:1600},
-    {id:"math",title:"SAT Math Sprint (MCQ + Numeric)",sub:`${mathSat.length} Qs · 200–800 Math Score`,qs:mathSat,timed:true,instant:true,mins:10,max:800},
-    {id:"rw",title:"SAT Reading & Writing Diagnostic",sub:`${rwSat.length} Qs · All 4 R&W Domains · 200–800`,qs:rwSat,timed:true,instant:true,mins:10,max:800},
+    {id:"full",title:"Full Digital SAT (Timed)",sub:"12 Fresh Qs · Randomized R&W + Math · 400–1600 Score",build:()=>[...buildFreshSatRw(6),...buildFreshSatMath()],timed:true,instant:false,mins:18,max:1600},
+    {id:"instant",title:"Instant-Grade Adaptive Drill",sub:"12 Fresh Qs · New questions & shuffled choices every run",build:()=>[...buildFreshSatRw(6),...buildFreshSatMath()],timed:false,instant:true,mins:0,max:1600},
+    {id:"math",title:"SAT Math Sprint (MCQ + Numeric)",sub:"6 Fresh Algorithmic Qs · 200–800 Math Score",build:()=>buildFreshSatMath(),timed:true,instant:true,mins:10,max:800},
+    {id:"rw",title:"SAT Reading & Writing Diagnostic",sub:"6 Fresh Randomized Qs · All 4 R&W Domains · 200–800",build:()=>buildFreshSatRw(6),timed:true,instant:true,mins:10,max:800},
   ];
 
   let viewTab="formats", activeFmt=null, idx=0, ref=false, calc=false, hideT=false;
@@ -1603,7 +1710,7 @@ function vSat(){
   CLEANUP_FN=stopTimer;
   function startFormat(fmt){
     stopTimer();
-    activeFmt=fmt; idx=0; responses={}; graded={}; flagged={}; finished=false; lastReport=null; ref=false; calc=false;
+    activeFmt={...fmt,qs:fmt.build()}; idx=0; responses={}; graded={}; flagged={}; finished=false; lastReport=null; ref=false; calc=false;
     secs=fmt.mins*60;
     if(fmt.timed){
       timerId=setInterval(()=>{
@@ -1751,7 +1858,7 @@ function vSat(){
     return `<div>
       <div class="sp" style="margin-bottom:20px">
         <div><div class="meta">INSTANT GRADED SCORE REPORT</div><div style="font-size:36px;font-weight:800;color:var(--navy)">${r.total} <span class="meta" style="font-size:16px">/ ${r.max}</span></div><div class="meta">${r.totalC} of ${r.totalQ} correct · Saved to My Learning</div></div>
-        <button class="btn bp sm" id="sret">Retake Format</button>
+        <button class="btn bp sm" id="sret">↻ Retake (New Questions)</button>
       </div>
       ${r.max===1600?`<div class="g g2" style="margin-bottom:20px"><div class="csub"><div class="meta">Reading &amp; Writing</div><strong style="font-size:24px;color:var(--navy)">${r.rwScore} / 800</strong><div class="meta">${r.rwC}/${r.rwT} correct</div></div><div class="csub"><div class="meta">Math</div><strong style="font-size:24px;color:var(--blue)">${r.mScore} / 800</strong><div class="meta">${r.mC}/${r.mT} correct</div></div></div>`:""}
       <h3 style="font-size:15px;color:var(--navy);margin-bottom:10px">Domain Breakdown</h3>
