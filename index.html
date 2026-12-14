@@ -231,7 +231,7 @@ const LOCAL_ACCTS="aethel_local_accts_v3", LOCAL_CUR="aethel_local_cur_v3", CACH
 const blankState=u=>({
   user:{...u,lastActiveDate:new Date().toISOString().slice(0,10)},
   enrollments:(u.classes&&u.classes.length)?[...u.classes]:((u.grade.includes("College")||u.grade.includes("Medical")||u.goal.toLowerCase().includes("mcat"))?["biochemistry","pharmacology","mcat-bbls"]:["world-history-2","english","biology","algebra-2"]),
-  lastLesson:{}, lessonStatus:{}, skillMastery:{}, bookmarks:[], notes:{}, customCards:[], examHistory:[], todayMin:0, chats:{}
+  lastLesson:{}, lessonStatus:{}, skillMastery:{}, bookmarks:[], notes:{}, customCards:[], mistakes:[], examHistory:[], todayMin:0, chats:{}
 });
 function touchDailyProgress(){
   if(!STATE||!STATE.user)return;
@@ -675,10 +675,59 @@ const CARDS=[
   ["pharm.pk","Pharmacology","State the PK half-life formula and steady-state rule.","t½ = (0.693 × Vd) / CL. Reaching ~94–97% steady state takes 4–5 half-lives regardless of dosing rate."]
 ];
 
-// --- SOCRATIC AI TUTOR ---
+// --- SOCRATIC AI TUTOR + DETERMINISTIC MATH SOLVER ---
+function tryMathSolve(raw){
+  const s=raw.trim();
+  // 1. Linear equation: ax + b = c (e.g., "solve 3x - 5 = 16" or "2x+4=10")
+  const lm=s.match(/(?:solve\s+)?([+-]?\d*\.?\d*)\s*x\s*([+-]\s*\d+\.?\d*)?\s*=\s*([+-]?\d+\.?\d*)/i);
+  if(lm&&!s.includes("^")){
+    const a=lm[1]===""||lm[1]==="+"?1:lm[1]==="-"?-1:Number(lm[1]);
+    const b=lm[2]?Number(lm[2].replace(/\s+/g,"")):0;
+    const c=Number(lm[3]);
+    if(a&&Number.isFinite(a)&&Number.isFinite(b)&&Number.isFinite(c)){
+      const rhs=+(c-b).toFixed(4), x=+(rhs/a).toFixed(4);
+      return `Step-by-Step Linear Solver (${a}x ${b>=0?"+":"−"} ${Math.abs(b)} = ${c}):\n1. Undo the constant: ${a}x = ${c} ${b>=0?"−":"+"} ${Math.abs(b)} = ${rhs}\n2. Divide both sides by ${a}: x = ${rhs} / ${a} = ${x}\n3. Check: ${a}(${x}) ${b>=0?"+":"−"} ${Math.abs(b)} = ${+(a*x+b).toFixed(4)} ✓`;
+    }
+  }
+  // 2. Quadratic equation: ax^2 + bx + c = 0
+  const qm=s.match(/([+-]?\d*\.?\d*)\s*x\^2\s*([+-]\s*\d*\.?\d*)\s*x\s*([+-]\s*\d+\.?\d*)\s*=\s*0/i);
+  if(qm){
+    const a=qm[1]===""||qm[1]==="+"?1:qm[1]==="-"?-1:Number(qm[1]);
+    const bRaw=qm[2].replace(/\s+/g,""), b=bRaw==="+"?1:bRaw==="-"?-1:Number(bRaw);
+    const c=Number(qm[3].replace(/\s+/g,""));
+    if(a&&Number.isFinite(a)&&Number.isFinite(b)&&Number.isFinite(c)){
+      const d=+(b*b-4*a*c).toFixed(4);
+      if(d<0)return `Quadratic Discriminant Solver:\nΔ = b² − 4ac = (${b})² − 4(${a})(${c}) = ${d} < 0.\nResult: 2 complex conjugate roots (no real x-intercepts).`;
+      if(d===0){const r=+(-b/(2*a)).toFixed(4);return `Quadratic Discriminant Solver:\nΔ = b² − 4ac = 0 → Exactly ONE repeated real root!\nx = −b / (2a) = ${-b} / ${2*a} = ${r}.`;}
+      const r1=+((-b+Math.sqrt(d))/(2*a)).toFixed(4), r2=+((-b-Math.sqrt(d))/(2*a)).toFixed(4);
+      return `Quadratic Formula Solver:\n1. Discriminant Δ = (${b})² − 4(${a})(${c}) = ${d} > 0 (2 real roots).\n2. x = (${-b} ± √${d}) / ${2*a}\n3. Solutions: x = ${r1} and x = ${r2}.`;
+    }
+  }
+  // 3. Direct calculator: "calc ..." or pure arithmetic expression
+  const cm=s.match(/^(?:calc|compute|eval|=)\s+(.+)$/i);
+  const expr=cm?cm[1]:(/^[0-9+\-*/().^\s]+$/.test(s)&&/[+\-*/^]/.test(s)?s:null);
+  if(expr){
+    try{
+      const js=expr.replace(/\^/g,"**").replace(/\b(sqrt|log|sin|cos|abs)\b/g,"Math.$1");
+      if(!/[^0-9+\-*/().\sMathsqrtlogsincosab]/.test(js)){
+        const val=+Function(`"use strict";return(${js})`)().toFixed(5);
+        if(Number.isFinite(val))return `Verified Calculation:\n${expr.trim()} = ${val}`;
+      }
+    }catch{}
+  }
+  return null;
+}
+
 function tutorReply(msg,mode,ctx){
   const m=msg.toLowerCase(), t=(ctx||"").toLowerCase();
   if(/should i take|my dose|prescribe|diagnose my/.test(m)) return "Educational Boundary: I cannot give personal medical advice, diagnoses, or dosing instructions. Please consult a licensed clinician or pharmacist.\n\nI can gladly explain the textbook scientific or pharmacokinetic mechanism instead.";
+  const solved=tryMathSolve(msg);
+  if(solved)return solved;
+  if(/last mistake|my mistake|what did i miss/.test(m)){
+    const mid=(STATE?.mistakes||[])[0], mq=mid&&QS.find(q=>q.id===mid);
+    if(mq)return `Let's fix your recent missed question (${mq.tp}):\n• Prompt: ${mq.pr}\n• Core Rule: ${(SKILL_GUIDES[mq.sk]?.r)||mq.sn}\n• Step 1: ${mq.st[0]}\nTry re-answering it in Practice → Review Mistakes!`;
+    return "You have zero open mistakes right now — awesome work! Try a fresh problem in Practice or the ∞ STEM Generator to push higher.";
+  }
   if(mode==="practice"||/practice|quiz me/.test(m)) return `Fresh Practice Problem (${ctx||"Study"}):\n${t.includes("world history")||t.includes("wh2")?"WH2 Honors Prompt: Compare one cause of the French Revolution (1789) with one cause of the Industrial Revolution in Britain. Which structural factor (fiscal/political vs. geographic/economic) mattered more, and why?":t.includes("english")?"English 9 Honors Prompt: Draft a 1-sentence thesis using 'Although [counterargument], [claim] because [line of reasoning]' for a text you're reading. I'll critique its precision.":t.includes("pharm")?"A first-order drug has Vd = 50 L and CL = 6.93 L/hr. Compute t½ and hours to ~94% steady state. Hint: simplify 0.693/6.93 first.":t.includes("alg")||t.includes("log")?"Solve log₃(x+2) + log₃(3) = 4. First step: which log law combines the left side?":`If the governing parameter in ${ctx||"this topic"} doubles while other factors stay fixed, predict the direction of change and justify why.`}`;
   if(m.includes("wh2")||m.includes("renaissance")||m.includes("enlightenment")||m.includes("cold war")||m.includes("reformation")||t.includes("world history")) return `${mode==="advanced"?"WH2 Honors Causation Lens":"World History II Breakdown"}: Don't just memorize dates—trace **Cause → Turning Point → Long-Term Consequence** (e.g., Printing Press → Reformation → Religious Wars → Rise of Nation-States; Enlightenment → Atlantic Revolutions).\n\nYour Turn: Pick one primary source or event from this unit—what pre-existing condition made it possible, and what changed afterward?`;
   if(m.includes("thesis")||m.includes("rhetoric")||m.includes("essay")||m.includes("theme")||t.includes("english")) return `${mode==="advanced"?"English 9 Honors Analytical Lens":"English Breakdown"}: Strong literary & rhetorical analysis moves beyond plot summary: **Author's Choice (diction/syntax/imagery) → Effect on Audience → Deeper Theme or Claim**.\n\nYour Turn: Share a quote or thesis sentence—what specific word choice or contrast does the heaviest lifting?`;
@@ -700,7 +749,7 @@ function mountTutor(el,key,title,initMode){
         <div class="sp"><div><strong style="color:var(--navy)">AI Tutor</strong><div class="meta" style="font-size:11.5px">${E(title)}</div></div>${msgs.length?`<button class="btn bo sm" data-clr>Clear</button>`:""}</div>
         <div class="row" style="margin-top:10px;gap:6px">${[["foundational","Simplify"],["standard","Socratic"],["advanced","Deepen"],["analogy","Analogy"],["practice","New Problem"]].map(([id,l])=>`<button class="fp ${mode===id?"on":""}" style="padding:4px 10px;font-size:11.5px" data-tm="${id}">${l}</button>`).join("")}</div>
       </div>
-      <div class="tmsgs" data-sc>${msgs.length?msgs.map(m=>`<div class="mb ${m.r==="u"?"mu":"ma"}">${E(m.t)}</div>`).join(""):`<p class="meta" style="font-size:13px">Ask a question or pick a prompt to work through this topic step by step.</p><div class="row" style="margin-top:8px"><button class="btn bo sm" data-qp="Explain ${E(title)} step by step.">Step-by-step</button><button class="btn bo sm" data-qp="Give an analogy for ${E(title)}." data-qm="analogy">Analogy</button><button class="btn bo sm" data-qp="New practice problem for ${E(title)}." data-qm="practice">New problem</button></div>`}</div>
+      <div class="tmsgs" data-sc>${msgs.length?msgs.map(m=>`<div class="mb ${m.r==="u"?"mu":"ma"}">${E(m.t)}</div>`).join(""):`<p class="meta" style="font-size:13px">Ask a question, type any equation (e.g. <code>solve 3x - 5 = 16</code> or <code>2x^2 - 12x + 18 = 0</code>), or pick a prompt:</p><div class="row" style="margin-top:8px"><button class="btn bo sm" data-qp="Explain ${E(title)} step by step.">Step-by-step</button><button class="btn bo sm" data-qp="Give an analogy for ${E(title)}." data-qm="analogy">Analogy</button><button class="btn bo sm" data-qp="New practice problem for ${E(title)}." data-qm="practice">New problem</button>${(STATE.mistakes&&STATE.mistakes.length)?`<button class="btn bs sm" data-qp="Explain my last mistake">Fix last mistake</button>`:""}</div>`}</div>
       <form data-tf style="display:flex;gap:8px;padding:12px;border-top:1px solid var(--bdr)"><input class="inp" data-ti placeholder="Ask a question..."/><button class="btn bp sm">Ask</button></form>
     </div>`;
     el.querySelectorAll("[data-tm]").forEach(b=>b.onclick=()=>{mode=b.dataset.tm;draw();});
@@ -821,6 +870,9 @@ function bindQs(el,qs,p,onAns){
       if(!val)return;
       const ok=q.ty==="mcq"?val===q.ok:(q.acc||[q.ok]).map(a=>a.toLowerCase().replace(/\s+/g,"")).includes(val.toLowerCase().replace(/\s+/g,""));
       haptic(ok?"success":"error");
+      if(!STATE.mistakes)STATE.mistakes=[];
+      if(!ok&&QS.some(x=>x.id===q.id)&&!STATE.mistakes.includes(q.id))STATE.mistakes.unshift(q.id);
+      if(ok&&STATE.mistakes.includes(q.id))STATE.mistakes=STATE.mistakes.filter(id=>id!==q.id);
       if(q.ty==="mcq")q.ch.forEach((_,i)=>{const w=el.querySelector(`[data-ow="${u}-${i}"]`);if(String(i)===q.ok)w.classList.add("ok");else if(String(i)===val&&!ok)w.classList.add("bad");});
       const upd=bktUpdate(q.sk,ok,q.df);
       mp.textContent=`${upd.level} (${Math.round(upd.p*100)}%)`; mp.classList.remove("hide"); chk.classList.add("hide"); rst.classList.remove("hide");
@@ -864,6 +916,45 @@ function mountLab(el,type){
       el.querySelector("#hpka").oninput=e=>{pKa=+e.target.value;d();}; el.querySelector("#hph").oninput=e=>{pH=+e.target.value;d();};
       el.querySelector("#h1").onclick=()=>{pKa=4.76;pH=4.76;d();}; el.querySelector("#h2").onclick=()=>{pKa=3.5;pH=1.5;d();}; el.querySelector("#h3").onclick=()=>{pKa=3.5;pH=7.4;d();};
     };d();
+  }else if(type==="wh2"){
+    const eras=[
+      ["1500s","Renaissance & Reformation","Gutenberg Printing Press (c. 1440) + Humanism","Luther's 95 Theses (1517) & Scientific Inquiry","Vernacular literacy broke religious monopoly and fueled nation-states."],
+      ["1700s","Enlightenment & Revolutions","Locke's Natural Rights + Montesquieu + Fiscal Crises","American (1776), French (1789) & Haitian Revolutions","Divine-right absolutism gave way to constitutional republics & rights."],
+      ["1800s","Industrialization & Imperialism","Coal, Steam Engine & Factory System in Britain","Global Railroads, Urbanization & Scramble for Africa","Mass production reshaped labor, economic theory, and global empires."],
+      ["1900s","World Wars & Cold War","Alliances, Nationalism & Treaty of Versailles","WWI, WWII, Marshall Plan (1948) & Containment","Bipolar U.S./USSR rivalry, decolonization, and modern global institutions."]
+    ];
+    let idx=1;const d=()=>{
+      const [yr,nm,ca,tp,ef]=eras[idx];
+      el.innerHTML=`<div class="row" style="margin-bottom:12px">${eras.map((x,i)=>`<button class="fp ${idx===i?"on":""}" data-we="${i}">${x[0]} · ${x[1].split(" ")[0]}</button>`).join("")}</div>
+      <div class="csub" style="padding:16px">
+        <div class="meta" style="font-weight:700;color:var(--blue)">${yr} — ${nm}</div>
+        <div class="g g3" style="margin-top:12px;gap:10px">
+          <div class="card" style="padding:12px"><div class="meta" style="font-weight:700">1. Pre-Existing Cause</div><div style="font-size:13px;margin-top:4px">${ca}</div></div>
+          <div class="card" style="padding:12px;border-color:#bfd6fe"><div class="meta" style="font-weight:700;color:var(--blue)">2. Turning Point</div><div style="font-size:13px;margin-top:4px">${tp}</div></div>
+          <div class="card" style="padding:12px"><div class="meta" style="font-weight:700;color:var(--teal)">3. Long-Term Shift</div><div style="font-size:13px;margin-top:4px">${ef}</div></div>
+        </div>
+      </div>`;
+      el.querySelectorAll("[data-we]").forEach(b=>b.onclick=()=>{idx=+b.dataset.we;d();});
+    };d();
+  }else if(type==="cell"){
+    let nacl=0.9;const d=()=>{
+      const state=nacl<0.85?"Hypotonic (Water Enters → Swells / Lyses)":nacl>0.95?"Hypertonic (Water Leaves → Crenates / Shrivels)":"Isotonic (Dynamic Equilibrium)";
+      const rx=nacl<0.85?56:nacl>0.95?32:44, ry=nacl<0.85?44:nacl>0.95?24:30;
+      const col=nacl<0.85?"#ef4444":nacl>0.95?"#991b1b":"#dc2626";
+      el.innerHTML=`<div class="g g2" style="align-items:center">
+        <svg viewBox="0 0 320 170" style="width:100%;background:#f8fafc;border:1px solid var(--bdr);border-radius:10px">
+          <ellipse cx="160" cy="85" rx="${rx}" ry="${ry}" fill="${col}" opacity=".85"/>
+          <ellipse cx="160" cy="85" rx="${Math.round(rx*.48)}" ry="${Math.round(ry*.42)}" fill="#7f1d1d" opacity=".45"/>
+          <text x="160" y="154" text-anchor="middle" font-size="10" fill="#475569" font-weight="bold">${nacl<0.85?"→ H₂O rushing IN →":nacl>0.95?"← H₂O rushing OUT →":"⇄ Net H₂O movement = 0 ⇄"}</text>
+        </svg>
+        <div>
+          <div class="sp" style="font-size:13px;font-weight:700"><span>Outside NaCl (Inside = 0.9%)</span><span style="color:var(--blue)">${nacl.toFixed(1)}%</span></div>
+          <input type="range" min="0" max="3.0" step="0.1" value="${nacl}" id="lcell" style="width:100%;margin-top:8px;accent-color:var(--blue)"/>
+          <p class="meta" style="margin-top:10px"><strong>${state}</strong></p>
+        </div>
+      </div>`;
+      el.querySelector("#lcell").oninput=e=>{nacl=+e.target.value;d();};
+    };d();
   }else if(type==="enzyme"){
     let m="competitive";const d=()=>{
       const aV=(m==="noncompetitive"||m==="uncompetitive")?55:100, aK=m==="competitive"?40:m==="uncompetitive"?8.2:15;
@@ -901,6 +992,7 @@ function vHome(){
         <div class="bar"><div class="bfill" style="width:${gp}%"></div></div>
       </div>
       ${(()=>{const f=myClasses[0],fc=getCourse(f),rs=fc&&(STATE.lastLesson[f]||fc.units[0].lessons[0].slug);return fc?`<a href="#lesson/${fc.slug}/${rs}" class="btn bp sm">▶ Resume</a>`:"";})()}
+      <button id="home-diag" class="btn bs sm">🎯 Diagnostic</button>
       <a href="#practice" class="btn bo sm">Practice</a>
       <button id="home-edit-cls" class="btn bo sm">Edit My Classes</button>
     </div>
@@ -963,6 +1055,7 @@ function vHome(){
     </section>
   </div>`;
   $("hsf").onsubmit=e=>{e.preventDefault();const q=$("hsi").value.trim();location.hash=q?`#courses?q=${encodeURIComponent(q)}`:"#courses";};
+  $("home-diag").onclick=openDiagnostic;
   $("home-edit-cls").onclick=openAcct;
   const itx=$("ios-tip-x");if(itx)itx.onclick=()=>{localStorage.setItem("aethel_ios_tip","1");$("ios-tip").remove();};
   app.querySelectorAll("[data-reach]").forEach(b=>b.onclick=()=>{
@@ -1064,7 +1157,7 @@ function vLesson(cs,ls){
   if(!STATE.enrollments.includes(c.slug))STATE.enrollments.unshift(c.slug);
   STATE.lastLesson[c.slug]=l.slug; persist();
   let tOpen=false, ch=0;
-  const lt=l.slug.includes("water")?"water":(l.slug.includes("half")||c.slug==="pharmacology"||c.slug==="pharmacokinetics")?"pk":(l.slug.includes("buffer")||l.slug.includes("henderson")||c.slug==="chemistry")?"hh":(l.slug.includes("enzyme")||c.slug==="biochemistry")?"enzyme":"log";
+  const lt=c.slug.includes("history")?"wh2":(l.slug.includes("cell")||l.slug.includes("membrane")||l.slug.includes("transport"))?"cell":l.slug.includes("water")?"water":(l.slug.includes("half")||c.slug==="pharmacology"||c.slug==="pharmacokinetics")?"pk":(l.slug.includes("buffer")||l.slug.includes("henderson")||c.slug==="chemistry")?"hh":(l.slug.includes("enzyme")||c.slug==="biochemistry")?"enzyme":"log";
   const chaps=[
     ["0:00","1. First Principles",`Understand why ${l.title} behaves the way it does inside ${u.title} instead of rote memorization.`],
     ["4:15","2. Visual & Quantitative Model","Manipulate governing parameters interactively and trace cause-and-effect relationships."],
@@ -1114,7 +1207,7 @@ function vLesson(cs,ls){
           ${isHon?`<div class="cblue" style="margin-top:14px"><strong>${tier} Extension:</strong> ${E(honPrompt)}</div>`:""}
         </section>
 
-        ${!isHum?`<section class="lsec"><h2 style="font-size:19px;color:var(--navy);margin-bottom:14px">Interactive Visual Lab</h2><div id="llab"></div></section>`:""}
+        ${(!isHum||lt==="wh2")?`<section class="lsec"><h2 style="font-size:19px;color:var(--navy);margin-bottom:14px">${lt==="wh2"?"Interactive Historical Causation Timeline":"Interactive Visual Lab"}</h2><div id="llab"></div></section>`:""}
 
         <section class="lsec">
           <h2 style="font-size:19px;color:var(--navy);margin-bottom:12px">Worked Example</h2>
@@ -1141,7 +1234,7 @@ function vLesson(cs,ls){
       </div></div>
       ${tOpen?`<aside class="ltutor"><div id="ltut"></div></aside>`:""}
     </div>`;
-    if(!isHum)mountLab($("llab"),lt);
+    if(!isHum||lt==="wh2")mountLab($("llab"),lt);
     bindQs(app,[mq],"les");
     app.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{if(window.speechSynthesis)speechSynthesis.cancel();ch=+b.dataset.ch;draw();});
     const spk=$("l-speak");
@@ -1306,12 +1399,14 @@ function vPractice(){
   ];
   const draw=()=>{
     const custom=STATE.customCards||[], allCards=[...custom.map((x,i)=>[x.sk||"custom",x.tag||"My Card",x.q,x.a,i]),...CARDS];
+    const missQs=(STATE.mistakes||[]).map(id=>QS.find(q=>q.id===id)).filter(Boolean);
     const list=QS.filter(q=>sc==="All"||q.cat===sc), fc=allCards[fi%allCards.length];
     app.innerHTML=`<section class="band"><div class="wrap">
       <h1 class="serif" style="font-size:30px;color:var(--navy)">Practice &amp; Skill Improvement</h1>
       <div class="row" style="margin-top:14px">
         <button class="btn ${tab==="gen"?"bp":"bo"} sm" data-pt="gen">∞ Infinite STEM Generator</button>
         <button class="btn ${tab==="topic"?"bp":"bo"} sm" data-pt="topic">Curated Question Bank</button>
+        <button class="btn ${tab==="miss"?"bp":"bo"} sm" data-pt="miss">🔁 Review Mistakes (${missQs.length})</button>
         <button class="btn ${tab==="guides"?"bp":"bo"} sm" data-pt="guides">📖 How-to-Solve Guides</button>
         <button class="btn ${tab==="rw"?"bp":"bo"} sm" data-pt="rw">Writing &amp; Reading Improver</button>
         <button class="btn ${tab==="fc"?"bp":"bo"} sm" data-pt="fc">Spaced Flashcards (${allCards.length})</button>
@@ -1325,6 +1420,7 @@ function vPractice(){
         </div>
         ${qHtml(genQ,"gen")}`:
       tab==="topic"?`<div class="row" style="margin-bottom:20px">${["All",...CATS].map(c=>`<button class="fp ${sc===c?"on":""}" data-pc="${E(c)}">${E(c)}</button>`).join("")}</div><div style="display:flex;flex-direction:column;gap:20px">${list.map(q=>qHtml(q,"pr")).join("")}</div>`:
+      tab==="miss"?(missQs.length?`<div style="display:flex;flex-direction:column;gap:18px"><div class="cblue">Answer a missed question correctly to clear it from your queue and boost your mastery!</div>${missQs.map(q=>qHtml(q,"ms")).join("")}</div>`:`<div class="card"><strong style="color:var(--teal)">All caught up! 🎉</strong><p class="meta" style="margin-top:6px">You have zero open mistakes. Missed questions from lessons, Practice, or SAT automatically appear here for targeted review.</p></div>`):
       tab==="guides"?`<div style="display:flex;flex-direction:column;gap:18px">
         <div class="cblue"><strong>New to a topic?</strong> Pick any subject below for a step-by-step playbook — and remember you can also tap <strong>💡 Guide Me</strong> inside <em>any</em> problem for live step-by-step help.</div>
         ${COURSE_GUIDES.map(g=>`<div class="card">
@@ -1358,6 +1454,7 @@ function vPractice(){
     const gn=$("gen-new");if(gn)gn.onclick=()=>{genQ=generateInfiniteProblem(genKind);draw();};
     if(tab==="gen")bindQs(app,[genQ],"gen");
     if(tab==="topic")bindQs(app,list,"pr");
+    if(tab==="miss")bindQs(app,missQs,"ms",ok=>{if(ok){toast("Mistake cleared ✓");setTimeout(draw,900);}});
     if(tab==="rw")mountWritingWorkshop($("prac-rw-slot"));
     const f=$("fcf");if(f)f.onclick=()=>{ff=true;haptic("light");draw();};
     const fface=$("fc-face");if(fface)fface.onclick=()=>{ff=!ff;haptic("light");draw();};
@@ -1385,14 +1482,72 @@ function vPractice(){
   };draw();
 }
 
+function openDiagnostic(){
+  const dqs=["q-wh2-1","q-eng-1","q-bio-hon","q-log","q-sat1","q-hh"].map(id=>QS.find(q=>q.id===id)).filter(Boolean);
+  let i=0, score=0, ans={}, done=false;
+  $("modal").classList.remove("hide");
+  const drawD=()=>{
+    if(done){
+      const pct=Math.round(score/dqs.length*100);
+      const rank=pct>=85?"Accelerated — Ready to Reach Ahead!":pct>=60?"Honors Proficient — Strong Foundation":"Building Foundations — Use 💡 Guide Me";
+      $("mbody").innerHTML=`<div style="display:flex;flex-direction:column;gap:14px">
+        <div class="meta">CROSS-SUBJECT DIAGNOSTIC COMPLETE</div>
+        <div style="font-size:32px;font-weight:800;color:var(--navy)">${score} / ${dqs.length} <span class="meta" style="font-size:15px">(${pct}%)</span></div>
+        <div class="cblue"><strong>Placement:</strong> ${rank}</div>
+        <p class="meta">Mastery levels updated across WH2, English 9, Bio, Algebra 2, SAT, and Chemistry. Missed items were added to <strong>Practice → Review Mistakes</strong>.</p>
+        <div class="sp"><button class="btn bo sm" id="d-cls">Close</button><a href="#practice" class="btn bp sm" id="d-go">Go to Practice →</a></div>
+      </div>`;
+      $("d-cls").onclick=()=>$("modal").classList.add("hide");
+      $("d-go").onclick=()=>$("modal").classList.add("hide");
+      return;
+    }
+    const q=dqs[i];
+    $("mbody").innerHTML=`<div style="display:flex;flex-direction:column;gap:12px">
+      <div class="sp meta"><strong>🎯 Quick Diagnostic · Q${i+1}/${dqs.length}</strong><span>${E(q.tp)}</span></div>
+      <div class="bar" style="height:4px"><div class="bfill" style="width:${Math.round((i+1)/dqs.length*100)}%"></div></div>
+      ${q.px?`<div class="csub" style="padding:10px;font-size:12.5px">${E(q.px)}</div>`:""}
+      <p style="font-size:14.5px;font-weight:700;white-space:pre-line">${E(q.pr)}</p>
+      ${q.ty==="mcq"?q.ch.map((c,ci)=>`<label class="opt ${ans[q.id]===String(ci)?"sel":""}" style="padding:10px 12px;margin-bottom:6px;font-size:13px"><input type="radio" name="dq" ${ans[q.id]===String(ci)?"checked":""} data-do="${ci}"/><span><strong>${String.fromCharCode(65+ci)}.</strong> ${E(c)}</span></label>`).join(""):`<input id="dni" class="inp mono" value="${E(ans[q.id]||"")}" placeholder="Enter answer..."/>`}
+      <div class="sp" style="padding-top:8px;border-top:1px solid var(--bdr)"><span class="meta" style="font-size:11.5px">Adapts your mastery map</span><button class="btn bp sm" id="d-nx">${i+1<dqs.length?"Next →":"Finish & Place"}</button></div>
+    </div>`;
+    $("mbody").querySelectorAll("[data-do]").forEach(r=>r.onchange=()=>{ans[q.id]=r.dataset.do;drawD();});
+    const dni=$("dni");if(dni)dni.oninput=()=>{ans[q.id]=dni.value;};
+    $("d-nx").onclick=()=>{
+      const val=(ans[q.id]||"").trim();
+      const ok=q.ty==="mcq"?val===q.ok:(q.acc||[q.ok]).map(a=>a.toLowerCase().replace(/\s+/g,"")).includes(val.toLowerCase().replace(/\s+/g,""));
+      if(ok)score++;
+      bktUpdate(q.sk,ok,q.df);
+      if(!STATE.mistakes)STATE.mistakes=[];
+      if(!ok&&!STATE.mistakes.includes(q.id))STATE.mistakes.unshift(q.id);
+      if(i+1<dqs.length){i++;drawD();}else{STATE.examHistory.unshift({title:"Quick Diagnostic",score,max:dqs.length});persist();haptic("success");done=true;drawD();}
+    };
+  };drawD();
+}
+
 function vMyLearning(){
   const sks=Object.entries(STATE.skillMastery), avg=sks.length?Math.round(sks.reduce((a,[,s])=>a+s.p,0)/sks.length*100):0;
+  const lesCount=Object.keys(STATE.lessonStatus||{}).length;
+  const xp=lesCount*50+sks.length*30+(STATE.examHistory||[]).length*40+(STATE.user.streakDays||1)*20;
+  const lvl=Math.floor(xp/250)+1, rank=lvl>=6?"Biomedical Fellow":lvl>=4?"Polymath":lvl>=2?"Honors Scholar":"Foundations Explorer";
+  const badges=[
+    [lesCount>=1,"First Lesson"],
+    [Object.values(STATE.user.classTiers||{}).some(t=>t==="Honors"||t==="AP"),"Honors Track"],
+    [sks.some(([,s])=>s.level==="Mastered"),"Skill Mastered"],
+    [(STATE.examHistory||[]).some(e=>e.title.startsWith("SAT")),"SAT Challenger"],
+    [(STATE.customCards||[]).length>=1,"Deck Builder"]
+  ];
   const stretch=getStretchCourses();
   app.innerHTML=`<section class="band"><div class="wrap sp">
-    <div><h1 class="serif" style="font-size:32px;color:var(--navy)">My Learning</h1><p class="meta" style="margin-top:4px;font-size:14px">${E(STATE.user.name)} · ${E(STATE.user.grade)} · ${STATE.todayMin}/${STATE.user.dailyGoalMin} min today · ${avg}% avg mastery</p></div>
-    <button class="btn bo sm" id="mled">Edit Classes &amp; Goal</button>
+    <div><h1 class="serif" style="font-size:32px;color:var(--navy)">My Learning</h1><p class="meta" style="margin-top:4px;font-size:14px">${E(STATE.user.name)} · ${E(STATE.user.grade)} · <strong>Level ${lvl} ${rank}</strong> (${xp} XP) · ${avg}% avg mastery</p></div>
+    <div class="row"><button class="btn bs sm" id="mldiag">🎯 Quick Diagnostic</button><button class="btn bo sm" id="mled">Edit Classes &amp; Goal</button></div>
   </div></section>
   <div class="wrap sec" style="display:flex;flex-direction:column;gap:36px">
+    <section>
+      <div class="csub sp" style="padding:14px 18px;gap:12px">
+        <strong style="font-size:13.5px;color:var(--navy)">Milestones</strong>
+        <div class="row" style="gap:8px">${badges.map(([on,lbl])=>`<span class="tag" style="background:${on?"var(--tsoft)":"var(--card)"};color:${on?"var(--teal)":"var(--muted)"};border:1px solid var(--bdr)">${on?"✓ ":"○ "}${lbl}</span>`).join("")}</div>
+      </div>
+    </section>
     <section>
       <div class="sp" style="margin-bottom:14px"><h2 style="font-size:19px;color:var(--navy)">My Active Courses</h2><a href="#courses" style="font-size:13px;font-weight:600;color:var(--blue)">+ Browse all ${COURSES.length}</a></div>
       <div class="g g3">${STATE.enrollments.map(s=>{const c=getCourse(s);if(!c)return"";const p=cProg(c),rs=STATE.lastLesson[s]||c.units[0].lessons[0].slug,isCur=(STATE.user.classes||[]).includes(s);return`<a href="#lesson/${c.slug}/${rs}" class="card chov"><div class="sp meta"><span>${E(c.cat)}</span><span style="color:${isCur?"var(--blue)":"var(--teal)"};font-weight:600">${isCur?"Current Class":"Reach Ahead"}</span></div><div style="margin-top:4px;font-size:16.5px;font-weight:700;color:var(--navy)">${E(c.title)}${tierBadge(c.slug)}</div><div class="bar" style="margin:12px 0 6px;height:5px"><div class="bfill ${isCur?"":"t"}" style="width:${Math.max(5,p.pct)}%"></div></div><div class="meta">${p.d} / ${p.t} lessons (${p.pct}%)</div></a>`;}).join("")}</div>
@@ -1436,6 +1591,7 @@ function vMyLearning(){
     </div>
   </div>`;
   $("mled").onclick=openAcct;
+  $("mldiag").onclick=openDiagnostic;
   app.querySelectorAll("[data-mlreach]").forEach(b=>b.onclick=()=>{const s=b.dataset.mlreach;if(!STATE.enrollments.includes(s))STATE.enrollments.unshift(s);persist();vMyLearning();});
   app.querySelectorAll("[data-db]").forEach(b=>b.onclick=()=>{STATE.bookmarks.splice(+b.dataset.db,1);persist();vMyLearning();});
 }
