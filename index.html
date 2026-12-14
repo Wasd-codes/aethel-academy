@@ -331,11 +331,56 @@ const QS=[
    pr:"The equation 2x² − 12x + c = 0 has exactly one real solution. What is c?",ch:["9","18","36","72"],ok:"1",
    wf:{"0":"4ac = 8c, so 144 − 8c = 0 gives c = 18.","2":"36 applies only if a = 1.","3":"72 yields a negative discriminant."},
    ex:"Set discriminant b² − 4ac = 0: 144 − 8c = 0 → c = 18.",st:["Plug a=2, b=−12 into b²−4ac=0.","144 = 8c → c = 18."],pre:{t:"Complex Numbers & Discriminants",h:"#lesson/algebra-2/complex-numbers-discriminants"}},
-  {id:"q-sat3",c:"sat-reading-and-writing",sk:"sat.rw",sn:"SAT Conventions",tp:"Clause Boundaries",cat:"SAT Preparation",exTag:"SAT R&W",ty:"mcq",df:2,
+  {id:"q-sat3",c:"sat-reading-and-writing",sk:"sat.rw",sn:"SAT Conventions",tp:"Clause Boundaries",cat:"SAT Preparation",exTag:"SAT R&W",dom:"Conventions",ty:"mcq",df:2,
    pt:"Digital SAT — Standard English Conventions",px:"Paleobotanist Elena Morales analyzed Patagonian pollen cores to reconstruct post-glacial forest ______ the cores revealed beech woodlands returned 1,200 years earlier than predicted.",
    pr:"Which choice conforms to Standard English conventions?",ch:["recovery, the","recovery; the","recovery the","recovery, and"],ok:"1",
    wf:{"0":"Comma splice between two independent clauses.","2":"Fused run-on sentence.","3":"Drops 'the' before 'cores'."},
    ex:"A semicolon cleanly separates two closely related independent clauses.",st:["Verify both sides are complete clauses.","Use a semicolon (recovery; the)."],pre:{t:"Clause Boundaries",h:"#lesson/grammar/clause-boundaries-punctuation"}},
+  {id:"q-sat4",c:"sat-reading-and-writing",sk:"sat.rw",sn:"SAT Craft & Structure",tp:"Words in Context",cat:"SAT Preparation",exTag:"SAT R&W",dom:"Craft & Structure",ty:"mcq",df:2,
+   pt:"Digital SAT — Words in Context",px:"Although early astronomers dismissed faint dwarf galaxies as insignificant cosmic debris, modern deep-field telescopes have revealed that these systems play a ______ role in testing dark-matter models.",
+   pr:"Which choice completes the text with the most logical and precise word?",ch:["negligible","pivotal","redundant","transient"],ok:"1",
+   wf:{"0":"'Negligible' repeats the dismissed view rather than contrasting with 'Although'.","2":"'Redundant' means unnecessary, contradicting the contrast.","3":"'Transient' means short-lived, unsupported by the context."},
+   ex:"'Although' signals a contrast from 'insignificant' to critically important — making 'pivotal' the most precise choice.",st:["Spot the contrast word 'Although'.","Choose the opposite of 'insignificant' → 'pivotal'."],pre:{t:"Words in Context & Evidence",h:"#lesson/sat-reading-and-writing/words-in-context-evidence"}},
+  {id:"q-sat5",c:"sat-reading-and-writing",sk:"sat.rw",sn:"SAT Information & Ideas",tp:"Command of Textual Evidence",cat:"SAT Preparation",exTag:"SAT R&W",dom:"Information & Ideas",ty:"mcq",df:2,
+   pt:"Digital SAT — Information & Ideas",px:"Marine biologists hypothesized that reef cleaner wrasse rely primarily on visual posture cues—rather than chemical odors—to identify client fish willing to be cleaned.",
+   pr:"Which experimental finding, if true, most directly supports the hypothesis?",
+   ch:["Cleaner wrasse approached clients behind a clear watertight glass barrier as often as unseparated clients, but ignored opaque porous barriers carrying client water.","Client fish visited cleaning stations twice as often at dawn as at noon.","Cleaner wrasse removed more parasites from large groupers than from small damselfish.","Ocean currents rapidly disperse dissolved compounds during high tide."],ok:"0",
+   wf:{"1":"Time-of-day visitation does not separate visual from chemical cues.","2":"Host size preference does not test sensory modality.","3":"Dispersal does not directly test wrasse recognition."},
+   ex:"Clear watertight glass isolates vision (behavior preserved) while opaque porous barriers isolate odor (ignored), directly confirming visual cues.",st:["Separate vision-only from odor-only conditions.","Match Choice A's dissociation."],pre:{t:"Supporting Hypotheses",h:"#lesson/sat-reading-comprehension/supporting-hypotheses"}},
+  {id:"q-sat6",c:"sat-reading-and-writing",sk:"sat.rw",sn:"SAT Expression of Ideas",tp:"Logical Transitions",cat:"SAT Preparation",exTag:"SAT R&W",dom:"Expression of Ideas",ty:"mcq",df:2,
+   pt:"Digital SAT — Transitions",px:"Urban tree canopies measurably lower summer street temperatures by shading asphalt surfaces. ______, expanding canopy cover reduces peak residential electricity demand for air conditioning.",
+   pr:"Which choice completes the text with the most logical transition?",ch:["Nevertheless,","Consequently,","By contrast,","Instead,"],ok:"1",
+   wf:{"0":"'Nevertheless' signals contrast, not cause-and-effect.","2":"'By contrast' signals opposition.","3":"'Instead' signals replacement."},
+   ex:"Cooler street temperatures directly cause lower air-conditioning demand, so 'Consequently,' accurately captures the cause-and-effect relationship.",st:["Identify relationship: cooler streets → lower AC demand (cause → effect).","Select 'Consequently,'."],pre:{t:"Boundaries, Transitions & Synthesis",h:"#lesson/sat-reading-and-writing/boundaries-transitions-synthesis"}},
+  {id:"q-sat7",c:"sat-reading-and-writing",sk:"sat.rw",sn:"SAT Information & Ideas",tp:"Quantitative Data Evidence",cat:"SAT Preparation",exTag:"SAT R&W",dom:"Information & Ideas",ty:"mcq",df:3,
+   pt:"Digital SAT — Quantitative Evidence",px:"An agricultural researcher claims that cover-crop rotation raises soil organic carbon only when paired with reduced tillage.",
+   tbl:{cap:"5-Year Soil Organic Carbon Gain (%)",h:["Treatment","Conventional Till","Reduced Till"],r:[["No Cover Crop","+0.1%","+0.2%"],["Cover Crop Rotation","+0.1%","+1.4%"]]},
+   pr:"Which choice best uses data from the table to support the researcher's claim?",
+   ch:["Cover-crop plots gained +1.4% carbon under reduced tillage, whereas cover crops under conventional tillage matched the +0.1% no-cover control.","No-cover plots gained +0.2% under reduced tillage.","Conventional tillage always produced negative carbon changes.","Both cover-crop conditions exceeded +1.0% gain."],ok:"0",
+   wf:{"1":"Does not address cover-crop rotation.","2":"Conventional till was +0.1%, not negative.","3":"Cover crop + conventional till was only +0.1%."},
+   ex:"Only the combined Cover Crop + Reduced Till condition (+1.4%) rose above baseline, while Cover Crop + Conventional Till (+0.1%) showed no gain over control.",st:["Check Cover Crop + Reduced Till (+1.4%) vs Cover Crop + Conventional (+0.1%).","Confirm Choice A states both facts accurately."],pre:{t:"Words in Context & Evidence",h:"#lesson/sat-reading-and-writing/words-in-context-evidence"}},
+  {id:"q-sat8",c:"sat-reading-and-writing",sk:"sat.rw",sn:"SAT Expression of Ideas",tp:"Rhetorical Synthesis",cat:"SAT Preparation",exTag:"SAT R&W",dom:"Expression of Ideas",ty:"mcq",df:2,
+   pt:"Digital SAT — Rhetorical Synthesis",px:"Student notes:\n• In 1928, Alexander Fleming noticed a Penicillium mold inhibiting Staphylococcus bacteria.\n• Howard Florey and Ernst Chain later purified penicillin for mass clinical production in the 1940s.\n• All three shared the 1945 Nobel Prize in Physiology or Medicine.",
+   pr:"The student wants to emphasize that turning penicillin into a usable medicine required collaborative work beyond its initial discovery. Which choice most effectively uses the notes?",
+   ch:["Although Fleming discovered Penicillium's antibacterial effect in 1928, mass clinical penicillin became possible only after Florey and Chain purified it in the 1940s.","Fleming discovered penicillin in 1928 and won a Nobel Prize in 1945.","Penicillium mold inhibits Staphylococcus bacteria on culture plates.","The 1945 Nobel Prize was awarded in Physiology or Medicine."],ok:"0",
+   wf:{"1":"Omits Florey and Chain's collaboration.","2":"Only states the lab observation, not the goal.","3":"Only names the prize category."},
+   ex:"Choice A directly links Fleming's 1928 discovery to Florey and Chain's 1940s purification, fulfilling the exact rhetorical goal.",st:["Check the goal: emphasize work BEYOND initial discovery.","Confirm Choice A connects both Fleming and Florey/Chain."],pre:{t:"Boundaries, Transitions & Synthesis",h:"#lesson/sat-reading-and-writing/boundaries-transitions-synthesis"}},
+  {id:"q-sat9",c:"sat-math",sk:"sat.lin",sn:"SAT Data Analysis",tp:"Compound Percent Change",cat:"SAT Preparation",exTag:"SAT Math",dom:"Problem Solving & Data",ty:"mcq",df:2,
+   pr:"A microscope's price increased by 20% in January, and the new price was discounted by 20% in March. The March price is what percent of the original price?",
+   ch:["96%","100%","104%","80%"],ok:"0",wf:{"1":"20% off $120 removes $24, leaving $96.","2":"1.20 × 0.80 = 0.96, less than 1.00.","3":"80% ignores the January increase."},
+   ex:"Multiply consecutive factors: 1.20 × 0.80 = 0.96 → 96% of original.",st:["Start with $100 → +20% = $120.","$120 × 0.80 = $96 (96%)."],pre:{t:"Compound Percents & Scatterplots",h:"#lesson/problem-solving-and-data-analysis/compound-percents-scatterplots"}},
+  {id:"q-sat10",c:"sat-math",sk:"sat.quad",sn:"SAT Advanced Math",tp:"Exponential Growth Rate",cat:"SAT Preparation",exTag:"SAT Math",dom:"Advanced Math",ty:"mcq",df:2,
+   pr:"A bacterial culture is modeled by P(t) = 400(1.15)^(t/3), where t is in hours. What does 1.15 represent in this model?",
+   ch:["The population increases by 15% every 3 hours.","The population increases by 15 bacteria every hour.","The initial population is 115 bacteria.","The population triples every 1.15 hours."],ok:"0",
+   wf:{"1":"1.15 is a multiplicative percentage factor (+15%), not an additive count.","2":"Initial population at t=0 is 400.","3":"The exponent t/3 means one 15% step occurs every 3 hours."},
+   ex:"Base 1.15 = 1 + 0.15 indicates a 15% increase each time t/3 increases by 1 (every 3 hours).",st:["Identify growth factor 1.15 → +15%.","Identify period from t/3 → every 3 hours."],pre:{t:"Exponential Models",h:"#lesson/algebra-2/exponential-models"}},
+  {id:"q-sat11",c:"sat-math",sk:"sat.quad",sn:"SAT Geometry",tp:"Circle Radius (SPR)",cat:"SAT Preparation",exTag:"SAT Math",dom:"Geometry & Trig",ty:"num",df:3,
+   pr:"A circle in the xy-plane has equation x² − 6x + y² + 8y = 11. What is the length of the radius of this circle? (Enter a number.)",ok:"6",acc:["6","6.0"],
+   ex:"Complete the square: (x − 3)² + (y + 4)² = 11 + 9 + 16 = 36, so r = √36 = 6.",st:["Add (−6/2)² = 9 and (8/2)² = 16 to both sides.","(x−3)² + (y+4)² = 36 → r = 6."],pre:{t:"Circle Equations & Radians",h:"#lesson/geometry-and-trigonometry/circle-equations-radians"}},
+  {id:"q-sat12",c:"sat-math",sk:"sat.quad",sn:"SAT Trigonometry",tp:"Complementary Sine & Cosine",cat:"SAT Preparation",exTag:"SAT Math",dom:"Geometry & Trig",ty:"mcq",df:2,
+   pr:"In right triangle ABC, angle C is 90°. If sin(A) = 5/13, what is the value of cos(B)?",
+   ch:["5/13","12/13","5/12","13/5"],ok:"0",wf:{"1":"12/13 is cos(A) = sin(B), not cos(B).","2":"5/12 is tan(A).","3":"Cosine of an acute angle cannot exceed 1."},
+   ex:"Angles A and B are complementary (A + B = 90°), so cos(B) = sin(90° − B) = sin(A) = 5/13.",st:["In a right triangle, A + B = 90°.","Use identity cos(B) = sin(A) = 5/13."],pre:{t:"Circle Equations & Radians",h:"#lesson/geometry-and-trigonometry/circle-equations-radians"}},
   {id:"q-mm",c:"biochemistry",sk:"biochem.mm",sn:"Michaelis-Menten Kinetics",tp:"Enzyme Inhibition",cat:"Medical & Pharmaceutical Sciences",ty:"mcq",df:3,
    tbl:{cap:"DHFR Kinetics ± Compound X",h:["Condition","Km (µM)","Vmax (µmol/min)"],r:[["Control","4.0","120"],["+ Compound X","16.0","120"]]},
    pr:"What is the inhibition mechanism of Compound X?",ch:["Pure competitive inhibition","Pure noncompetitive inhibition","Uncompetitive inhibition","Irreversible covalent inactivation"],ok:"0",
@@ -720,21 +765,148 @@ function vLesson(cs,ls){
   };draw();
 }
 
+// --- WRITING & READING IMPROVER ENGINE ---
+const WRITING_PROMPTS=[
+  {title:"SAT / College Argument: Technology & Attention",prompt:"Should high schools restrict smartphone use during instructional hours to improve deep reading and academic focus? Write a concise, evidence-backed paragraph (4–6 sentences) defending your position.",sample:"Many schools allow smartphones in classrooms, however this policy often undermines deep focus. Studies show that even a silent phone on a desk reduces working memory capacity during complex reading tasks. Consequently, students who keep devices stored in lockers retain more material and participate more actively in discussion. Although some parents prefer instant contact during the day, schools can maintain emergency office lines without sacrificing classroom concentration."},
+  {title:"Scientific Explanation: Cause & Mechanism",prompt:"Explain why a conceptual understanding of scientific mechanisms (such as hydrogen bonding or enzyme inhibition) is more effective than rote memorization for exams like the SAT and MCAT.",sample:"Rote memorization is often used by students in order to prepare quickly, however it really breaks down on unfamiliar passage questions. Because exam passages introduce novel experiments, memorizing isolated facts is not very effective. By contrast, when learners understand underlying mechanisms—such as how competitive inhibitors raise apparent Km without changing Vmax—they can predict outcomes from new data tables accurately."},
+  {title:"Paste Your Own Essay or Paragraph",prompt:"Paste or write any academic paragraph, SAT/AP essay body, or personal statement excerpt below for instant grading and line-by-line revision suggestions.",sample:""}
+];
+
+const WORDY_MAP=[
+  [/\bin order to\b/gi,"to"],
+  [/\bdue to the fact that\b/gi,"because"],
+  [/\bat this point in time\b/gi,"now"],
+  [/\ba lot of\b/gi,"many"],
+  [/\bvery\s+(\w+)/gi,"$1"],
+  [/\breally\s+(\w+)/gi,"$1"],
+  [/\bbasically\b/gi,""],
+  [/\bactually\b/gi,""],
+];
+
+function analyzeWriting(raw){
+  const text=raw.trim();
+  const words=text?text.split(/\s+/).filter(Boolean):[];
+  const sents=text?text.split(/(?<=[.!?])\s+/).filter(s=>s.trim().length>2):[];
+  const wc=words.length, sc=Math.max(1,sents.length), avgLen=wc/sc;
+
+  const issues=[];
+  // 1. Wordiness / weak qualifiers
+  const wordyHits=[];
+  WORDY_MAP.forEach(([rx,rep])=>{
+    const m=text.match(rx);
+    if(m)wordyHits.push(`"${m[0]}" → ${rep?`"${rep}"`:"cut filler"}`);
+  });
+  if(wordyHits.length) issues.push({cat:"Concision",sev:"warn",msg:`Tighten wordy phrases: ${wordyHits.slice(0,4).join(" · ")}`});
+
+  // 2. Passive voice check
+  const passive=text.match(/\b(is|are|was|were|be|been|being)\s+[a-z]+(ed|en)\b/gi)||[];
+  if(passive.length) issues.push({cat:"Active Voice",sev:"warn",msg:`Possible passive voice (${passive.slice(0,3).join(", ")}). Prefer active subjects for stronger academic prose.`});
+
+  // 3. Comma splice with 'however' / 'therefore'
+  if(/,\s*(however|therefore|consequently|moreover|furthermore)\s+/i.test(text)){
+    issues.push({cat:"Grammar",sev:"err",msg:"Comma splice detected before a conjunctive adverb (e.g., ', however'). Use a semicolon ('; however,') or start a new sentence."});
+  }
+
+  // 4. Transitions & evidence markers
+  const hasTrans=/\b(however|consequently|therefore|furthermore|moreover|although|whereas|by contrast|for example|because|nevertheless|specifically)\b/i.test(text);
+  const hasEvid=/\b(study|studies|data|evidence|research|example|shows|demonstrates|indicates|percent|%|\d+)\b/i.test(text);
+  if(!hasTrans) issues.push({cat:"Transitions",sev:"warn",msg:"Add explicit logical transitions (e.g., 'Consequently,', 'Although', 'By contrast,') to connect ideas cleanly."});
+  if(!hasEvid) issues.push({cat:"Evidence",sev:"warn",msg:"Support your claim with concrete evidence, a specific mechanism, or a real-world example."});
+
+  // 5. Length & sentence variety
+  if(wc<45) issues.push({cat:"Development",sev:"warn",msg:`Short response (${wc} words). Aim for 65–140 words with a clear claim, evidence, and reasoning.`});
+  if(avgLen>28) issues.push({cat:"Clarity",sev:"warn",msg:`Long average sentence length (${avgLen.toFixed(0)} words). Split dense sentences to improve readability.`});
+  if(sents.length>=2&&!/[.!?]$/.test(text)) issues.push({cat:"Mechanics",sev:"err",msg:"End your final sentence with proper terminal punctuation."});
+
+  // Compute 4 rubric sub-scores (0-25 each -> 0-100 total)
+  const clarity=Math.max(10,Math.min(25,25-wordyHits.length*3-(avgLen>28?4:0)-(passive.length>1?3:0)));
+  const evidence=Math.max(8,Math.min(25,(wc>=55?14:Math.round(wc/55*14))+(hasEvid?11:3)));
+  const grammar=Math.max(10,Math.min(25,25-(/,\s*(however|therefore|consequently)/i.test(text)?6:0)-(!/[.!?]$/.test(text)?3:0)-(sents.some(s=>/^[a-z]/.test(s.trim()))?3:0)));
+  const flow=Math.max(10,Math.min(25,(hasTrans?18:10)+(sents.length>=3?7:3)));
+  const total=clarity+evidence+grammar+flow;
+
+  // Produce a tightened auto-revision preview
+  let tightened=text.replace(/,\s*(however|therefore|consequently|moreover|furthermore)\b/gi,"; $1,");
+  WORDY_MAP.forEach(([rx,rep])=>{tightened=tightened.replace(rx,rep);});
+  tightened=tightened.replace(/\s{2,}/g," ").replace(/\s+([.,;!?])/g,"$1").trim();
+
+  return {wc,sc:sents.length,avgLen:avgLen.toFixed(1),total,clarity,evidence,grammar,flow,issues,tightened};
+}
+
+function mountWritingWorkshop(container){
+  let pIdx=0, draft=WRITING_PROMPTS[0].sample, res=null;
+  const draw=()=>{
+    const pr=WRITING_PROMPTS[pIdx];
+    container.innerHTML=`<div style="display:flex;flex-direction:column;gap:20px">
+      <div class="card">
+        <div class="sp" style="margin-bottom:12px">
+          <div><h2 style="font-size:19px;color:var(--navy)">Writing Improver &amp; Instant Grader</h2><p class="meta">Write or paste a paragraph for instant rubric grading, grammar/comma-splice detection, and concision edits.</p></div>
+        </div>
+        <div class="row" style="margin-bottom:14px">${WRITING_PROMPTS.map((x,i)=>`<button class="fp ${pIdx===i?"on":""}" data-wp="${i}">${E(x.title)}</button>`).join("")}</div>
+        <div class="csub" style="margin-bottom:14px;padding:14px;font-size:13.5px"><strong>Prompt:</strong> ${E(pr.prompt)}</div>
+        <textarea id="w-area" class="inp" rows="6" style="background:#fff;line-height:1.65;resize:vertical" placeholder="Write or paste your paragraph here...">${E(draft)}</textarea>
+        <div class="sp" style="margin-top:12px">
+          <span class="meta" id="w-count">${draft.trim()?draft.trim().split(/\s+/).length:0} words</span>
+          <div class="row">
+            <button class="btn bo sm" id="w-clr">Clear</button>
+            <button class="btn bp" id="w-grade">Grade &amp; Improve Writing</button>
+          </div>
+        </div>
+      </div>
+
+      ${res?`<div class="card">
+        <div class="sp" style="margin-bottom:16px">
+          <div><div class="meta">INSTANT WRITING SCORE</div><div style="font-size:32px;font-weight:800;color:${res.total>=85?"var(--teal)":res.total>=70?"var(--blue)":"var(--amb)"}">${res.total} <span class="meta" style="font-size:15px">/ 100</span></div></div>
+          <div class="meta">${res.wc} words · ${res.sc} sentences · avg ${res.avgLen} words/sentence</div>
+        </div>
+        <div class="g g4" style="margin-bottom:18px;gap:12px">
+          ${[["Clarity & Concision",res.clarity],["Thesis & Evidence",res.evidence],["Grammar & Mechanics",res.grammar],["Transitions & Flow",res.flow]].map(([l,v])=>`
+            <div class="csub" style="padding:12px"><div class="meta" style="font-size:11.5px">${l}</div><strong style="font-size:17px;color:var(--navy)">${v}/25</strong><div class="bar" style="margin-top:6px;height:4px"><div class="bfill ${v>=21?"t":""}" style="width:${v*4}%"></div></div></div>`).join("")}
+        </div>
+        <h3 style="font-size:15px;color:var(--navy);margin-bottom:8px">Actionable Revision Feedback</h3>
+        ${res.issues.length?`<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px">${res.issues.map(it=>`<div style="padding:10px 12px;border-radius:8px;font-size:13px;background:${it.sev==="err"?"var(--rsoft)":"var(--asoft)"};border:1px solid ${it.sev==="err"?"#fecaca":"#fde68a"}"><strong>${E(it.cat)}:</strong> ${E(it.msg)}</div>`).join("")}</div>`:`<div class="cblue" style="margin-bottom:16px;background:var(--tsoft);color:var(--teal)"><strong>Strong academic draft!</strong> Clear structure, solid transitions, and clean mechanics.</div>`}
+        ${res.tightened&&res.tightened!==draft.trim()?`<div class="csub" style="padding:14px"><div class="sp" style="margin-bottom:6px"><strong style="font-size:13px;color:var(--navy)">Suggested Tightened Version</strong><button class="btn bs sm" id="w-apply">Apply to Editor &amp; Re-grade</button></div><p style="font-size:13.5px;color:var(--ink2)">${E(res.tightened)}</p></div>`:""}
+      </div>`:""}
+    </div>`;
+
+    container.querySelectorAll("[data-wp]").forEach(b=>b.onclick=()=>{pIdx=+b.dataset.wp;draft=WRITING_PROMPTS[pIdx].sample;res=null;draw();});
+    const ta=$("w-area");
+    ta.oninput=()=>{draft=ta.value;const wc=$("w-count");if(wc)wc.textContent=`${draft.trim()?draft.trim().split(/\s+/).length:0} words`;};
+    $("w-clr").onclick=()=>{draft="";res=null;draw();};
+    $("w-grade").onclick=()=>{
+      if(!draft.trim())return;
+      res=analyzeWriting(draft);
+      STATE.examHistory.unshift({title:`Writing Improver (${WRITING_PROMPTS[pIdx].title.split(":")[0]})`,score:res.total,max:100});
+      STATE.todayMin+=4; STATE.week[6]=STATE.todayMin;
+      bktUpdate("sat.rw",res.total>=75,2);
+      persist(); draw();
+    };
+    const ap=$("w-apply");
+    if(ap)ap.onclick=()=>{draft=res.tightened;res=analyzeWriting(draft);draw();};
+  };draw();
+}
+
 function vPractice(){
   let tab="topic", sc="All", fi=0, ff=false;
   const draw=()=>{
     const list=QS.filter(q=>sc==="All"||q.cat===sc), fc=CARDS[fi%CARDS.length];
     app.innerHTML=`<section class="band"><div class="wrap">
-      <h1 class="serif" style="font-size:30px;color:var(--navy)">Practice</h1>
-      <div class="row" style="margin-top:14px"><button class="btn ${tab==="topic"?"bp":"bo"} sm" data-pt="topic">Topic Questions</button><button class="btn ${tab==="fc"?"bp":"bo"} sm" data-pt="fc">Spaced Flashcards (${CARDS.length})</button></div>
+      <h1 class="serif" style="font-size:30px;color:var(--navy)">Practice &amp; Skill Improvement</h1>
+      <div class="row" style="margin-top:14px">
+        <button class="btn ${tab==="topic"?"bp":"bo"} sm" data-pt="topic">Topic Questions</button>
+        <button class="btn ${tab==="rw"?"bp":"bo"} sm" data-pt="rw">Reading &amp; Writing Improver</button>
+        <button class="btn ${tab==="fc"?"bp":"bo"} sm" data-pt="fc">Spaced Flashcards (${CARDS.length})</button>
+      </div>
     </div></section>
-    <div class="wrap sec" style="max-width:820px;margin:0 auto">
+    <div class="wrap sec" style="max-width:840px;margin:0 auto">
       ${tab==="topic"?`<div class="row" style="margin-bottom:20px">${["All",...CATS].map(c=>`<button class="fp ${sc===c?"on":""}" data-pc="${E(c)}">${E(c)}</button>`).join("")}</div><div style="display:flex;flex-direction:column;gap:20px">${list.map(q=>qHtml(q,"pr")).join("")}</div>`:
+      tab==="rw"?`<div id="prac-rw-slot"></div>`:
       `<div class="card"><div class="sp meta"><span>${fc[1]}</span><span>${(fi%CARDS.length)+1} / ${CARDS.length}</span></div><div class="csub" style="margin:18px 0;min-height:170px;display:flex;align-items:center"><strong style="font-size:17px;color:var(--navy)">${E(ff?fc[3]:fc[2])}</strong></div>${!ff?`<button class="btn bp" id="fcf">Show Answer</button>`:`<div class="row"><button class="btn bo sm" data-fr="0">Again (1d)</button><button class="btn bs sm" data-fr="1">Good (7d)</button><button class="btn bt sm" data-fr="2">Easy (14d)</button></div>`}</div>`}
     </div>`;
     app.querySelectorAll("[data-pt]").forEach(b=>b.onclick=()=>{tab=b.dataset.pt;draw();});
     app.querySelectorAll("[data-pc]").forEach(b=>b.onclick=()=>{sc=b.dataset.pc;draw();});
     if(tab==="topic")bindQs(app,list,"pr");
+    if(tab==="rw")mountWritingWorkshop($("prac-rw-slot"));
     const f=$("fcf");if(f)f.onclick=()=>{ff=true;draw();};
     app.querySelectorAll("[data-fr]").forEach(b=>b.onclick=()=>{bktUpdate(fc[0],b.dataset.fr!=="0",2);ff=false;fi++;draw();});
   };draw();
@@ -771,27 +943,188 @@ function vMyLearning(){
 }
 
 function vSat(){
-  const sc=COURSES.filter(c=>c.cat==="SAT Preparation"), sq=QS.filter(q=>(q.exTag||"").startsWith("SAT"));
-  let on=false,i=0,ref=false,calc=false,ans={},done=false;
+  const sc=COURSES.filter(c=>c.cat==="SAT Preparation");
+  const allSat=QS.filter(q=>(q.exTag||"").startsWith("SAT"));
+  const mathSat=allSat.filter(q=>q.exTag==="SAT Math");
+  const rwSat=allSat.filter(q=>q.exTag==="SAT R&W");
+
+  const FORMATS=[
+    {id:"full",title:"Full Digital SAT (Timed)",sub:`${allSat.length} Qs · R&W + Math · 400–1600 Score Report`,qs:allSat,timed:true,instant:false,mins:18,max:1600},
+    {id:"instant",title:"Instant-Grade Adaptive Drill",sub:`${allSat.length} Qs · Grades every question immediately`,qs:allSat,timed:false,instant:true,mins:0,max:1600},
+    {id:"math",title:"SAT Math Sprint (MCQ + Numeric)",sub:`${mathSat.length} Qs · 200–800 Math Score`,qs:mathSat,timed:true,instant:true,mins:10,max:800},
+    {id:"rw",title:"SAT Reading & Writing Diagnostic",sub:`${rwSat.length} Qs · All 4 R&W Domains · 200–800`,qs:rwSat,timed:true,instant:true,mins:10,max:800},
+  ];
+
+  let viewTab="formats", activeFmt=null, idx=0, ref=false, calc=false, hideT=false;
+  let secs=0, timerId=null, responses={}, graded={}, flagged={}, finished=false, lastReport=null;
+
+  function stopTimer(){if(timerId){clearInterval(timerId);timerId=null;}}
+  function startFormat(fmt){
+    stopTimer();
+    activeFmt=fmt; idx=0; responses={}; graded={}; flagged={}; finished=false; lastReport=null; ref=false; calc=false;
+    secs=fmt.mins*60;
+    if(fmt.timed){
+      timerId=setInterval(()=>{
+        if(!activeFmt||finished){stopTimer();return;}
+        secs=Math.max(0,secs-1);
+        const tEl=$("sat-tmr");
+        if(tEl&&!hideT)tEl.textContent=`${Math.floor(secs/60)}:${String(secs%60).padStart(2,"0")}`;
+        if(secs===0)scoreExam();
+      },1000);
+    }
+    draw();
+  }
+
+  function isAnswerCorrect(q,val){
+    if(!val)return false;
+    if(q.ty==="mcq")return val===q.ok;
+    return (q.acc||[q.ok]).map(a=>a.toLowerCase().replace(/\s+/g,"")).includes(val.toLowerCase().replace(/\s+/g,""));
+  }
+
+  function scoreExam(){
+    stopTimer();
+    const qs=activeFmt.qs;
+    let rwC=0,rwT=0,mC=0,mT=0;
+    const domStats={};
+    qs.forEach(q=>{
+      const ok=isAnswerCorrect(q,responses[q.id]||"");
+      graded[q.id]=ok;
+      bktUpdate(q.sk,ok,q.df);
+      if(q.exTag==="SAT R&W"){rwT++;if(ok)rwC++;}else{mT++;if(ok)mC++;}
+      const dm=q.dom||q.exTag;
+      if(!domStats[dm])domStats[dm]={c:0,t:0};
+      domStats[dm].t++; if(ok)domStats[dm].c++;
+    });
+    const rwScore=rwT?Math.min(800,Math.max(200,Math.round((280+(rwC/rwT)*520)/10)*10)):0;
+    const mScore=mT?Math.min(800,Math.max(200,Math.round((280+(mC/mT)*520)/10)*10)):0;
+    const total=activeFmt.max===1600?(rwScore+mScore):(rwT?rwScore:mScore);
+    lastReport={total,max:activeFmt.max,rwScore,mScore,rwC,rwT,mC,mT,domStats,totalC:rwC+mC,totalQ:qs.length};
+    STATE.examHistory.unshift({title:`SAT: ${activeFmt.title}`,score:total,max:activeFmt.max});
+    STATE.todayMin+=6; STATE.week[6]=STATE.todayMin;
+    persist(); finished=true; draw();
+  }
+
   const draw=()=>{
     app.innerHTML=`<section class="band"><div class="wrap sp">
-      <div><h1 class="serif" style="font-size:32px;color:var(--navy)">Digital SAT Preparation</h1><p class="meta" style="margin-top:4px;font-size:14.5px">College Board aligned Math and Reading &amp; Writing tracks.</p></div>
-      <button class="btn bp" id="satgo">Launch Practice Simulator</button>
+      <div><h1 class="serif" style="font-size:32px;color:var(--navy)">Digital SAT &amp; Writing Center</h1><p class="meta" style="margin-top:4px;font-size:14.5px">Multi-format SAT practice with instant grading, plus a Reading &amp; Writing improver.</p></div>
+      <div class="row">
+        <button class="btn ${viewTab==="formats"?"bp":"bo"} sm" data-stv="formats">Practice SAT Formats</button>
+        <button class="btn ${viewTab==="writer"?"bp":"bo"} sm" data-stv="writer">Writing &amp; Reading Improver</button>
+        <button class="btn ${viewTab==="courses"?"bp":"bo"} sm" data-stv="courses">SAT Courses (${sc.length})</button>
+      </div>
     </div></section>
     <div class="wrap sec">
-      ${on?`<div class="card" style="padding:0;overflow:hidden;border:2px solid var(--blue);margin-bottom:28px"><div class="sp" style="background:var(--navy);color:#fff;padding:12px 18px"><strong>Digital SAT Simulator · Q${i+1}/${sq.length}</strong><div class="row"><button class="btn sm" style="background:rgba(255,255,255,.15);color:#fff" id="sref">Reference</button><button class="btn sm" style="background:rgba(255,255,255,.15);color:#fff" id="scalc">Calculator</button><button class="btn sm" style="background:rgba(255,255,255,.15);color:#fff" id="scls">✕</button></div></div>
-      ${ref?`<div class="cblue" style="border-radius:0">Circle A=πr² · Triangle A=½bh · 30-60-90 (x,x√3,2x) · 45-45-90 (x,x,x√2) · Cylinder V=πr²h · Sphere V=4/3πr³</div>`:""}
-      ${calc?`<div class="row" style="padding:10px 18px;background:var(--sub);border-bottom:1px solid var(--bdr)"><input id="cin" class="inp mono" style="max-width:200px" placeholder="144 / 8"/><button id="ceq" class="btn bp sm">=</button><strong id="cout" class="mono"></strong></div>`:""}
-      <div style="padding:22px">${done?`<h2 style="color:var(--navy)">Projected Score: ${STATE.examHistory[0].score} / 1600</h2><p class="meta" style="margin-top:4px">Saved to My Learning.</p>`:`${qHtml(sq[i],"sat")}<div class="sp" style="margin-top:16px"><button class="btn bo sm" id="spv" ${i===0?"disabled":""}>← Previous</button><button class="btn bn sm" id="snx">${i+1<sq.length?"Next →":"Finish"}</button></div>`}</div></div>`:""}
-      <div class="g g3">${sc.map(c=>`<a href="#course/${c.slug}" class="card chov"><div class="meta">${c.units.length} units</div><div style="margin-top:4px;font-size:16.5px;font-weight:700;color:var(--navy)">${E(c.title)}</div><p style="font-size:13.5px;color:var(--ink2);margin-top:6px">${E(c.desc)}</p></a>`).join("")}</div>
+      ${activeFmt?renderActiveExam():""}
+      ${!activeFmt&&viewTab==="formats"?`
+        <div class="g g2" style="margin-bottom:32px">${FORMATS.map(f=>`
+          <div class="card chov" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px">
+            <div>
+              <div class="meta" style="color:var(--blue);font-weight:600">${f.instant?"Instant per-question grading":"Timed exam + instant full report"}</div>
+              <div style="margin-top:4px;font-size:18px;font-weight:700;color:var(--navy)">${E(f.title)}</div>
+              <p class="meta" style="margin-top:4px;font-size:13.5px">${E(f.sub)}</p>
+            </div>
+            <div><button class="btn bp sm" data-sfmt="${f.id}">Start ${E(f.title.split("(")[0].trim())} →</button></div>
+          </div>`).join("")}
+        </div>
+        <div class="card sp">
+          <div><strong style="color:var(--navy)">Want to improve your essays, paragraphs, and grammar?</strong><div class="meta">Open the Reading &amp; Writing Improver for instant rubric grading and revision coaching.</div></div>
+          <button class="btn bs sm" id="sat-open-w">Open Writing Improver →</button>
+        </div>`:""}
+      ${!activeFmt&&viewTab==="writer"?`<div style="max-width:840px;margin:0 auto" id="sat-writer-slot"></div>`:""}
+      ${!activeFmt&&viewTab==="courses"?`<div class="g g3">${sc.map(c=>`<a href="#course/${c.slug}" class="card chov"><div class="meta">${c.units.length} units</div><div style="margin-top:4px;font-size:16.5px;font-weight:700;color:var(--navy)">${E(c.title)}</div><p style="font-size:13.5px;color:var(--ink2);margin-top:6px">${E(c.desc)}</p></a>`).join("")}</div>`:""}
     </div>`;
-    $("satgo").onclick=()=>{on=true;done=false;i=0;ans={};draw();};
-    if(on){
-      $("scls").onclick=()=>{on=false;draw();}; $("sref").onclick=()=>{ref=!ref;draw();}; $("scalc").onclick=()=>{calc=!calc;draw();};
-      if(calc)$("ceq").onclick=()=>{const v=$("cin").value;if(/^[0-9+\-*/().\s]+$/.test(v))try{$("cout").textContent=String(+Function('"use strict";return('+v+')')().toFixed(4));}catch{$("cout").textContent="Err";}};
-      if(!done){bindQs(app,[sq[i]],"sat",ok=>ans[sq[i].id]=ok);$("spv").onclick=()=>{if(i>0){i--;draw();}};$("snx").onclick=()=>{if(i+1<sq.length){i++;draw();}else{const cnt=Object.values(ans).filter(Boolean).length;STATE.examHistory.unshift({title:"Digital SAT Simulator",score:Math.min(1600,960+Math.round(cnt/sq.length*620/10)*10),max:1600});persist();done=true;draw();}};}
+
+    app.querySelectorAll("[data-stv]").forEach(b=>b.onclick=()=>{stopTimer();activeFmt=null;viewTab=b.dataset.stv;draw();});
+    app.querySelectorAll("[data-sfmt]").forEach(b=>b.onclick=()=>{const f=FORMATS.find(x=>x.id===b.dataset.sfmt);if(f)startFormat(f);});
+    const ow=$("sat-open-w");if(ow)ow.onclick=()=>{viewTab="writer";draw();};
+    if(!activeFmt&&viewTab==="writer")mountWritingWorkshop($("sat-writer-slot"));
+
+    if(activeFmt){
+      $("scls").onclick=()=>{stopTimer();activeFmt=null;draw();};
+      const srf=$("sref");if(srf)srf.onclick=()=>{ref=!ref;draw();};
+      const scl=$("scalc");if(scl)scl.onclick=()=>{calc=!calc;draw();};
+      const sht=$("shtmr");if(sht)sht.onclick=()=>{hideT=!hideT;draw();};
+      if(calc&&$("ceq"))$("ceq").onclick=()=>{const v=$("cin").value;if(/^[0-9+\-*/().\s]+$/.test(v))try{$("cout").textContent=String(+Function('"use strict";return('+v+')')().toFixed(4));}catch{$("cout").textContent="Err";}};
+      if(!finished){
+        const q=activeFmt.qs[idx];
+        app.querySelectorAll("[data-sjmp]").forEach(b=>b.onclick=()=>{idx=+b.dataset.sjmp;draw();});
+        const flg=$("sflg");if(flg)flg.onclick=()=>{flagged[q.id]=!flagged[q.id];draw();};
+        if(activeFmt.instant){
+          bindQs(app,[q],"sati",ok=>{graded[q.id]=ok;responses[q.id]=ok?q.ok:"wrong";});
+        }else{
+          if(q.ty==="mcq"){
+            app.querySelectorAll("[data-sopt]").forEach(r=>r.onchange=()=>{responses[q.id]=r.dataset.sopt;draw();});
+          }else{
+            const ni=$("snum");if(ni)ni.oninput=()=>{responses[q.id]=ni.value;};
+          }
+        }
+        $("spv").onclick=()=>{if(idx>0){idx--;draw();}};
+        $("snx").onclick=()=>{if(idx+1<activeFmt.qs.length){idx++;draw();}else scoreExam();};
+        const sub=$("ssub");if(sub)sub.onclick=scoreExam;
+      }else{
+        const ret=$("sret");if(ret)ret.onclick=()=>startFormat(activeFmt);
+      }
     }
-  };draw();
+  };
+
+  function renderActiveExam(){
+    const qs=activeFmt.qs, q=qs[idx];
+    return `<div class="card" style="padding:0;overflow:hidden;border:2px solid var(--blue)">
+      <div class="sp" style="background:var(--navy);color:#fff;padding:12px 18px">
+        <strong>${E(activeFmt.title)} · ${finished?"Score Report":`Q${idx+1}/${qs.length} (${E(q.exTag)})`}</strong>
+        <div class="row">
+          ${activeFmt.timed&&!finished?`<button class="btn sm" style="background:rgba(255,255,255,.15);color:#fff" id="shtmr"><span id="sat-tmr">${hideT?"Show Timer":`${Math.floor(secs/60)}:${String(secs%60).padStart(2,"0")}`}</span></button>`:""}
+          ${!finished?`<button class="btn sm" style="background:rgba(255,255,255,.15);color:#fff" id="sref">Reference</button><button class="btn sm" style="background:rgba(255,255,255,.15);color:#fff" id="scalc">Calculator</button>`:""}
+          <button class="btn sm" style="background:rgba(255,255,255,.15);color:#fff" id="scls">✕ Exit</button>
+        </div>
+      </div>
+      ${ref&&!finished?`<div class="cblue" style="border-radius:0">Circle A=πr² · Triangle A=½bh · 30-60-90 (x,x√3,2x) · 45-45-90 (x,x,x√2) · Cylinder V=πr²h · Sphere V=4/3πr³</div>`:""}
+      ${calc&&!finished?`<div class="row" style="padding:10px 18px;background:var(--sub);border-bottom:1px solid var(--bdr)"><input id="cin" class="inp mono" style="max-width:200px;background:#fff" placeholder="144 / 8"/><button id="ceq" class="btn bp sm">=</button><strong id="cout" class="mono"></strong></div>`:""}
+      <div style="padding:24px">
+        ${finished?renderReport():`
+          <div class="row" style="margin-bottom:16px;gap:6px">
+            ${qs.map((x,k)=>{
+              const cur=k===idx, has=!!responses[x.id], g=graded[x.id];
+              const bg=cur?"var(--blue)":g===true?"var(--teal)":g===false?"var(--red)":has?"#dbeafe":"#f1f5f9";
+              const fg=(cur||g===true||g===false)?"#fff":"var(--ink)";
+              return `<button data-sjmp="${k}" style="width:30px;height:30px;border-radius:7px;border:${flagged[x.id]?"2px solid var(--amb)":"1px solid var(--bdr)"};background:${bg};color:${fg};font-size:12px;font-weight:700">${k+1}</button>`;
+            }).join("")}
+            <button id="sflg" class="btn bo sm" style="margin-left:auto">${flagged[q.id]?"⚑ Flagged":"⚐ Flag"}</button>
+          </div>
+          ${activeFmt.instant?qHtml(q,"sati"):`
+            <div class="card">
+              <div class="meta" style="margin-bottom:10px;font-weight:600">${E(q.exTag)} · ${E(q.dom||q.tp)}</div>
+              ${q.px?`<div class="csub" style="margin-bottom:14px;padding:14px"><p style="font-size:14px">${E(q.px)}</p></div>`:""}
+              ${q.tbl?`<table class="dt" style="margin-bottom:14px;border:1px solid var(--bdr)"><thead><tr>${q.tbl.h.map(h=>`<th>${E(h)}</th>`).join("")}</tr></thead><tbody>${q.tbl.r.map(r=>`<tr>${r.map(c=>`<td>${E(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`:""}
+              <p style="font-size:15.5px;font-weight:700;white-space:pre-line;margin-bottom:14px">${E(q.pr)}</p>
+              ${q.ty==="mcq"?q.ch.map((ch,ci)=>`<label class="opt ${responses[q.id]===String(ci)?"sel":""}"><input type="radio" name="s-${q.id}" ${responses[q.id]===String(ci)?"checked":""} data-sopt="${ci}" style="margin-top:4px"/><span><strong>${String.fromCharCode(65+ci)}.</strong> ${E(ch)}</span></label>`).join(""):`<input id="snum" class="inp mono" style="max-width:260px;background:#fff" value="${E(responses[q.id]||"")}" placeholder="Enter numeric answer..."/>`}
+            </div>`}
+          <div class="sp" style="margin-top:18px">
+            <button class="btn bo sm" id="spv" ${idx===0?"disabled":""}>← Previous</button>
+            <div class="row">
+              ${!activeFmt.instant?`<button class="btn bt sm" id="ssub">Submit &amp; Grade Now</button>`:""}
+              <button class="btn bn sm" id="snx">${idx+1<qs.length?"Next →":"Finish &amp; Grade"}</button>
+            </div>
+          </div>`}
+      </div>
+    </div>`;
+  }
+
+  function renderReport(){
+    const r=lastReport;
+    return `<div>
+      <div class="sp" style="margin-bottom:20px">
+        <div><div class="meta">INSTANT GRADED SCORE REPORT</div><div style="font-size:36px;font-weight:800;color:var(--navy)">${r.total} <span class="meta" style="font-size:16px">/ ${r.max}</span></div><div class="meta">${r.totalC} of ${r.totalQ} correct · Saved to My Learning</div></div>
+        <button class="btn bp sm" id="sret">Retake Format</button>
+      </div>
+      ${r.max===1600?`<div class="g g2" style="margin-bottom:20px"><div class="csub"><div class="meta">Reading &amp; Writing</div><strong style="font-size:24px;color:var(--navy)">${r.rwScore} / 800</strong><div class="meta">${r.rwC}/${r.rwT} correct</div></div><div class="csub"><div class="meta">Math</div><strong style="font-size:24px;color:var(--blue)">${r.mScore} / 800</strong><div class="meta">${r.mC}/${r.mT} correct</div></div></div>`:""}
+      <h3 style="font-size:15px;color:var(--navy);margin-bottom:10px">Domain Breakdown</h3>
+      <div class="g g2" style="margin-bottom:22px;gap:12px">${Object.entries(r.domStats).map(([d,v])=>{const p=Math.round(v.c/v.t*100);return`<div class="csub" style="padding:12px"><div class="sp meta"><strong>${E(d)}</strong><span>${v.c}/${v.t} (${p}%)</span></div><div class="bar" style="margin-top:6px;height:5px"><div class="bfill ${p>=80?"t":""}" style="width:${p}%"></div></div></div>`;}).join("")}</div>
+      <h3 style="font-size:15px;color:var(--navy);margin-bottom:10px">Instant Question Review</h3>
+      <div style="display:flex;flex-direction:column;gap:10px">${activeFmt.qs.map((q,k)=>{const ok=graded[q.id];return`<div style="padding:12px 14px;border-radius:9px;border:1px solid ${ok?"#99f6e4":"#fecaca"};background:${ok?"var(--tsoft)":"var(--rsoft)"};font-size:13px"><div class="sp"><strong>Q${k+1} (${E(q.tp)}) — ${ok?"Correct ✓":"Missed"}</strong><a href="${q.pre.h}" style="color:var(--blue);font-weight:600;font-size:12px">Review Lesson →</a></div><p style="margin-top:5px">${E(q.ex)}</p></div>`;}).join("")}</div>
+    </div>`;
+  }
+  draw();
 }
 
 function vMcat(){
