@@ -159,9 +159,38 @@ let STATE=null, SAVE_TIMER=null;
 const LOCAL_ACCTS="aethel_local_accts_v3", LOCAL_CUR="aethel_local_cur_v3";
 const blankState=u=>({
   user:u,
-  enrollments:(u.grade.includes("College")||u.grade.includes("Medical")||u.goal.toLowerCase().includes("mcat"))?["biochemistry","pharmacology","mcat-bbls"]:["biology","algebra-2","sat-math"],
+  enrollments:(u.classes&&u.classes.length)?[...u.classes]:((u.grade.includes("College")||u.grade.includes("Medical")||u.goal.toLowerCase().includes("mcat"))?["biochemistry","pharmacology","mcat-bbls"]:["biology","algebra-2","sat-math"]),
   lastLesson:{}, lessonStatus:{}, skillMastery:{}, bookmarks:[], examHistory:[], todayMin:0, week:[0,0,0,0,0,0,0], chats:{}
 });
+
+function getStretchCourses(){
+  const base=new Set([...(STATE.user.classes||[]),...(STATE.enrollments||[])]);
+  const picks=[], seen=new Set(base);
+  for(const slug of base){
+    const c=getCourse(slug);
+    if(!c)continue;
+    for(const nx of c.nxt||[]){
+      if(!seen.has(nx)){
+        const nc=getCourse(nx);
+        if(nc){seen.add(nx);picks.push({course:nc,from:c.title});}
+      }
+    }
+  }
+  const fallback=["calculus","biochemistry","sat-math","pharmacology","organic-chemistry","mcat-bbls"];
+  for(const fb of fallback){
+    if(picks.length>=3)break;
+    if(!seen.has(fb)){const nc=getCourse(fb);if(nc){seen.add(fb);picks.push({course:nc,from:"Accelerated Track"});}}
+  }
+  return picks.slice(0,3);
+}
+
+const POPULAR_CLASSES=[
+  "algebra-1","geometry","algebra-2","precalculus","calculus","statistics",
+  "biology","chemistry","physics","anatomy-and-physiology",
+  "english","writing","world-history","us-history","economics",
+  "python","computer-science","sat-math","sat-reading-and-writing",
+  "biochemistry","organic-chemistry","human-physiology","pharmacology","mcat-bbls"
+];
 
 function persist(){
   if(!STATE)return;
@@ -473,25 +502,27 @@ const app=$("app");
 
 function vHome(){
   const gp=Math.min(100,Math.round(STATE.todayMin/STATE.user.dailyGoalMin*100));
+  const myClasses=(STATE.user.classes&&STATE.user.classes.length?STATE.user.classes:STATE.enrollments).slice(0,3);
+  const stretch=getStretchCourses();
   app.innerHTML=`
   <section class="band"><div class="wrap" style="max-width:780px;margin:0 auto">
     <h1 class="serif" style="font-size:34px;line-height:1.25;color:var(--navy)">Welcome back, ${E(STATE.user.name.split(" ")[0])}.</h1>
-    <p style="margin-top:8px;color:var(--ink2);font-size:16px">What would you like to learn today?</p>
-    <form id="hsf" style="margin-top:20px;display:flex;gap:10px"><input id="hsi" class="inp" style="background:#fff;padding:12px 16px;font-size:15px" placeholder="Search Biology, Algebra II, SAT, Pharmacology, MCAT..."/><button class="btn bp" style="padding:12px 22px">Search</button></form>
+    <p style="margin-top:8px;color:var(--ink2);font-size:16px">Master your current classes — and reach ahead whenever you're ready.</p>
+    <form id="hsf" style="margin-top:20px;display:flex;gap:10px"><input id="hsi" class="inp" style="background:#fff;padding:12px 16px;font-size:15px" placeholder="Search any of 56 courses or lessons..."/><button class="btn bp" style="padding:12px 22px">Search</button></form>
     <div style="margin-top:22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
       <div style="flex:1;min-width:200px">
         <div class="sp meta" style="margin-bottom:5px"><span>Daily goal: <strong style="color:var(--ink)">${STATE.todayMin} / ${STATE.user.dailyGoalMin} min</strong></span><span>${gp}%</span></div>
         <div class="bar"><div class="bfill" style="width:${gp}%"></div></div>
       </div>
       <a href="#practice" class="btn bo sm">Practice</a>
-      <a href="#my-learning" class="btn bo sm">My Learning</a>
+      <button id="home-edit-cls" class="btn bo sm">Edit My Classes</button>
     </div>
   </div></section>
 
   <div class="wrap">
     <section class="sec">
-      <div class="sp" style="margin-bottom:18px"><h2 style="font-size:20px;color:var(--navy)">Continue Learning</h2><a href="#my-learning" style="font-size:13.5px;font-weight:600;color:var(--blue)">View all →</a></div>
-      <div class="g g3">${STATE.enrollments.slice(0,3).map(s=>{const c=getCourse(s);if(!c)return"";const p=cProg(c),rs=STATE.lastLesson[s]||c.units[0].lessons[0].slug,x=getLesCtx(s,rs);return`
+      <div class="sp" style="margin-bottom:18px"><div><h2 style="font-size:20px;color:var(--navy)">Your Current Classes</h2><p class="meta">Master your current level or test out of units you already know.</p></div><a href="#my-learning" style="font-size:13.5px;font-weight:600;color:var(--blue)">All courses →</a></div>
+      <div class="g g3">${myClasses.map(s=>{const c=getCourse(s);if(!c)return"";const p=cProg(c),rs=STATE.lastLesson[s]||c.units[0].lessons[0].slug,x=getLesCtx(s,rs);return`
         <a href="#lesson/${c.slug}/${x.l.slug}" class="card chov" style="display:flex;flex-direction:column;justify-content:space-between;gap:16px">
           <div>
             <div class="meta">${E(c.cat)}</div>
@@ -499,14 +530,30 @@ function vHome(){
             <div class="meta" style="margin-top:6px">Next: ${E(x.l.title)}</div>
           </div>
           <div>
-            <div class="sp meta" style="margin-bottom:5px;font-size:12px"><span>${p.pct}% complete</span><span style="color:var(--blue);font-weight:600">Resume →</span></div>
+            <div class="sp meta" style="margin-bottom:5px;font-size:12px"><span>${p.pct}% complete</span><span style="color:var(--blue);font-weight:600">Continue →</span></div>
             <div class="bar" style="height:5px"><div class="bfill" style="width:${Math.max(6,p.pct)}%"></div></div>
           </div>
         </a>`;}).join("")}</div>
     </section>
 
     <section class="sec">
-      <div class="sp" style="margin-bottom:18px"><h2 style="font-size:20px;color:var(--navy)">Browse Subjects</h2><a href="#courses" style="font-size:13.5px;font-weight:600;color:var(--blue)">All ${COURSES.length} courses →</a></div>
+      <div class="sp" style="margin-bottom:18px"><div><h2 style="font-size:20px;color:var(--navy)">Surpass Your Level</h2><p class="meta">Next-level courses that build directly on your current classes — no grade restrictions.</p></div><a href="#courses" style="font-size:13.5px;font-weight:600;color:var(--blue)">Explore all 56 →</a></div>
+      <div class="g g3">${stretch.map(({course:c,from})=>`
+        <div class="card chov" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px">
+          <div>
+            <div class="meta" style="color:var(--teal);font-weight:600">Builds on ${E(from)}</div>
+            <a href="#course/${c.slug}" style="display:block;margin-top:4px;font-size:17px;font-weight:700;color:var(--navy)">${E(c.title)}</a>
+            <p style="margin-top:6px;font-size:13.5px;color:var(--ink2)">${E(c.desc)}</p>
+          </div>
+          <div class="sp" style="padding-top:10px;border-top:1px solid #f1f4f8">
+            <button class="btn bs sm" data-reach="${c.slug}">+ Reach Ahead</button>
+            <a href="#course/${c.slug}" style="font-size:13px;font-weight:600;color:var(--blue)">Preview →</a>
+          </div>
+        </div>`).join("")}</div>
+    </section>
+
+    <section class="sec">
+      <div class="sp" style="margin-bottom:18px"><h2 style="font-size:20px;color:var(--navy)">Browse All Subjects</h2><a href="#courses" style="font-size:13.5px;font-weight:600;color:var(--blue)">Full catalog →</a></div>
       <div class="g g3">${CATS.map(cat=>{const list=COURSES.filter(c=>c.cat===cat),trg=cat==="SAT Preparation"?"#sat":cat==="MCAT Preparation"?"#mcat":cat.startsWith("Medical")?"#medical-sciences":`#courses?cat=${encodeURIComponent(cat)}`;return`
         <div class="card chov">
           <div class="sp" style="margin-bottom:12px"><a href="${trg}" style="font-size:16px;font-weight:700;color:var(--navy)">${E(cat)}</a><span class="meta">${list.length}</span></div>
@@ -516,6 +563,13 @@ function vHome(){
     </section>
   </div>`;
   $("hsf").onsubmit=e=>{e.preventDefault();const q=$("hsi").value.trim();location.hash=q?`#courses?q=${encodeURIComponent(q)}`:"#courses";};
+  $("home-edit-cls").onclick=openAcct;
+  app.querySelectorAll("[data-reach]").forEach(b=>b.onclick=()=>{
+    const s=b.dataset.reach;
+    if(!STATE.enrollments.includes(s))STATE.enrollments.unshift(s);
+    persist();
+    location.hash=`#course/${s}`;
+  });
 }
 
 function vCourses(qs){
@@ -688,14 +742,19 @@ function vPractice(){
 
 function vMyLearning(){
   const sks=Object.entries(STATE.skillMastery), avg=sks.length?Math.round(sks.reduce((a,[,s])=>a+s.p,0)/sks.length*100):0;
+  const stretch=getStretchCourses();
   app.innerHTML=`<section class="band"><div class="wrap sp">
     <div><h1 class="serif" style="font-size:32px;color:var(--navy)">My Learning</h1><p class="meta" style="margin-top:4px;font-size:14px">${E(STATE.user.name)} · ${E(STATE.user.grade)} · ${STATE.todayMin}/${STATE.user.dailyGoalMin} min today · ${avg}% avg mastery</p></div>
-    <button class="btn bo sm" id="mled">Account &amp; Goal</button>
+    <button class="btn bo sm" id="mled">Edit Classes &amp; Goal</button>
   </div></section>
   <div class="wrap sec" style="display:flex;flex-direction:column;gap:36px">
     <section>
-      <div class="sp" style="margin-bottom:14px"><h2 style="font-size:19px;color:var(--navy)">Enrolled Courses</h2><a href="#courses" style="font-size:13px;font-weight:600;color:var(--blue)">+ Add courses</a></div>
-      <div class="g g3">${STATE.enrollments.map(s=>{const c=getCourse(s);if(!c)return"";const p=cProg(c),rs=STATE.lastLesson[s]||c.units[0].lessons[0].slug;return`<a href="#lesson/${c.slug}/${rs}" class="card chov"><div class="meta">${E(c.cat)}</div><div style="margin-top:4px;font-size:16.5px;font-weight:700;color:var(--navy)">${E(c.title)}</div><div class="bar" style="margin:12px 0 6px;height:5px"><div class="bfill" style="width:${Math.max(5,p.pct)}%"></div></div><div class="meta">${p.d} / ${p.t} lessons (${p.pct}%)</div></a>`;}).join("")}</div>
+      <div class="sp" style="margin-bottom:14px"><h2 style="font-size:19px;color:var(--navy)">My Active Courses</h2><a href="#courses" style="font-size:13px;font-weight:600;color:var(--blue)">+ Browse all 56</a></div>
+      <div class="g g3">${STATE.enrollments.map(s=>{const c=getCourse(s);if(!c)return"";const p=cProg(c),rs=STATE.lastLesson[s]||c.units[0].lessons[0].slug,isCur=(STATE.user.classes||[]).includes(s);return`<a href="#lesson/${c.slug}/${rs}" class="card chov"><div class="sp meta"><span>${E(c.cat)}</span><span style="color:${isCur?"var(--blue)":"var(--teal)"};font-weight:600">${isCur?"Current Class":"Reach Ahead"}</span></div><div style="margin-top:4px;font-size:16.5px;font-weight:700;color:var(--navy)">${E(c.title)}</div><div class="bar" style="margin:12px 0 6px;height:5px"><div class="bfill ${isCur?"":"t"}" style="width:${Math.max(5,p.pct)}%"></div></div><div class="meta">${p.d} / ${p.t} lessons (${p.pct}%)</div></a>`;}).join("")}</div>
+    </section>
+    <section>
+      <div class="sp" style="margin-bottom:14px"><div><h2 style="font-size:19px;color:var(--navy)">Surpass Your Level</h2><p class="meta">Recommended next-level courses unlocked from your current classes.</p></div></div>
+      <div class="g g3">${stretch.map(({course:c,from})=>`<div class="card chov" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px"><div><div class="meta" style="color:var(--teal);font-weight:600">Builds on ${E(from)}</div><a href="#course/${c.slug}" style="display:block;margin-top:4px;font-size:16px;font-weight:700;color:var(--navy)">${E(c.title)}</a><p style="margin-top:5px;font-size:13px;color:var(--ink2)">${E(c.desc)}</p></div><button class="btn bs sm" data-mlreach="${c.slug}">+ Add to My Learning</button></div>`).join("")}</div>
     </section>
     <div class="g g2">
       <div class="card"><h2 style="font-size:17px;color:var(--navy);margin-bottom:14px">Skill Mastery</h2>${sks.length?sks.map(([id,s])=>`<div style="margin-bottom:12px"><div class="sp meta" style="margin-bottom:4px"><span class="mono">${E(id)}</span><strong style="color:var(--ink)">${s.level} (${Math.round(s.p*100)}%)</strong></div><div class="bar" style="height:5px"><div class="bfill ${s.level==="Mastered"?"t":""}" style="width:${Math.round(s.p*100)}%"></div></div></div>`).join(""):`<p class="meta">Complete lessons or practice exercises to build mastery.</p>`}</div>
@@ -707,6 +766,7 @@ function vMyLearning(){
     </div>
   </div>`;
   $("mled").onclick=openAcct;
+  app.querySelectorAll("[data-mlreach]").forEach(b=>b.onclick=()=>{const s=b.dataset.mlreach;if(!STATE.enrollments.includes(s))STATE.enrollments.unshift(s);persist();vMyLearning();});
   app.querySelectorAll("[data-db]").forEach(b=>b.onclick=()=>{STATE.bookmarks.splice(+b.dataset.db,1);persist();vMyLearning();});
 }
 
@@ -790,9 +850,12 @@ function updateHdr(){
 }
 
 function showGate(initMode="login"){
-  let mode=initMode, err="";
+  let mode=initMode, err="", picked=new Set(["algebra-2","biology"]), clsQuery="";
   $("gate").classList.remove("hide"); $("shell").classList.add("hide");
   const draw=()=>{
+    const q=clsQuery.trim().toLowerCase();
+    const visibleCourses=q?COURSES.filter(c=>c.title.toLowerCase().includes(q)||c.cat.toLowerCase().includes(q)).slice(0,12):POPULAR_CLASSES.map(getCourse).filter(Boolean);
+    $("gate-box").style.maxWidth=mode==="signup"?"520px":"420px";
     $("gate-box").innerHTML=`
       <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--bdr);background:var(--sub)">
         <button id="gt1" style="padding:14px;border:none;font-weight:700;background:${mode==="login"?"#fff":"transparent"};color:${mode==="login"?"var(--blue)":"var(--muted)"};border-bottom:2px solid ${mode==="login"?"var(--blue)":"transparent"}">Log In</button>
@@ -803,21 +866,39 @@ function showGate(initMode="login"){
         ${mode==="signup"?`<div><label class="meta" style="font-weight:700;color:var(--ink)">Full Name</label><input id="gn" class="inp" style="margin-top:4px;background:#fff" required placeholder="Jordan Rivera"/></div>`:""}
         <div><label class="meta" style="font-weight:700;color:var(--ink)">Email</label><input id="ge" type="email" class="inp" style="margin-top:4px;background:#fff" required placeholder="you@example.com"/></div>
         <div><label class="meta" style="font-weight:700;color:var(--ink)">Password ${mode==="signup"?"(6+ characters)":""}</label><input id="gp" type="password" class="inp" style="margin-top:4px;background:#fff" required minlength="${mode==="signup"?6:1}" placeholder="••••••••"/></div>
-        ${mode==="signup"?`<div class="g g2" style="gap:10px"><div><label class="meta" style="font-weight:700;color:var(--ink)">Level</label><select id="gg" class="inp" style="margin-top:4px;background:#fff"><option>Grade 9</option><option selected>Grade 10</option><option>Grade 11</option><option>Grade 12</option><option>College / Pre-Med</option><option>Medical &amp; Pharmacy</option></select></div><div><label class="meta" style="font-weight:700;color:var(--ink)">Daily Goal (min)</label><input id="gd" type="number" min="10" max="180" value="30" class="inp" style="margin-top:4px;background:#fff"/></div></div>`:""}
-        <button class="btn bp" style="width:100%;padding:11px;margin-top:4px">${mode==="login"?"Log In":"Create Account"}</button>
+        ${mode==="signup"?`
+          <div class="g g2" style="gap:10px">
+            <div><label class="meta" style="font-weight:700;color:var(--ink)">Current Level</label><select id="gg" class="inp" style="margin-top:4px;background:#fff"><option>Grade 9</option><option selected>Grade 10</option><option>Grade 11</option><option>Grade 12</option><option>College / Pre-Med</option><option>Medical &amp; Pharmacy</option></select></div>
+            <div><label class="meta" style="font-weight:700;color:var(--ink)">Daily Goal (min)</label><input id="gd" type="number" min="10" max="180" value="30" class="inp" style="margin-top:4px;background:#fff"/></div>
+          </div>
+          <div>
+            <div class="sp"><label class="meta" style="font-weight:700;color:var(--ink)">Your Current Classes (optional)</label><span class="meta" style="font-size:11.5px">${picked.size} selected</span></div>
+            <p class="meta" style="font-size:12px;margin:2px 0 8px">We'll support your current classes AND suggest advanced tracks to surpass your level — you're never limited to these.</p>
+            <input id="gcq" class="inp" style="background:#fff;margin-bottom:8px;padding:7px 11px;font-size:13px" value="${E(clsQuery)}" placeholder="Filter all 56 classes (e.g., Algebra I, Chemistry, AP Calc, SAT)..."/>
+            <div class="row" style="gap:6px;max-height:132px;overflow-y:auto;padding:2px 0">
+              ${visibleCourses.map(c=>`<button type="button" class="fp ${picked.has(c.slug)?"on":""}" style="padding:4px 10px;font-size:12px" data-pk="${c.slug}">${picked.has(c.slug)?"✓ ":""}${E(c.title)}</button>`).join("")}
+            </div>
+          </div>`:""}
+        <button class="btn bp" style="width:100%;padding:11px;margin-top:4px">${mode==="login"?"Log In":"Create Account & Start"}</button>
       </form>`;
     $("gt1").onclick=()=>{mode="login";err="";draw();};
     $("gt2").onclick=()=>{mode="signup";err="";draw();};
+    const gcq=$("gcq");
+    if(gcq){
+      gcq.oninput=e=>{clsQuery=e.target.value;draw();const el=$("gcq");if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}};
+      $("gate-box").querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{const s=b.dataset.pk;if(picked.has(s))picked.delete(s);else picked.add(s);draw();});
+    }
     $("gf").onsubmit=async e=>{
       e.preventDefault();
       const email=$("ge").value.trim().toLowerCase(), password=$("gp").value;
+      const chosenClasses=Array.from(picked);
       if(IS_HTTP){
         if(mode==="login"){
           const r=await apiPost("/api/login",{email,password});
           if(!r.ok){err=r.data.error||"Login failed.";draw();return;}
           STATE=r.data.state;
         }else{
-          const st=blankState({name:$("gn").value.trim(),email,grade:$("gg").value,goal:"Accelerated Learning",dailyGoalMin:+$("gd").value||30,streakDays:1});
+          const st=blankState({name:$("gn").value.trim(),email,grade:$("gg").value,goal:"Master & Surpass Level",classes:chosenClasses,dailyGoalMin:+$("gd").value||30,streakDays:1});
           const r=await apiPost("/api/signup",{email,password,state:st});
           if(!r.ok){err=r.data.error||"Sign up failed.";draw();return;}
           STATE=r.data.state;
@@ -829,7 +910,7 @@ function showGate(initMode="login"){
           STATE=accts[email].state;
         }else{
           if(accts[email]){err="Account already exists. Log in instead.";draw();return;}
-          STATE=blankState({name:$("gn").value.trim(),email,grade:$("gg").value,goal:"Accelerated Learning",dailyGoalMin:+$("gd").value||30,streakDays:1});
+          STATE=blankState({name:$("gn").value.trim(),email,grade:$("gg").value,goal:"Master & Surpass Level",classes:chosenClasses,dailyGoalMin:+$("gd").value||30,streakDays:1});
           accts[email]={pw:btoa(password),state:STATE};
           localStorage.setItem(LOCAL_ACCTS,JSON.stringify(accts));
         }
@@ -842,19 +923,37 @@ function showGate(initMode="login"){
 
 function openAcct(){
   $("modal").classList.remove("hide");
-  $("mbody").innerHTML=`<form id="af" style="display:flex;flex-direction:column;gap:14px">
-    <div><strong>${E(STATE.user.name)}</strong><div class="meta">${E(STATE.user.email)}</div></div>
-    <div><label class="meta" style="font-weight:700;color:var(--ink)">Level</label><select id="ag" class="inp" style="margin-top:4px;background:#fff">${["Grade 9","Grade 10","Grade 11","Grade 12","College / Pre-Med","Medical & Pharmacy"].map(g=>`<option ${STATE.user.grade===g?"selected":""}>${g}</option>`).join("")}</select></div>
-    <div><label class="meta" style="font-weight:700;color:var(--ink)">Daily Goal: <strong id="av">${STATE.user.dailyGoalMin} min</strong></label><input id="ad" type="range" min="10" max="180" step="5" value="${STATE.user.dailyGoalMin}" style="width:100%;margin-top:6px;accent-color:var(--blue)"/></div>
-    <div class="sp" style="padding-top:10px;border-top:1px solid var(--bdr)"><button type="button" id="alo" class="btn bo sm" style="color:var(--red);border-color:#fecaca">Sign Out</button><button class="btn bp sm">Save</button></div>
-  </form>`;
-  $("ad").oninput=e=>$("av").textContent=e.target.value+" min";
-  $("af").onsubmit=e=>{e.preventDefault();STATE.user.grade=$("ag").value;STATE.user.dailyGoalMin=+$("ad").value;persist();$("modal").classList.add("hide");route();};
-  $("alo").onclick=async()=>{
-    if(IS_HTTP)await fetch("/api/logout",{method:"POST"}).catch(()=>{});
-    else localStorage.removeItem(LOCAL_CUR);
-    STATE=null; $("modal").classList.add("hide"); showGate("login");
+  const curPicked=new Set(STATE.user.classes||STATE.enrollments||[]);
+  const drawModal=()=>{
+    $("mbody").innerHTML=`<form id="af" style="display:flex;flex-direction:column;gap:14px">
+      <div><strong>${E(STATE.user.name)}</strong><div class="meta">${E(STATE.user.email)}</div></div>
+      <div><label class="meta" style="font-weight:700;color:var(--ink)">Level</label><select id="ag" class="inp" style="margin-top:4px;background:#fff">${["Grade 9","Grade 10","Grade 11","Grade 12","College / Pre-Med","Medical & Pharmacy"].map(g=>`<option ${STATE.user.grade===g?"selected":""}>${g}</option>`).join("")}</select></div>
+      <div>
+        <label class="meta" style="font-weight:700;color:var(--ink)">My Current Classes (never limits your access)</label>
+        <div class="row" style="gap:6px;max-height:130px;overflow-y:auto;margin-top:6px">
+          ${POPULAR_CLASSES.map(getCourse).filter(Boolean).map(c=>`<button type="button" class="fp ${curPicked.has(c.slug)?"on":""}" style="padding:4px 9px;font-size:11.5px" data-mpk="${c.slug}">${curPicked.has(c.slug)?"✓ ":""}${E(c.title)}</button>`).join("")}
+        </div>
+      </div>
+      <div><label class="meta" style="font-weight:700;color:var(--ink)">Daily Goal: <strong id="av">${STATE.user.dailyGoalMin} min</strong></label><input id="ad" type="range" min="10" max="180" step="5" value="${STATE.user.dailyGoalMin}" style="width:100%;margin-top:6px;accent-color:var(--blue)"/></div>
+      <div class="sp" style="padding-top:10px;border-top:1px solid var(--bdr)"><button type="button" id="alo" class="btn bo sm" style="color:var(--red);border-color:#fecaca">Sign Out</button><button class="btn bp sm">Save</button></div>
+    </form>`;
+    $("mbody").querySelectorAll("[data-mpk]").forEach(b=>b.onclick=()=>{const s=b.dataset.mpk;if(curPicked.has(s))curPicked.delete(s);else curPicked.add(s);drawModal();});
+    $("ad").oninput=e=>$("av").textContent=e.target.value+" min";
+    $("af").onsubmit=e=>{
+      e.preventDefault();
+      STATE.user.grade=$("ag").value;
+      STATE.user.dailyGoalMin=+$("ad").value;
+      STATE.user.classes=Array.from(curPicked);
+      STATE.user.classes.forEach(s=>{if(!STATE.enrollments.includes(s))STATE.enrollments.unshift(s);});
+      persist();$("modal").classList.add("hide");route();
+    };
+    $("alo").onclick=async()=>{
+      if(IS_HTTP)await fetch("/api/logout",{method:"POST"}).catch(()=>{});
+      else localStorage.removeItem(LOCAL_CUR);
+      STATE=null; $("modal").classList.add("hide"); showGate("login");
+    };
   };
+  drawModal();
 }
 
 $("acct-btn").onclick=openAcct; $("mclose").onclick=()=>$("modal").classList.add("hide");
