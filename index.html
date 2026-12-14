@@ -10,6 +10,24 @@
   --blue:#1865f2;--blue2:#0f4fc4;--navy:#0a2a66;--bsoft:#eff5ff;--bdr:#e8ecf1;
   --teal:#0f766e;--tsoft:#eefbf7;--amb:#b45309;--asoft:#fffbeb;--red:#dc2626;--rsoft:#fef2f2;
 }
+body.dark{
+  --bg:#0d131f;--card:#131b2b;--sub:#192338;--ink:#edf2f7;--ink2:#cbd5e1;--muted:#94a3b8;
+  --blue:#4c8dff;--blue2:#3b7bf0;--navy:#e2ecff;--bsoft:#172542;--bdr:#24314a;
+  --teal:#2dd4bf;--tsoft:#102a2a;--amb:#fbbf24;--asoft:#2b2210;--red:#f87171;--rsoft:#2e161a;
+}
+body.dark .hdr{background:rgba(19,27,43,.94)}
+body.dark .inp,body.dark .btn.bo,body.dark .fp,body.dark .uhdr,body.dark .lrow,body.dark .lmain,body.dark .opt,body.dark .ctab,body.dark .tmsgs,body.dark .mbox,body.dark .sdrop,body.dark .ftr{background:var(--card);color:var(--ink)}
+body.dark .band{background:var(--card)}
+body.dark .lside,body.dark .ltutor,body.dark .ubody{background:var(--sub)}
+.toast{position:fixed;bottom:22px;right:22px;z-index:120;background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:0;transform:translateY(8px);pointer-events:none;transition:.2s}
+body.dark .toast{background:var(--blue);color:#fff}
+.toast.show{opacity:1;transform:translateY(0)}
+.hl-err{background:#fee2e2;color:#991b1b;padding:1px 4px;border-radius:4px;border-bottom:2px solid #dc2626}
+.hl-warn{background:#fef3c7;color:#92400e;padding:1px 4px;border-radius:4px;border-bottom:2px solid #d97706}
+.hl-pass{background:#e0e7ff;color:#3730a3;padding:1px 4px;border-radius:4px;border-bottom:2px solid #4f46e5}
+body.dark .hl-err{background:#451a1a;color:#fca5a5}
+body.dark .hl-warn{background:#3d2d0d;color:#fcd34d}
+body.dark .hl-pass{background:#1e2348;color:#a5b4fc}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
 a{color:inherit;text-decoration:none}button,input,select{font:inherit}button{cursor:pointer}
@@ -122,6 +140,7 @@ table.dt{width:100%;border-collapse:collapse;font-size:13px}table.dt th,table.dt
       </div>
       <div class="row">
         <a href="#my-learning" class="meta" id="hstreak" style="font-weight:700;color:var(--amb)">🔥 1d</a>
+        <button class="btn bo sm" id="theme-btn" title="Toggle Light / Dark theme">☾</button>
         <button class="btn bo sm" id="acct-btn">Account</button>
       </div>
     </div>
@@ -146,6 +165,7 @@ table.dt{width:100%;border-collapse:collapse;font-size:13px}table.dt th,table.dt
     <div style="padding:20px" id="mbody"></div>
   </div></div>
 </div>
+<div id="toast" class="toast"></div>
 
 <script>
 (()=>{
@@ -160,8 +180,133 @@ const LOCAL_ACCTS="aethel_local_accts_v3", LOCAL_CUR="aethel_local_cur_v3";
 const blankState=u=>({
   user:u,
   enrollments:(u.classes&&u.classes.length)?[...u.classes]:((u.grade.includes("College")||u.grade.includes("Medical")||u.goal.toLowerCase().includes("mcat"))?["biochemistry","pharmacology","mcat-bbls"]:["biology","algebra-2","sat-math"]),
-  lastLesson:{}, lessonStatus:{}, skillMastery:{}, bookmarks:[], examHistory:[], todayMin:0, week:[0,0,0,0,0,0,0], chats:{}
+  lastLesson:{}, lessonStatus:{}, skillMastery:{}, bookmarks:[], notes:{}, examHistory:[], todayMin:0, week:[0,0,0,0,0,0,0], chats:{}
 });
+
+let TOAST_TMR=null;
+function toast(msg){
+  const t=$("toast");if(!t)return;
+  t.textContent=msg; t.classList.add("show");
+  clearTimeout(TOAST_TMR); TOAST_TMR=setTimeout(()=>t.classList.remove("show"),2200);
+}
+
+// --- INFINITE ALGORITHMIC STEM & SAT PROBLEM GENERATOR ---
+const RINT=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+function generateInfiniteProblem(kind){
+  const id="gen-"+kind+"-"+Date.now();
+  if(kind==="sat-linear"){
+    const a=RINT(2,7), b=RINT(2,6), m=RINT(2,5), k=a*m, c1=RINT(5,19), c2=c1*m+RINT(3,11);
+    return {id,c:"sat-math",sk:"sat.lin",sn:"SAT Linear Systems",tp:"Generated: No-Solution Parameter k",cat:"SAT Preparation",exTag:"SAT Math",ty:"num",df:2,
+      pr:`In the system below, k is a constant:\n  ${a}x − ${b}y = ${c1}\n  kx − ${b*m}y = ${c2}\nIf the system has NO solution, what is the value of k?`,
+      ok:String(k),acc:[String(k),`${k}.0`],
+      ex:`For parallel lines (no solution), coefficient ratios match while constants differ: ${a}/k = −${b}/−${b*m} = 1/${m} → k = ${a} × ${m} = ${k}.`,
+      st:[`Set ratio ${a}/k = ${b}/${b*m} = 1/${m}.`,`Cross-multiply: k = ${a} × ${m} = ${k}.`,`Verify ${c1}/${c2} ≠ 1/${m} (lines never intersect).`],
+      pre:{t:"Linear Equations & Systems",h:"#lesson/sat-math/linear-equations-systems"}};
+  }
+  if(kind==="sat-quad"){
+    const a=RINT(1,4), r=RINT(2,7), b=-2*a*r, c=a*r*r;
+    return {id,c:"sat-math",sk:"sat.quad",sn:"SAT Quadratics",tp:"Generated: Discriminant = 0",cat:"SAT Preparation",exTag:"SAT Math",ty:"num",df:3,
+      pr:`The quadratic equation ${a===1?"":a}x² − ${Math.abs(b)}x + c = 0 has exactly ONE real solution. What is the value of c?`,
+      ok:String(c),acc:[String(c),`${c}.0`],
+      ex:`Exactly one real solution requires discriminant b² − 4ac = 0 → (${b})² − 4(${a})c = 0 → ${b*b} = ${4*a}c → c = ${c}.`,
+      st:[`Set b² − 4ac = 0 with a = ${a}, b = ${b}.`,`${b*b} − ${4*a}c = 0 → c = ${b*b}/${4*a} = ${c}.`],
+      pre:{t:"Quadratics & Discriminants",h:"#lesson/sat-math/quadratics-discriminants"}};
+  }
+  if(kind==="alg2-log"){
+    const base=[2,3][RINT(0,1)], exp=base===2?RINT(4,6):RINT(3,4), mult=base===2?[2,4][RINT(0,1)]:3;
+    const shift=RINT(1,6), x=Math.pow(base,exp)/mult+shift;
+    return {id,c:"algebra-2",sk:"math.log",sn:"Logarithmic Laws",tp:"Generated: Log Equation",cat:"Mathematics",ty:"num",df:2,
+      pr:`Solve for x:   log_${base}(x − ${shift}) + log_${base}(${mult}) = ${exp}.`,
+      ok:String(x),acc:[String(x),`${x}.0`],
+      ex:`Product rule: log_${base}(${mult}(x − ${shift})) = ${exp} → ${mult}(x − ${shift}) = ${base}^${exp} = ${Math.pow(base,exp)} → x − ${shift} = ${Math.pow(base,exp)/mult} → x = ${x}.`,
+      st:[`Combine via product rule: log_${base}(${mult}(x − ${shift})) = ${exp}.`,`Rewrite exponentially: ${mult}(x − ${shift}) = ${Math.pow(base,exp)}.`,`Divide by ${mult} and add ${shift}: x = ${x}.`],
+      pre:{t:"Logarithmic Functions",h:"#lesson/algebra-2/logarithmic-functions"}};
+  }
+  if(kind==="calc-deriv"){
+    const a=RINT(2,6), b=RINT(2,9), c=RINT(1,15), x0=RINT(2,6), ans=2*a*x0-b;
+    return {id,c:"calculus",sk:"math.calc",sn:"Derivatives",tp:"Generated: Instantaneous Rate",cat:"Mathematics",ty:"num",df:2,
+      pr:`Given f(x) = ${a}x² − ${b}x + ${c}, compute the instantaneous rate of change f'(${x0}).`,
+      ok:String(ans),acc:[String(ans),`${ans}.0`],
+      ex:`By the power rule, f'(x) = ${2*a}x − ${b}. Evaluating at x = ${x0} gives ${2*a}(${x0}) − ${b} = ${ans}.`,
+      st:[`Differentiate term-by-term: f'(x) = ${2*a}x − ${b}.`,`Plug in x = ${x0}: ${2*a*x0} − ${b} = ${ans}.`],
+      pre:{t:"Derivative as Rate of Change",h:"#lesson/calculus/derivative-as-rate-of-change"}};
+  }
+  if(kind==="chem-hh"){
+    const acids=[["Acetic acid",4.76],["Formic acid",3.75],["Lactic acid",3.86],["Carbonic acid",6.10]];
+    const [name,pKa]=acids[RINT(0,acids.length-1)], shift=[-1,1,2][RINT(0,2)];
+    const ratio=shift===-1?"0.10 M [A⁻] and 1.0 M [HA]":shift===1?"1.0 M [A⁻] and 0.10 M [HA]":"1.0 M [A⁻] and 0.01 M [HA]";
+    const ans=(pKa+shift).toFixed(2);
+    return {id,c:"chemistry",sk:"chem.hh",sn:"Henderson-Hasselbalch",tp:"Generated: Buffer pH",cat:"Science",ty:"num",df:2,
+      pr:`A ${name} buffer (pKa = ${pKa.toFixed(2)}) contains ${ratio}. Calculate the buffer pH (to 2 decimal places).`,
+      ok:ans,acc:[ans,String(Number(ans))],
+      ex:`pH = pKa + log₁₀([A⁻]/[HA]) = ${pKa.toFixed(2)} + (${shift}) = ${ans}.`,
+      st:[`Compute ratio [A⁻]/[HA] = 10^(${shift}).`,`log₁₀(10^${shift}) = ${shift}.`,`pH = ${pKa.toFixed(2)} + (${shift}) = ${ans}.`],
+      pre:{t:"Buffers & Henderson-Hasselbalch",h:"#lesson/chemistry/buffers-and-henderson-hasselbalch"}};
+  }
+  // Default: Pharmacology PK Half-Life
+  const mult=RINT(2,6), th=RINT(3,12), vd=mult*th, cl=(0.693*mult).toFixed(3);
+  return {id,c:"pharmacology",sk:"pharm.pk",sn:"Pharmacokinetics Half-Life",tp:"Generated: First-Order t½",cat:"Medical & Pharmaceutical Sciences",ty:"num",df:3,
+    pr:`A theoretical first-order drug has Vd = ${vd} L and CL = ${cl} L/hr. Using t½ = (0.693 × Vd) / CL, calculate t½ in hours (whole number).`,
+    ok:String(th),acc:[String(th),`${th}.0`,`${th}h`],
+    ex:`Notice ${cl} = ${mult} × 0.693, so t½ = (0.693 × ${vd}) / (${mult} × 0.693) = ${vd} / ${mult} = ${th} hours (~${th*4}–${th*5} hr to steady state).`,
+    st:[`Write t½ = (0.693 × ${vd}) / ${cl}.`,`Divide ${cl} by 0.693 → ${mult}.`,`t½ = ${vd} / ${mult} = ${th} hours.`],
+    pre:{t:"Pharmacokinetics Half-Life",h:"#lesson/pharmacology/pharmacokinetics-half-life"}};
+}
+
+// --- DESMOS-STYLE INTERACTIVE GRAPHING + SCIENTIFIC CALCULATOR ---
+function mountGraphCalc(el){
+  let expr="x^2 - 4*x + 3", evalExpr="144 / 8", evalOut="18";
+  const draw=()=>{
+    let pts=[], yInt="—", err="";
+    try{
+      const jsExpr=expr.replace(/\^/g,"**").replace(/\b(sin|cos|tan|sqrt|abs|log|exp)\b/g,"Math.$1");
+      if(/[^0-9x+\-*/().\s,Mathsincoqrtablgexp]/.test(jsExpr))throw new Error("Invalid chars");
+      const fn=Function("x",`"use strict"; return (${jsExpr});`);
+      const y0=fn(0);
+      if(Number.isFinite(y0))yInt=`(0, ${+y0.toFixed(2)})`;
+      for(let i=-80;i<=80;i++){
+        const x=i/10, y=fn(x);
+        if(Number.isFinite(y)&&y>=-8&&y<=8)pts.push(`${(160+x*18).toFixed(1)},${(90-y*10).toFixed(1)}`);
+      }
+    }catch{err="Use x, numbers, + - * / ^, sin(x), cos(x), sqrt(x), log(x)";}
+    el.innerHTML=`<div style="padding:14px 18px;background:var(--sub);border-bottom:1px solid var(--bdr)">
+      <div class="g g2" style="align-items:center;gap:14px">
+        <svg viewBox="0 0 320 180" style="width:100%;background:var(--card);border:1px solid var(--bdr);border-radius:9px">
+          ${[-6,-4,-2,2,4,6].map(n=>`<line x1="${160+n*18}" y1="8" x2="${160+n*18}" y2="172" stroke="#e2e8f0" stroke-width=".7"/><line x1="12" y1="${90-n*10}" x2="308" y2="${90-n*10}" stroke="#e2e8f0" stroke-width=".7"/>`).join("")}
+          <line x1="12" y1="90" x2="308" y2="90" stroke="#94a3b8" stroke-width="1.2"/>
+          <line x1="160" y1="8" x2="160" y2="172" stroke="#94a3b8" stroke-width="1.2"/>
+          ${pts.length?`<polyline fill="none" stroke="#1865f2" stroke-width="2.4" points="${pts.join(" ")}"/>`:""}
+          <text x="16" y="20" font-size="9.5" fill="#1865f2" font-weight="bold">y = ${E(expr)}</text>
+          <text x="16" y="170" font-size="9" fill="#64748b">y-intercept: ${yInt} · Window: x ∈ [−8, 8]</text>
+        </svg>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div>
+            <label class="meta" style="font-weight:700">Graph Function y = f(x)</label>
+            <div style="display:flex;gap:6px;margin-top:4px"><input id="gc-fn" class="inp mono" value="${E(expr)}" placeholder="x^2 - 4*x + 3"/><button id="gc-plot" class="btn bp sm">Plot</button></div>
+            ${err?`<div style="font-size:11.5px;color:var(--red);margin-top:4px">${E(err)}</div>`:""}
+          </div>
+          <div>
+            <label class="meta" style="font-weight:700">Scientific Evaluate</label>
+            <div style="display:flex;gap:6px;margin-top:4px"><input id="gc-ev" class="inp mono" value="${E(evalExpr)}" placeholder="0.693 * 40 / 3.465"/><button id="gc-go" class="btn bn sm">=</button><strong id="gc-out" class="mono" style="align-self:center;color:var(--blue)">${E(evalOut)}</strong></div>
+          </div>
+          <div class="row" style="gap:5px">${["x^2 - 4*x + 3","2*x + 1","sin(x)*4","log(x)*2"].map(p=>`<button type="button" class="fp" style="padding:2px 8px;font-size:11px" data-gp="${p}">${p}</button>`).join("")}</div>
+        </div>
+      </div>
+    </div>`;
+    $("gc-plot").onclick=()=>{expr=$("gc-fn").value;draw();};
+    $("gc-fn").onkeydown=e=>{if(e.key==="Enter"){expr=$("gc-fn").value;draw();}};
+    $("gc-go").onclick=()=>{
+      evalExpr=$("gc-ev").value;
+      try{
+        const s=evalExpr.replace(/\^/g,"**").replace(/\b(sqrt|log|sin|cos|abs)\b/g,"Math.$1");
+        if(/[^0-9+\-*/().\sMathsqrtlogsincosab]/.test(s))throw 0;
+        evalOut=String(+Function(`"use strict";return(${s})`)().toFixed(5));
+      }catch{evalOut="Err";}
+      $("gc-out").textContent=evalOut;
+    };
+    el.querySelectorAll("[data-gp]").forEach(b=>b.onclick=()=>{expr=b.dataset.gp;draw();});
+  };draw();
+}
 
 function getStretchCourses(){
   const base=new Set([...(STATE.user.classes||[]),...(STATE.enrollments||[])]);
@@ -723,7 +868,16 @@ function vLesson(cs,ls){
         </div>
 
         <div>
-          <div class="vstage"><div class="sp" style="font-size:12px;color:#bfdbfe"><strong>Video Instruction</strong><span>${l.min}:00</span></div><div class="vboard"><div style="font-size:12px;font-weight:700;color:#93c5fd">${chaps[ch][0]} — ${E(chaps[ch][1])}</div><p style="margin-top:6px;color:#f1f5f9">${E(chaps[ch][2])}</p></div></div>
+          <div class="vstage">
+            <div class="sp" style="font-size:12px;color:#bfdbfe">
+              <strong>Video &amp; Audio Instruction</strong>
+              <div class="row">
+                <button class="btn sm" style="background:rgba(255,255,255,.16);color:#fff" id="l-speak">🔊 Listen</button>
+                <span>${l.min}:00</span>
+              </div>
+            </div>
+            <div class="vboard"><div style="font-size:12px;font-weight:700;color:#93c5fd">${chaps[ch][0]} — ${E(chaps[ch][1])}</div><p style="margin-top:6px;color:#f1f5f9">${E(chaps[ch][2])}</p></div>
+          </div>
           <div class="ctabs">${chaps.map((x,i)=>`<button class="ctab ${ch===i?"on":""}" data-ch="${i}"><div style="color:var(--blue);font-weight:700">${x[0]}</div><strong style="color:var(--navy)">${E(x[1])}</strong></button>`).join("")}</div>
         </div>
 
@@ -743,6 +897,11 @@ function vLesson(cs,ls){
 
         <section class="lsec"><h2 style="font-size:19px;color:var(--navy);margin-bottom:14px">Practice &amp; Knowledge Check</h2>${qHtml(mq,"les")}</section>
 
+        <section class="lsec">
+          <div class="sp" style="margin-bottom:8px"><h2 style="font-size:18px;color:var(--navy)">My Lesson Notes</h2><span class="meta" id="ln-stat">Auto-saved to your account</span></div>
+          <textarea id="ln-box" class="inp" rows="3" style="background:var(--card);resize:vertical" placeholder="Write formulas, questions, or takeaways for this lesson...">${E((STATE.notes&&STATE.notes[key])||"")}</textarea>
+        </section>
+
         <section class="lsec sp">
           <div><strong style="font-size:16px;color:var(--navy)">${dn?"Lesson Mastery Recorded ✓":"Ready to advance?"}</strong><div class="meta">Completion updates your course progress and daily goal.</div></div>
           <button id="lcomp" class="btn bp">${dn?"✓ Completed":"Mark Lesson Complete"}</button>
@@ -756,11 +915,21 @@ function vLesson(cs,ls){
       ${tOpen?`<aside class="ltutor"><div id="ltut"></div></aside>`:""}
     </div>`;
     mountLab($("llab"),lt); bindQs(app,[mq],"les");
-    app.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{ch=+b.dataset.ch;draw();});
+    app.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{if(window.speechSynthesis)speechSynthesis.cancel();ch=+b.dataset.ch;draw();});
+    const spk=$("l-speak");
+    if(spk)spk.onclick=()=>{
+      if(!window.speechSynthesis){toast("Audio narration unavailable in this browser");return;}
+      if(speechSynthesis.speaking){speechSynthesis.cancel();spk.textContent="🔊 Listen";return;}
+      const u2=new SpeechSynthesisUtterance(`${l.title}. ${chaps[ch][1]}. ${chaps[ch][2]}`);
+      u2.rate=1.02; u2.onend=()=>{if($("l-speak"))$("l-speak").textContent="🔊 Listen";};
+      speechSynthesis.speak(u2); spk.textContent="⏹ Stop Audio";
+    };
+    const lnb=$("ln-box");
+    if(lnb)lnb.oninput=()=>{if(!STATE.notes)STATE.notes={};STATE.notes[key]=lnb.value;persist();if($("ln-stat"))$("ln-stat").textContent="Saved ✓";};
     $("ltb").onclick=()=>{tOpen=!tOpen;draw();};
     if(tOpen)mountTutor($("ltut"),`l:${key}`,l.title);
-    $("lbm").onclick=()=>{const i=STATE.bookmarks.findIndex(b=>b.id==="l:"+key);if(i>=0)STATE.bookmarks.splice(i,1);else STATE.bookmarks.unshift({id:"l:"+key,t:l.title,s:`${c.title} · Unit ${u.n}`,h:`#lesson/${c.slug}/${l.slug}`});persist();draw();};
-    const doneFn=to=>{STATE.lessonStatus[key]={status:to?"tested_out":"completed",score:to?95:100};STATE.todayMin+=5;STATE.week[6]=STATE.todayMin;bktUpdate(l.skill,true,2);persist();draw();};
+    $("lbm").onclick=()=>{const i=STATE.bookmarks.findIndex(b=>b.id==="l:"+key);if(i>=0){STATE.bookmarks.splice(i,1);toast("Removed from saved");}else{STATE.bookmarks.unshift({id:"l:"+key,t:l.title,s:`${c.title} · Unit ${u.n}`,h:`#lesson/${c.slug}/${l.slug}`});toast("Lesson saved ✓");}persist();draw();};
+    const doneFn=to=>{STATE.lessonStatus[key]={status:to?"tested_out":"completed",score:to?95:100};STATE.todayMin+=5;STATE.week[6]=STATE.todayMin;bktUpdate(l.skill,true,2);persist();toast(to?"Unit/Lesson tested out ✓":"Lesson completed ✓");draw();};
     $("lcomp").onclick=()=>doneFn(false); const to=$("lto"); if(to)to.onclick=()=>doneFn(true);
   };draw();
 }
@@ -830,7 +999,13 @@ function analyzeWriting(raw){
   WORDY_MAP.forEach(([rx,rep])=>{tightened=tightened.replace(rx,rep);});
   tightened=tightened.replace(/\s{2,}/g," ").replace(/\s+([.,;!?])/g,"$1").trim();
 
-  return {wc,sc:sents.length,avgLen:avgLen.toFixed(1),total,clarity,evidence,grammar,flow,issues,tightened};
+  // Build inline highlighted HTML markup so students see exact issues in context
+  let markup=E(text);
+  markup=markup.replace(/(,\s*(?:however|therefore|consequently|moreover|furthermore)\b)/gi,'<span class="hl-err" title="Comma splice — use semicolon">$1</span>');
+  markup=markup.replace(/\b(in order to|due to the fact that|at this point in time|a lot of|very\s+\w+|really\s+\w+|basically|actually)\b/gi,'<span class="hl-warn" title="Wordy / filler">$1</span>');
+  markup=markup.replace(/\b((?:is|are|was|were|be|been|being)\s+[a-z]+(?:ed|en))\b/gi,'<span class="hl-pass" title="Possible passive voice">$1</span>');
+
+  return {wc,sc:sents.length,avgLen:avgLen.toFixed(1),total,clarity,evidence,grammar,flow,issues,tightened,markup};
 }
 
 function mountWritingWorkshop(container){
@@ -863,6 +1038,10 @@ function mountWritingWorkshop(container){
           ${[["Clarity & Concision",res.clarity],["Thesis & Evidence",res.evidence],["Grammar & Mechanics",res.grammar],["Transitions & Flow",res.flow]].map(([l,v])=>`
             <div class="csub" style="padding:12px"><div class="meta" style="font-size:11.5px">${l}</div><strong style="font-size:17px;color:var(--navy)">${v}/25</strong><div class="bar" style="margin-top:6px;height:4px"><div class="bfill ${v>=21?"t":""}" style="width:${v*4}%"></div></div></div>`).join("")}
         </div>
+        <div class="csub" style="margin-bottom:16px;padding:14px">
+          <div class="sp" style="margin-bottom:8px"><strong style="font-size:13px;color:var(--navy)">Inline Markup Review</strong><span class="meta" style="font-size:11.5px"><span class="hl-err">Grammar</span> · <span class="hl-warn">Wordiness</span> · <span class="hl-pass">Passive</span></span></div>
+          <p style="font-size:14px;line-height:1.8">${res.markup}</p>
+        </div>
         <h3 style="font-size:15px;color:var(--navy);margin-bottom:8px">Actionable Revision Feedback</h3>
         ${res.issues.length?`<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px">${res.issues.map(it=>`<div style="padding:10px 12px;border-radius:8px;font-size:13px;background:${it.sev==="err"?"var(--rsoft)":"var(--asoft)"};border:1px solid ${it.sev==="err"?"#fecaca":"#fde68a"}"><strong>${E(it.cat)}:</strong> ${E(it.msg)}</div>`).join("")}</div>`:`<div class="cblue" style="margin-bottom:16px;background:var(--tsoft);color:var(--teal)"><strong>Strong academic draft!</strong> Clear structure, solid transitions, and clean mechanics.</div>`}
         ${res.tightened&&res.tightened!==draft.trim()?`<div class="csub" style="padding:14px"><div class="sp" style="margin-bottom:6px"><strong style="font-size:13px;color:var(--navy)">Suggested Tightened Version</strong><button class="btn bs sm" id="w-apply">Apply to Editor &amp; Re-grade</button></div><p style="font-size:13.5px;color:var(--ink2)">${E(res.tightened)}</p></div>`:""}
@@ -887,28 +1066,46 @@ function mountWritingWorkshop(container){
 }
 
 function vPractice(){
-  let tab="topic", sc="All", fi=0, ff=false;
+  let tab="gen", sc="All", fi=0, ff=false, genKind="sat-linear", genQ=generateInfiniteProblem("sat-linear");
+  const GEN_MODES=[
+    ["sat-linear","SAT Linear Systems"],
+    ["sat-quad","SAT Quadratics"],
+    ["alg2-log","Algebra II Logs"],
+    ["calc-deriv","Calculus Derivatives"],
+    ["chem-hh","Chemistry Buffers"],
+    ["pharm-pk","Pharmacology t½"]
+  ];
   const draw=()=>{
     const list=QS.filter(q=>sc==="All"||q.cat===sc), fc=CARDS[fi%CARDS.length];
     app.innerHTML=`<section class="band"><div class="wrap">
       <h1 class="serif" style="font-size:30px;color:var(--navy)">Practice &amp; Skill Improvement</h1>
       <div class="row" style="margin-top:14px">
-        <button class="btn ${tab==="topic"?"bp":"bo"} sm" data-pt="topic">Topic Questions</button>
-        <button class="btn ${tab==="rw"?"bp":"bo"} sm" data-pt="rw">Reading &amp; Writing Improver</button>
+        <button class="btn ${tab==="gen"?"bp":"bo"} sm" data-pt="gen">∞ Infinite STEM Generator</button>
+        <button class="btn ${tab==="topic"?"bp":"bo"} sm" data-pt="topic">Curated Question Bank</button>
+        <button class="btn ${tab==="rw"?"bp":"bo"} sm" data-pt="rw">Writing &amp; Reading Improver</button>
         <button class="btn ${tab==="fc"?"bp":"bo"} sm" data-pt="fc">Spaced Flashcards (${CARDS.length})</button>
       </div>
     </div></section>
     <div class="wrap sec" style="max-width:840px;margin:0 auto">
-      ${tab==="topic"?`<div class="row" style="margin-bottom:20px">${["All",...CATS].map(c=>`<button class="fp ${sc===c?"on":""}" data-pc="${E(c)}">${E(c)}</button>`).join("")}</div><div style="display:flex;flex-direction:column;gap:20px">${list.map(q=>qHtml(q,"pr")).join("")}</div>`:
+      ${tab==="gen"?`
+        <div class="sp" style="margin-bottom:16px">
+          <div class="row">${GEN_MODES.map(([id,l])=>`<button class="fp ${genKind===id?"on":""}" data-gk="${id}">${l}</button>`).join("")}</div>
+          <button class="btn bp sm" id="gen-new">↻ New Fresh Problem</button>
+        </div>
+        ${qHtml(genQ,"gen")}`:
+      tab==="topic"?`<div class="row" style="margin-bottom:20px">${["All",...CATS].map(c=>`<button class="fp ${sc===c?"on":""}" data-pc="${E(c)}">${E(c)}</button>`).join("")}</div><div style="display:flex;flex-direction:column;gap:20px">${list.map(q=>qHtml(q,"pr")).join("")}</div>`:
       tab==="rw"?`<div id="prac-rw-slot"></div>`:
       `<div class="card"><div class="sp meta"><span>${fc[1]}</span><span>${(fi%CARDS.length)+1} / ${CARDS.length}</span></div><div class="csub" style="margin:18px 0;min-height:170px;display:flex;align-items:center"><strong style="font-size:17px;color:var(--navy)">${E(ff?fc[3]:fc[2])}</strong></div>${!ff?`<button class="btn bp" id="fcf">Show Answer</button>`:`<div class="row"><button class="btn bo sm" data-fr="0">Again (1d)</button><button class="btn bs sm" data-fr="1">Good (7d)</button><button class="btn bt sm" data-fr="2">Easy (14d)</button></div>`}</div>`}
     </div>`;
     app.querySelectorAll("[data-pt]").forEach(b=>b.onclick=()=>{tab=b.dataset.pt;draw();});
     app.querySelectorAll("[data-pc]").forEach(b=>b.onclick=()=>{sc=b.dataset.pc;draw();});
+    app.querySelectorAll("[data-gk]").forEach(b=>b.onclick=()=>{genKind=b.dataset.gk;genQ=generateInfiniteProblem(genKind);draw();});
+    const gn=$("gen-new");if(gn)gn.onclick=()=>{genQ=generateInfiniteProblem(genKind);draw();};
+    if(tab==="gen")bindQs(app,[genQ],"gen");
     if(tab==="topic")bindQs(app,list,"pr");
     if(tab==="rw")mountWritingWorkshop($("prac-rw-slot"));
     const f=$("fcf");if(f)f.onclick=()=>{ff=true;draw();};
-    app.querySelectorAll("[data-fr]").forEach(b=>b.onclick=()=>{bktUpdate(fc[0],b.dataset.fr!=="0",2);ff=false;fi++;draw();});
+    app.querySelectorAll("[data-fr]").forEach(b=>b.onclick=()=>{bktUpdate(fc[0],b.dataset.fr!=="0",2);ff=false;fi++;toast("FSRS review scheduled ✓");draw();});
   };draw();
 }
 
@@ -923,6 +1120,31 @@ function vMyLearning(){
     <section>
       <div class="sp" style="margin-bottom:14px"><h2 style="font-size:19px;color:var(--navy)">My Active Courses</h2><a href="#courses" style="font-size:13px;font-weight:600;color:var(--blue)">+ Browse all 56</a></div>
       <div class="g g3">${STATE.enrollments.map(s=>{const c=getCourse(s);if(!c)return"";const p=cProg(c),rs=STATE.lastLesson[s]||c.units[0].lessons[0].slug,isCur=(STATE.user.classes||[]).includes(s);return`<a href="#lesson/${c.slug}/${rs}" class="card chov"><div class="sp meta"><span>${E(c.cat)}</span><span style="color:${isCur?"var(--blue)":"var(--teal)"};font-weight:600">${isCur?"Current Class":"Reach Ahead"}</span></div><div style="margin-top:4px;font-size:16.5px;font-weight:700;color:var(--navy)">${E(c.title)}</div><div class="bar" style="margin:12px 0 6px;height:5px"><div class="bfill ${isCur?"":"t"}" style="width:${Math.max(5,p.pct)}%"></div></div><div class="meta">${p.d} / ${p.t} lessons (${p.pct}%)</div></a>`;}).join("")}</div>
+    </section>
+    <section>
+      <div class="sp" style="margin-bottom:14px"><div><h2 style="font-size:19px;color:var(--navy)">Interactive Mastery Map</h2><p class="meta">Click any node to jump straight in — mastering foundations unlocks Calculus, Pharmacology, and MCAT.</p></div></div>
+      <div class="card" style="overflow-x:auto">
+        <svg viewBox="0 0 820 190" style="width:100%;min-width:640px;display:block">
+          ${[[95,50,255,50],[255,50,430,50],[430,50,610,50],[95,140,255,140],[255,50,430,140],[255,140,430,140],[430,140,610,140],[610,140,745,95],[610,50,745,95]].map(([x1,y1,x2,y2])=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#cbd5e1" stroke-width="2"/>`).join("")}
+          ${[
+            [95,50,"Algebra I","math.alg1","#lesson/algebra-1/solving-linear-equations"],
+            [255,50,"Alg II Logs","math.log","#lesson/algebra-2/logarithmic-functions"],
+            [430,50,"Calculus","math.calc","#lesson/calculus/derivative-as-rate-of-change"],
+            [610,50,"Digital SAT","sat.lin","#sat"],
+            [95,140,"Biology","bio.water","#lesson/biology/properties-of-water"],
+            [255,140,"Chem Buffers","chem.hh","#lesson/chemistry/buffers-and-henderson-hasselbalch"],
+            [430,140,"Biochem","biochem.mm","#lesson/biochemistry/enzyme-kinetics-michaelis-menten"],
+            [610,140,"Pharmacology","pharm.pk","#lesson/pharmacology/pharmacokinetics-half-life"],
+            [745,95,"MCAT","mcat.cpbs","#mcat"]
+          ].map(([x,y,lbl,sk,href])=>{
+            const m=STATE.skillMastery[sk];
+            const fill=m?.level==="Mastered"?"#0f766e":m?"#1865f2":"#ffffff";
+            const stroke=m?"none":"#94a3b8";
+            const txt=m?"#ffffff":"#182230";
+            return `<a href="${href}"><g style="cursor:pointer"><rect x="${x-54}" y="${y-20}" width="108" height="40" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${txt}">${lbl}</text></g></a>`;
+          }).join("")}
+        </svg>
+      </div>
     </section>
     <section>
       <div class="sp" style="margin-bottom:14px"><div><h2 style="font-size:19px;color:var(--navy)">Surpass Your Level</h2><p class="meta">Recommended next-level courses unlocked from your current classes.</p></div></div>
@@ -1044,7 +1266,7 @@ function vSat(){
       const srf=$("sref");if(srf)srf.onclick=()=>{ref=!ref;draw();};
       const scl=$("scalc");if(scl)scl.onclick=()=>{calc=!calc;draw();};
       const sht=$("shtmr");if(sht)sht.onclick=()=>{hideT=!hideT;draw();};
-      if(calc&&$("ceq"))$("ceq").onclick=()=>{const v=$("cin").value;if(/^[0-9+\-*/().\s]+$/.test(v))try{$("cout").textContent=String(+Function('"use strict";return('+v+')')().toFixed(4));}catch{$("cout").textContent="Err";}};
+      if(calc&&$("sat-gcalc"))mountGraphCalc($("sat-gcalc"));
       if(!finished){
         const q=activeFmt.qs[idx];
         app.querySelectorAll("[data-sjmp]").forEach(b=>b.onclick=()=>{idx=+b.dataset.sjmp;draw();});
@@ -1079,7 +1301,7 @@ function vSat(){
         </div>
       </div>
       ${ref&&!finished?`<div class="cblue" style="border-radius:0">Circle A=πr² · Triangle A=½bh · 30-60-90 (x,x√3,2x) · 45-45-90 (x,x,x√2) · Cylinder V=πr²h · Sphere V=4/3πr³</div>`:""}
-      ${calc&&!finished?`<div class="row" style="padding:10px 18px;background:var(--sub);border-bottom:1px solid var(--bdr)"><input id="cin" class="inp mono" style="max-width:200px;background:#fff" placeholder="144 / 8"/><button id="ceq" class="btn bp sm">=</button><strong id="cout" class="mono"></strong></div>`:""}
+      ${calc&&!finished?`<div id="sat-gcalc"></div>`:""}
       <div style="padding:24px">
         ${finished?renderReport():`
           <div class="row" style="margin-bottom:16px;gap:6px">
@@ -1291,6 +1513,20 @@ function openAcct(){
 
 $("acct-btn").onclick=openAcct; $("mclose").onclick=()=>$("modal").classList.add("hide");
 $("modal").onclick=e=>{if(e.target===$("modal"))$("modal").classList.add("hide");};
+
+// Light / Academic Dark theme toggle + Cmd/Ctrl+K Search Shortcut
+if(localStorage.getItem("aethel_theme")==="dark"){document.body.classList.add("dark");$("theme-btn").textContent="☀";}
+$("theme-btn").onclick=()=>{
+  const dk=document.body.classList.toggle("dark");
+  localStorage.setItem("aethel_theme",dk?"dark":"light");
+  $("theme-btn").textContent=dk?"☀":"☾";
+};
+document.addEventListener("keydown",e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){
+    e.preventDefault();
+    const gs=$("gsearch");if(gs){gs.focus();gs.select();}
+  }
+});
 
 $("gsearch").oninput=()=>{
   const q=$("gsearch").value.trim().toLowerCase(), sd=$("sdrop");
