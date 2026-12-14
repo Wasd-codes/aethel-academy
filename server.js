@@ -85,6 +85,12 @@ initDb().then((db) => {
     return row ? row.email : null;
   };
 
+  const issueSession = async (email, state) => {
+    const sid = crypto.randomBytes(32).toString("hex");
+    await db.run("INSERT INTO sessions (token, email, expires_at) VALUES (?, ?, ?)", [sid, email, new Date(Date.now() + 30 * 86400_000).toISOString()]);
+    return { body: { ok: true, state }, headers: { "Set-Cookie": cookieHeader(sid, 30 * 86400) } };
+  };
+
   http.createServer(async (req, res) => {
     const urlPath = (req.url || "/").split("?")[0];
     try {
@@ -100,12 +106,9 @@ initDb().then((db) => {
         if (await db.get("SELECT email FROM users WHERE email = ?", [norm])) {
           return sendJson(res, 409, { error: "An account with that email already exists. Please log in." });
         }
-        const now = new Date().toISOString();
-        await db.run("INSERT INTO users (email, password_hash, state_json, updated_at) VALUES (?, ?, ?, ?)", [norm, hashPw(String(password)), JSON.stringify(state), now]);
-        const sid = crypto.randomBytes(32).toString("hex");
-        const exp = new Date(Date.now() + 30 * 86400_000).toISOString();
-        await db.run("INSERT INTO sessions (token, email, expires_at) VALUES (?, ?, ?)", [sid, norm, exp]);
-        return sendJson(res, 200, { ok: true, state }, { "Set-Cookie": cookieHeader(sid, 30 * 86400) });
+        await db.run("INSERT INTO users (email, password_hash, state_json, updated_at) VALUES (?, ?, ?, ?)", [norm, hashPw(String(password)), JSON.stringify(state), new Date().toISOString()]);
+        const s = await issueSession(norm, state);
+        return sendJson(res, 200, s.body, s.headers);
       }
       if (req.method === "POST" && urlPath === "/api/login") {
         const { email, password } = await readJson(req);
@@ -114,10 +117,8 @@ initDb().then((db) => {
         if (!user || !checkPw(String(password || ""), user.password_hash)) {
           return sendJson(res, 401, { error: "Invalid email or password." });
         }
-        const sid = crypto.randomBytes(32).toString("hex");
-        const exp = new Date(Date.now() + 30 * 86400_000).toISOString();
-        await db.run("INSERT INTO sessions (token, email, expires_at) VALUES (?, ?, ?)", [sid, norm, exp]);
-        return sendJson(res, 200, { ok: true, state: JSON.parse(user.state_json) }, { "Set-Cookie": cookieHeader(sid, 30 * 86400) });
+        const s = await issueSession(norm, JSON.parse(user.state_json));
+        return sendJson(res, 200, s.body, s.headers);
       }
       if (req.method === "POST" && urlPath === "/api/logout") {
         const sid = parseCookies(req.headers.cookie)[COOKIE];
@@ -145,7 +146,7 @@ initDb().then((db) => {
         ...(gz ? { "Content-Encoding": "gzip" } : {}),
       });
       res.end(gz ? INDEX_GZ : INDEX_HTML);
-    } catch (err) {
+    } catch {
       sendJson(res, 500, { error: "Server error" });
     }
   }).listen(PORT, "0.0.0.0", () => {

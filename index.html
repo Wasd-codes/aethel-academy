@@ -65,12 +65,12 @@ a{color:inherit;text-decoration:none}button,input,select{font:inherit}button{cur
 .csub{background:var(--sub);border:1px solid var(--bdr);border-radius:12px;padding:20px}
 .chov{transition:.15s}.chov:hover{border-color:#bfd6fe;box-shadow:0 2px 10px rgba(15,23,42,.04)}
 .g{display:grid;gap:22px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g12{grid-template-columns:repeat(12,minmax(0,1fr))}
-.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}
+.s4{grid-column:span 4}.s8{grid-column:span 8}
 
 /* Minimal Quiet Metadata */
 .meta{font-size:12.5px;color:var(--muted)}
 .tag{display:inline-flex;align-items:center;padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:600}
-.tb{background:var(--bsoft);color:var(--blue)}.tt{background:var(--tsoft);color:var(--teal)}.ts{background:#f1f5f9;color:var(--ink2)}
+.tt{background:var(--tsoft);color:var(--teal)}
 .bar{height:6px;background:#e6ebf2;border-radius:99px;overflow:hidden}.bfill{height:100%;background:var(--blue);border-radius:99px}.bfill.t{background:var(--teal)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .fp{padding:6px 14px;border-radius:99px;font-size:12.5px;font-weight:600;border:1px solid var(--bdr);background:#fff;color:var(--ink2);transition:.12s}
@@ -180,7 +180,7 @@ const LOCAL_ACCTS="aethel_local_accts_v3", LOCAL_CUR="aethel_local_cur_v3";
 const blankState=u=>({
   user:u,
   enrollments:(u.classes&&u.classes.length)?[...u.classes]:((u.grade.includes("College")||u.grade.includes("Medical")||u.goal.toLowerCase().includes("mcat"))?["biochemistry","pharmacology","mcat-bbls"]:["biology","algebra-2","sat-math"]),
-  lastLesson:{}, lessonStatus:{}, skillMastery:{}, bookmarks:[], notes:{}, examHistory:[], todayMin:0, week:[0,0,0,0,0,0,0], chats:{}
+  lastLesson:{}, lessonStatus:{}, skillMastery:{}, bookmarks:[], notes:{}, examHistory:[], todayMin:0, chats:{}
 });
 
 let TOAST_TMR=null;
@@ -355,25 +355,25 @@ async function apiPost(url,body){
 }
 
 function bktUpdate(skillId,ok,diff=2){
-  const cur=STATE.skillMastery[skillId]||{p:.35,level:"Attempted",att:0,cor:0,stab:1};
+  const cur=STATE.skillMastery[skillId]||{p:.35,level:"Attempted"};
   const s=diff===3?.14:.1, g=diff===3?.15:.22;
   let p=ok?((cur.p*(1-s))/(cur.p*(1-s)+(1-cur.p)*g)):((cur.p*s)/(cur.p*s+(1-cur.p)*(1-g)));
   p=ok?(p+(1-p)*.18):Math.max(.1,p*.92);
   p=Math.min(.99,Math.max(.05,+p.toFixed(2)));
   const level=p>=.85?"Mastered":p>=.68?"Proficient":p>=.45?"Familiar":"Attempted";
-  STATE.skillMastery[skillId]={p,level,att:cur.att+1,cor:cur.cor+(ok?1:0),stab:ok?Math.min(90,+(cur.stab*2).toFixed(1)):Math.max(.5,+(cur.stab*.5).toFixed(1))};
-  STATE.todayMin+=2; STATE.week[6]=STATE.todayMin; persist();
+  STATE.skillMastery[skillId]={p,level};
+  STATE.todayMin+=2; persist();
   return STATE.skillMastery[skillId];
 }
 
 // --- 56 STRUCTURED COURSES ---
 const CATS=["Mathematics","Science","Humanities","Computer Science","SAT Preparation","Medical & Pharmaceutical Sciences","MCAT Preparation"];
 const GRADES=["Grade 9","Grade 10","Grade 11","Grade 12"];
-const mkCourse=([slug,title,cat,grades,lvl,std,desc,pre,nxt,hrs,units,med])=>({
-  slug,title,cat,grades,lvl,std,desc,pre,nxt,hrs,med:!!med,
+const mkCourse=([slug,title,cat,grades,lvl,std,desc,,nxt,,units,med])=>({
+  slug,title,cat,grades,lvl,std,desc,nxt,med:!!med,
   units:units.map(([ut,ud,ls,sk],i)=>({
     n:i+1,slug:SL(ut),title:ut,desc:ud,
-    lessons:ls.map((t,j)=>({slug:SL(t),title:t,min:12+(j%3)*4,kind:t.toLowerCase().includes("practice")?"practice":"lesson",skill:sk||`${slug}.${SL(t)}`}))
+    lessons:ls.map((t,j)=>({slug:SL(t),title:t,min:12+(j%3)*4,skill:sk||`${slug}.${SL(t)}`}))
   }))
 });
 
@@ -819,7 +819,7 @@ function vCourse(slug){
     <div class="wrap sec">
       ${note?`<div class="cblue" style="margin-bottom:18px">${E(note)}</div>`:""}
       ${c.med?`<div class="camb" style="margin-bottom:18px">Educational biomedical reference only — not clinical diagnosis or medical advice.</div>`:""}
-      <div class="g g12"><div class="${showTut?"s8":"s8"}">
+      <div class="g g12"><div class="s8">
         ${c.units.map(u=>{const open=!!exp[u.slug], ud=u.lessons.filter(l=>STATE.lessonStatus[`${c.slug}:${l.slug}`]?.status==="completed"||STATE.lessonStatus[`${c.slug}:${l.slug}`]?.status==="tested_out").length, up=Math.round(ud/u.lessons.length*100);
           return `<div class="ucard"><button class="uhdr" data-ut="${u.slug}"><div><div class="meta" style="font-weight:700;color:var(--blue)">Unit ${u.n}</div><strong style="font-size:17.5px;color:var(--navy)">${E(u.title)}</strong><div class="meta" style="margin-top:2px">${E(u.desc)}</div></div><span class="meta" style="font-weight:700">${up}% ${open?"▾":"▸"}</span></button>
           ${open?`<div class="ubody"><div style="border:1px solid var(--bdr);border-radius:9px;overflow:hidden">${u.lessons.map(l=>{const st=STATE.lessonStatus[`${c.slug}:${l.slug}`], dn=st&&(st.status==="completed"||st.status==="tested_out");return`<a href="#lesson/${c.slug}/${l.slug}" class="lrow"><span><span style="color:${dn?"var(--teal)":"var(--muted)"};margin-right:8px">${dn?"✓":"○"}</span>${E(l.title)}</span><span class="meta">${l.min} min</span></a>`;}).join("")}</div><div class="sp" style="margin-top:12px"><a href="#practice" class="btn bs sm">Unit ${u.n} Quiz</a>${up<100?`<button class="btn bo sm" data-to="${u.slug}">Test out of Unit</button>`:""}</div></div>`:""}</div>`;}).join("")}
@@ -929,7 +929,7 @@ function vLesson(cs,ls){
     $("ltb").onclick=()=>{tOpen=!tOpen;draw();};
     if(tOpen)mountTutor($("ltut"),`l:${key}`,l.title);
     $("lbm").onclick=()=>{const i=STATE.bookmarks.findIndex(b=>b.id==="l:"+key);if(i>=0){STATE.bookmarks.splice(i,1);toast("Removed from saved");}else{STATE.bookmarks.unshift({id:"l:"+key,t:l.title,s:`${c.title} · Unit ${u.n}`,h:`#lesson/${c.slug}/${l.slug}`});toast("Lesson saved ✓");}persist();draw();};
-    const doneFn=to=>{STATE.lessonStatus[key]={status:to?"tested_out":"completed",score:to?95:100};STATE.todayMin+=5;STATE.week[6]=STATE.todayMin;bktUpdate(l.skill,true,2);persist();toast(to?"Unit/Lesson tested out ✓":"Lesson completed ✓");draw();};
+    const doneFn=to=>{STATE.lessonStatus[key]={status:to?"tested_out":"completed",score:to?95:100};STATE.todayMin+=5;bktUpdate(l.skill,true,2);persist();toast(to?"Unit/Lesson tested out ✓":"Lesson completed ✓");draw();};
     $("lcomp").onclick=()=>doneFn(false); const to=$("lto"); if(to)to.onclick=()=>doneFn(true);
   };draw();
 }
@@ -1056,7 +1056,7 @@ function mountWritingWorkshop(container){
       if(!draft.trim())return;
       res=analyzeWriting(draft);
       STATE.examHistory.unshift({title:`Writing Improver (${WRITING_PROMPTS[pIdx].title.split(":")[0]})`,score:res.total,max:100});
-      STATE.todayMin+=4; STATE.week[6]=STATE.todayMin;
+      STATE.todayMin+=4;
       bktUpdate("sat.rw",res.total>=75,2);
       persist(); draw();
     };
@@ -1222,7 +1222,7 @@ function vSat(){
     const total=activeFmt.max===1600?(rwScore+mScore):(rwT?rwScore:mScore);
     lastReport={total,max:activeFmt.max,rwScore,mScore,rwC,rwT,mC,mT,domStats,totalC:rwC+mC,totalQ:qs.length};
     STATE.examHistory.unshift({title:`SAT: ${activeFmt.title}`,score:total,max:activeFmt.max});
-    STATE.todayMin+=6; STATE.week[6]=STATE.todayMin;
+    STATE.todayMin+=6;
     persist(); finished=true; draw();
   }
 
